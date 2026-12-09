@@ -69,6 +69,12 @@ async function open(browser, vp, { configured = true, theme } = {}) {
   const context = await browser.newContext({ viewport: vp });
   await serve(context);
   const stats = { fn: [], upstream: [], down: new Set() };
+  if (!configured) {
+    // L'app ha ora un indirizzo predefinito: per provare lo stato «non collegato» lo si svuota.
+    await context.addInitScript(
+      () => (window.__IH_CONFIG__ = { feedUrl: '', anonKey: '', supabaseUrl: '' }),
+    );
+  }
   if (configured) {
     await context.addInitScript((cfg) => (window.__IH_CONFIG__ = cfg), {
       feedUrl: FN,
