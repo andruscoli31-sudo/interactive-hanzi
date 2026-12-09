@@ -1,0 +1,437 @@
+/* Lettore multimediale. Solo token. Punti di rottura come app.css: telefono < 640 · tablet 640–1099 · desktop ≥ 1100. */
+
+.reader [hidden] {
+  display: none;
+}
+a.btn {
+  text-decoration: none;
+}
+.feed-actions {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-6);
+}
+
+/* Nel lettore il titolo è quello del contenuto: "Feed" resta per i lettori di schermo ma non si vede. */
+.app[data-view='reader'] [data-panel='feed'] > .panel-head {
+  position: absolute;
+  width: var(--border-width-1);
+  height: var(--border-width-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Il pannello della parola ha il proprio comando di chiusura. */
+.app[data-lex='open'] [data-panel='approfondimento'] .panel-head .panel-close {
+  display: none;
+}
+
+/* ───────── Struttura ───────── */
+.reader {
+  display: grid;
+  gap: var(--space-4);
+}
+.reader-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.reader-titles {
+  min-width: 0;
+}
+.reader-titles .title {
+  margin: 0;
+}
+.reader-titles p {
+  margin: 0;
+}
+.reader-media {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  background: var(--bg-base);
+}
+.reader-text {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+/* Telefono: il video resta in alto mentre la trascrizione scorre sotto. */
+.reader-media {
+  position: sticky;
+  top: var(--size-header);
+  z-index: 2;
+  padding: var(--space-2) 0;
+}
+.reader-stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: var(--border-width-1) solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.reader-stage[data-kind='video'] {
+  aspect-ratio: 16 / 9;
+  max-height: 30dvh;
+}
+.reader-stage[data-kind='audio'] {
+  min-height: var(--space-12);
+}
+.reader-stage:has(.reader-external) {
+  aspect-ratio: auto;
+  max-height: none;
+}
+.reader-stage video,
+.reader-stage .reader-yt,
+.reader-stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.reader-stage audio {
+  display: none;
+}
+.icon--stage {
+  width: var(--space-8);
+  height: var(--space-8);
+  color: var(--color-audio);
+}
+.reader-external {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+}
+.reader-external p {
+  margin: 0;
+}
+.ctrl--next .icon {
+  transform: scaleX(-1);
+}
+.player {
+  padding: var(--space-3);
+}
+.player[hidden] {
+  display: none;
+}
+.player-controls {
+  flex-wrap: wrap;
+}
+.player > p {
+  margin: 0;
+}
+
+/* ───────── Modalità e opzioni ───────── */
+.reader-toolbar {
+  display: grid;
+  gap: var(--space-2);
+}
+.reader-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.reader-hint {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.reader-custom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.reader-custom legend {
+  padding: 0;
+}
+.reader-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-target);
+}
+.reader-check input {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  accent-color: var(--color-accent-ink);
+}
+.reader-options summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-target);
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.reader-options-body {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+.reader-options-body p,
+.reader-keys {
+  margin: 0;
+}
+.reader-follow {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 1;
+  justify-self: start;
+}
+
+/* ───────── Trascrizione ───────── */
+.transcript {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cue {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--border-width-2) dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+/* Tre stati distinguibili senza colore: futura = tratteggio, ascoltata = linea piena + spunta, attiva = barra spessa + triangolo + fondo. */
+.cue[data-state='future'] {
+  border-left-style: dashed;
+}
+.cue[data-state='past'] {
+  border-left-style: solid;
+}
+.cue[data-state='active'] {
+  border-left: var(--space-1) solid var(--color-audio);
+  background: var(--bg-elevated);
+}
+.cue-time {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: var(--size-target);
+  min-height: var(--size-target);
+  padding: var(--space-2) var(--space-1);
+  background: none;
+  border: var(--border-width-1) solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.cue-time:hover {
+  background: var(--bg-hover);
+}
+.cue-mark {
+  width: var(--space-3);
+  height: var(--space-3);
+  margin-top: var(--space-1);
+  flex: none;
+}
+.cue[data-state='past'] .cue-mark {
+  background: currentcolor;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+.cue[data-state='active'] .cue-mark {
+  background: var(--color-audio);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.cue[data-state='active'] .cue-time {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+.cue-body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.cue-zh,
+.cue-tr {
+  margin: 0;
+}
+.cue-tr {
+  color: var(--text-secondary);
+}
+
+.word {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--space-1);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font: inherit;
+  line-height: var(--line-height-tight);
+  vertical-align: bottom;
+  cursor: pointer;
+}
+.word:hover {
+  background: var(--bg-hover);
+}
+.word:active {
+  background: var(--bg-active);
+}
+.word-py {
+  font-family: var(--font-text);
+}
+.word-zh {
+  font-family: var(--font-hanzi);
+  line-height: var(--line-height-hanzi);
+}
+/* Parola selezionata: sottolineatura spessa, non solo colore. */
+.word[aria-pressed='true'] {
+  background: var(--bg-active);
+  box-shadow: inset 0 calc(var(--border-width-2) * -1) 0 var(--color-insight);
+}
+
+/* Livelli: l'attributo sul lettore decide cosa si vede. */
+.reader[data-zh='off'] .word-zh,
+.reader[data-py='off'] .word-py,
+.reader[data-tr='off'] .cue-tr {
+  display: none;
+}
+/* Pinyin "solo al tocco": lo spazio resta riservato, così il testo non salta. */
+.reader[data-reader-placement='tocco'][data-zh='on'] .word-py {
+  visibility: hidden;
+}
+.reader[data-reader-placement='tocco']
+  .word:is(:hover, :focus-visible, [aria-pressed='true'])
+  .word-py {
+  visibility: visible;
+}
+
+/* ───────── Pannello lessicale dentro Approfondimento ───────── */
+.lex-panel--flush {
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.lex-panel--flush:focus-visible {
+  outline-offset: var(--space-1);
+}
+.lex-panel .btn-primary[aria-pressed='true'] {
+  border-width: var(--border-width-2);
+}
+.app[data-lex='open'] #lex-empty,
+.app:not([data-lex='open']) #lex-host {
+  display: none;
+}
+.lex-panel p {
+  margin: 0;
+}
+
+/* ───────── Telefono: il pannello è un foglio dal basso che non copre i comandi principali ───────── */
+@media (max-width: 639px) {
+  .app[data-view='reader'][data-area='feed'][data-lex='open'] .app-main {
+    padding-bottom: calc(var(--size-nav) + 40dvh + env(safe-area-inset-bottom));
+  }
+  .app[data-view='reader'][data-area='feed'][data-lex='open'] [data-panel='approfondimento'] {
+    position: fixed;
+    right: 0;
+    bottom: calc(var(--size-nav) + env(safe-area-inset-bottom));
+    left: 0;
+    z-index: 3;
+    display: block;
+    max-height: 40dvh;
+    overflow-y: auto;
+    padding: var(--space-4);
+    background: var(--bg-surface);
+    border-top: var(--border-width-2) solid var(--border-strong);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    animation: sheet-in var(--motion-small) var(--ease-out);
+  }
+  .app[data-view='reader'][data-area='feed'][data-lex='open']
+    [data-panel='approfondimento']
+    .panel-head {
+    display: none;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-6));
+  }
+}
+
+/* ───────── Tablet: il pannello è il cassetto laterale esistente, aperto senza velo ───────── */
+@media (min-width: 640px) {
+  .reader {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+  .reader-head {
+    grid-column: 1 / -1;
+  }
+  .reader-media {
+    top: calc(var(--size-header) + var(--space-4));
+    padding: 0;
+  }
+  .reader-stage[data-kind='video'] {
+    max-height: none;
+  }
+  .reader-text {
+    max-height: calc(100dvh - var(--size-header) - var(--size-nav) - var(--space-12));
+    overflow-y: auto;
+  }
+  .app[data-view='reader'][data-lex='open'] [data-panel='approfondimento'] {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+
+/* Tablet con il cassetto aperto: una colonna, spostata a sinistra del cassetto così il testo non viene coperto. */
+@media (min-width: 640px) and (max-width: 1099px) {
+  .app[data-view='reader'][data-lex='open'] .app-main {
+    padding-right: var(--size-side);
+  }
+  .app[data-view='reader'][data-lex='open'] .reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app[data-view='reader'][data-lex='open'] .reader-text {
+    max-height: none;
+    overflow: visible;
+  }
+  .app[data-view='reader'][data-lex='open'] .reader-media {
+    top: var(--size-header);
+    padding: var(--space-2) 0;
+  }
+}
+
+/* ───────── Desktop: Raccolte si nasconde mentre si legge; trascrizione a destra del video ───────── */
+@media (min-width: 1100px) {
+  .app[data-view='reader'] .app-main {
+    grid-template-columns: minmax(0, 1fr) var(--size-side);
+  }
+  .app[data-view='reader'] [data-panel='raccolte'] {
+    display: none;
+  }
+  .reader-media {
+    top: 0;
+  }
+  .reader-text {
+    max-height: calc(100dvh - var(--size-header) - var(--space-12));
+  }
+}
+
+/* ───────── Focus visibile ───────── */
+:is(
+  .word,
+  .cue-time,
+  .reader-options summary,
+  .reader-check input,
+  .player-bar input,
+  .lex-panel,
+  a.btn
+):focus-visible {
+  outline: var(--border-width-2) solid var(--color-focus);
+  outline-offset: var(--border-width-2);
+}

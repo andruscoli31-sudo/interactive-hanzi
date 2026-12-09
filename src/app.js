@@ -1,5 +1,9 @@
 // Collegamento al DOM: navigazione tra le tre aree, gestione del focus, pulsante pinyin.
-import { AREAS, createPrefs, resolveArea, titleFor } from './state.js';
+import { AREAS, createPrefs, parseRoute, titleFor } from './state.js';
+import { createReader } from './reader/reader.js';
+import { createReaderPrefs } from './media/modes.js';
+import { createRepo } from './library/repo.js';
+import { findContent, registerLocal, contentFromFiles } from './reader/catalog.js';
 import { TABLET_QUERY } from './layout.js';
 
 export function initApp(win = window) {
@@ -14,19 +18,58 @@ export function initApp(win = window) {
   );
   const isSide = () => win.matchMedia(TABLET_QUERY).matches;
 
+  const reader = createReader({
+    win,
+    host: doc.getElementById('reader-host'),
+    lexHost: doc.getElementById('lex-host'),
+    app,
+    readerPrefs: createReaderPrefs(win.localStorage),
+    repo: createRepo(win.localStorage),
+  });
+  const feedHome = doc.getElementById('feed-home');
+  const readerHost = doc.getElementById('reader-host');
   let current = null;
+  let openId = null; // contenuto aperto nel lettore (resta aperto se si visitano le altre aree)
 
   // deferFocus: per indietro/avanti e hash digitato il browser azzera il focus dopo i nostri gestori.
-  function render(area, { moveFocus, deferFocus = false }) {
+  function showReader(contentId) {
+    if (contentId === openId && reader.isOpen()) return;
+    openId = contentId;
+    const content = findContent(contentId);
+    if (content) reader.open(content);
+    else {
+      reader.close();
+      reader.message(
+        'Contenuto non trovato',
+        'Questo contenuto non è più disponibile: apri di nuovo il file dal Feed.',
+      );
+    }
+  }
+
+  function render(route, { moveFocus, deferFocus = false }) {
+    const { area, contentId } = route;
     const previous = current;
     current = area;
+    if (contentId) showReader(contentId);
+    else if (area === 'feed' && openId) {
+      reader.close();
+      openId = null;
+    }
+    const reading = openId !== null;
+    app.dataset.view = reading ? 'reader' : 'home';
+    feedHome.hidden = reading;
+    readerHost.hidden = !reading;
     app.dataset.area = area;
-    doc.title = titleFor(area);
+    doc.title =
+      reading && area === 'feed'
+        ? `${findContent(openId)?.title ?? 'Lettore'} · Interactive Hanzi`
+        : titleFor(area);
     for (const link of navLinks) {
       if (link.dataset.nav === area) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    if (moveFocus) {
+    // Il lettore sposta da sé il focus sul titolo quando ha caricato il contenuto.
+    if (moveFocus && !(contentId && area === 'feed')) {
       // Chiusura di un pannello laterale: il focus torna al comando che lo aveva aperto.
       const closing = previous && previous !== 'feed' && area === 'feed' && isSide();
       const target = closing
@@ -40,10 +83,12 @@ export function initApp(win = window) {
 
   // Navigazione da comando (voce, link, velo, Escape): aggiorna subito indirizzo e stato.
   // pushState e non location.hash: la navigazione verso il frammento sposterebbe o azzererebbe il focus.
-  function go(area) {
-    const hash = `#${area}`;
+  // 'home' = torna all'elenco (chiude il lettore); 'feed' = torna al Feed, e al lettore se è aperto.
+  function go(target) {
+    const hash =
+      target === 'home' ? '#feed' : target === 'feed' && openId ? `#leggi/${openId}` : `#${target}`;
     if (win.location.hash !== hash) win.history.pushState(null, '', hash);
-    render(area, { moveFocus: true });
+    render(parseRoute(hash), { moveFocus: true });
   }
 
   function applyPinyin() {
@@ -54,8 +99,10 @@ export function initApp(win = window) {
 
   // Indietro/avanti del browser o indirizzo modificato a mano.
   const onNavigate = () => {
-    const area = resolveArea(win.location.hash);
-    if (area !== current) render(area, { moveFocus: true, deferFocus: true });
+    const route = parseRoute(win.location.hash);
+    if (route.area !== current || route.contentId !== openId) {
+      render(route, { moveFocus: true, deferFocus: true });
+    }
   };
   win.addEventListener('popstate', onNavigate);
   win.addEventListener('hashchange', onNavigate);
@@ -64,13 +111,20 @@ export function initApp(win = window) {
     const link = e.target.closest('a[data-go]');
     if (link) {
       e.preventDefault();
+      // Il pannello Approfondimento aperto sul lettore si chiude senza lasciare il lettore.
+      if (link.closest('[data-panel="approfondimento"]') && app.dataset.lex === 'open') {
+        reader.closeLex(true);
+        return;
+      }
       go(link.dataset.go);
     }
     if (e.target.closest('[data-scrim]')) go('feed');
   });
 
   doc.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isSide() && current !== 'feed') go('feed');
+    if (e.key === 'Escape' && app.dataset.lex === 'open' && current === 'feed') {
+      reader.closeLex(true);
+    } else if (e.key === 'Escape' && isSide() && current !== 'feed') go('feed');
   });
 
   pinyinBtn.addEventListener('click', () => {
@@ -80,6 +134,24 @@ export function initApp(win = window) {
   // Un'altra scheda dell'app ha cambiato la preferenza.
   win.addEventListener('storage', applyPinyin);
 
+  // Aprire un file dal dispositivo: media + sottotitoli SRT/VTT scelti dall'utente (nessuna trascrizione automatica).
+  const importBtn = doc.getElementById('import-btn');
+  const importFile = doc.getElementById('import-file');
+  const importMsg = doc.getElementById('import-msg');
+  importBtn.addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', async () => {
+    importMsg.textContent = '';
+    if (!importFile.files.length) return;
+    const { content, error } = await contentFromFiles(importFile.files);
+    importFile.value = '';
+    if (error) {
+      importMsg.textContent = error;
+      return;
+    }
+    registerLocal(content);
+    go(`leggi/${content.id}`);
+  });
+
   applyPinyin();
-  render(resolveArea(win.location.hash), { moveFocus: false });
+  render(parseRoute(win.location.hash), { moveFocus: false });
 }

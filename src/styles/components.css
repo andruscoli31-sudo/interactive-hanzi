@@ -586,6 +586,7 @@
 /* ───────── Voce di navigazione (barra in basso) ─────────
    Selezionata (aria-current="page"): barra in alto + etichetta in grassetto + colore accent-ink. */
 .nav-item {
+  box-sizing: border-box; /* la barra misura esattamente --size-nav: i pannelli e il contenuto si basano su quel valore */
   display: flex;
   flex: 1;
   flex-direction: column;
