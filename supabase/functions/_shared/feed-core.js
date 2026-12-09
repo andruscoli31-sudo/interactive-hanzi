@@ -1,0 +1,558 @@
+// Lettura di feed RSS/Atom e di pagine web: logica pura, senza API di Deno, testata in tests/feed-*.test.js.
+// La funzione Supabase `feed` (supabase/functions/feed/index.ts) è solo un involucro attorno a handleRequest().
+// Regole del brief: restituire SOLO titolo, link ed estratto (mai il testo completo di articoli protetti).
+
+export const TYPES = ['video', 'music', 'news', 'text', 'blog', 'other'];
+export const MAX_ITEMS = 50;
+export const EXCERPT_LENGTH = 280;
+
+export class FeedError extends Error {
+  constructor(code, message, status = 502) {
+    super(message);
+    this.code = code;
+    this.status = status;
+  }
+}
+
+// ───────── Sicurezza: la funzione non deve poter raggiungere la rete interna (SSRF) ─────────
+const BLOCKED_HOST = /(^|\.)(localhost|local|internal|localdomain|home|lan|corp|intranet)$/i;
+
+function isPrivateIPv4(host) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!m) return false;
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) || // CGNAT
+    (a === 169 && b === 254) || // link-local, metadati cloud
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 192 && b === 0) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224
+  );
+}
+
+/** URL http/https pubblico, senza credenziali e su porte standard; altrimenti lancia FeedError('unsafe_url'). */
+export function assertSafeUrl(input) {
+  let u;
+  try {
+    u = new URL(String(input).trim());
+  } catch {
+    throw new FeedError('bad_request', 'Indirizzo non valido.', 400);
+  }
+  if (!['http:', 'https:'].includes(u.protocol)) {
+    throw new FeedError('unsafe_url', 'Sono ammessi solo indirizzi http e https.', 400);
+  }
+  if (u.username || u.password) {
+    throw new FeedError(
+      'unsafe_url',
+      'Indirizzi con nome utente o password non sono ammessi.',
+      400,
+    );
+  }
+  if (u.port && !['80', '443'].includes(u.port)) {
+    throw new FeedError('unsafe_url', 'Porta non ammessa.', 400);
+  }
+  const host = u.hostname;
+  if (host.startsWith('[') || host.includes(':')) {
+    throw new FeedError('unsafe_url', 'Indirizzi IPv6 diretti non sono ammessi.', 400);
+  }
+  if (isPrivateIPv4(host) || BLOCKED_HOST.test(host) || !host.includes('.')) {
+    throw new FeedError('unsafe_url', 'Indirizzo non raggiungibile da qui.', 400);
+  }
+  return u;
+}
+
+// ───────── Scaricamento con limiti ─────────
+const ACCEPT =
+  'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, text/html;q=0.8, */*;q=0.5';
+
+function decodeBytes(bytes, contentType) {
+  let label = /charset=["']?([\w-]+)/i.exec(contentType ?? '')?.[1];
+  if (!label) {
+    const head = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+    label =
+      /<\?xml[^>]*encoding=["']([\w-]+)/i.exec(head)?.[1] ??
+      /<meta[^>]+charset=["']?([\w-]+)/i.exec(head)?.[1];
+  }
+  try {
+    return new TextDecoder(label || 'utf-8').decode(bytes);
+  } catch {
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+}
+
+/** @returns {{text:string, finalUrl:string, contentType:string}} */
+export async function fetchLimited(
+  url,
+  { fetchFn, timeoutMs = 8000, maxBytes = 2_000_000, maxRedirects = 3 },
+) {
+  let current = assertSafeUrl(url);
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    let res;
+    try {
+      res = await fetchFn(current.href, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: { accept: ACCEPT, 'user-agent': 'InteractiveHanzi-FeedReader/1.0' },
+      });
+    } catch (e) {
+      if (e?.name === 'TimeoutError' || e?.name === 'AbortError') {
+        throw new FeedError('timeout', 'Il sito non ha risposto in tempo.', 504);
+      }
+      throw new FeedError('fetch_failed', 'Non riesco a contattare il sito.', 502);
+    }
+    if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
+      current = assertSafeUrl(new URL(res.headers.get('location'), current).href); // ogni salto è ricontrollato
+      continue;
+    }
+    if (!res.ok)
+      throw new FeedError('upstream_status', `Il sito ha risposto con errore ${res.status}.`, 502);
+    const chunks = [];
+    let total = 0;
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new FeedError('too_large', 'La risposta è troppo grande.', 413);
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) (bytes.set(c, off), (off += c.length));
+    const contentType = res.headers.get('content-type') ?? '';
+    return { text: decodeBytes(bytes, contentType), finalUrl: current.href, contentType };
+  }
+  throw new FeedError('fetch_failed', 'Troppi reindirizzamenti.', 502);
+}
+
+// ───────── Testo ─────────
+const NAMED = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  hellip: '…',
+  ldquo: '“',
+  rdquo: '”',
+  lsquo: '‘',
+  rsquo: '’',
+  mdash: '—',
+  ndash: '–',
+  middot: '·',
+};
+
+export function decodeEntities(s) {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+    if (e[0] === '#') {
+      const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      try {
+        return String.fromCodePoint(code);
+      } catch {
+        return m;
+      }
+    }
+    return NAMED[e.toLowerCase()] ?? m;
+  });
+}
+
+/** HTML → testo semplice (script/stile esclusi, spazi compattati). */
+export function htmlToText(html) {
+  return decodeEntities(
+    String(html ?? '')
+      .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(
+        /<\/?(p|div|li|ul|ol|h[1-6]|br|tr|td|th|table|section|article|blockquote|figure|figcaption)\b[^>]*>/gi,
+        ' ',
+      )
+      .replace(/<[^>]*>/g, ''), // tag in linea (b, a, span…): nessuno spazio, il cinese non ne ha
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Estratto di al massimo `max` caratteri (per punti di codice, il cinese non ha spazi). */
+export function toExcerpt(text, max = EXCERPT_LENGTH) {
+  const chars = [
+    ...String(text ?? '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  ];
+  if (chars.length <= max) return chars.join('');
+  const cut = chars.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  const base = lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut;
+  return `${base.join('').replace(/[\s,;:.、，；：。]+$/, '')}…`;
+}
+
+const TRACKING = /^(utm_[a-z]+|fbclid|gclid|mc_cid|mc_eid|ref|spm|from)$/i;
+/** Forma canonica per evitare doppioni: minuscole nell'host, niente #frammento, niente parametri di tracciamento. */
+export function canonicalUrl(input) {
+  try {
+    const u = new URL(input);
+    u.hash = '';
+    u.hostname = u.hostname.toLowerCase();
+    for (const k of [...u.searchParams.keys()]) if (TRACKING.test(k)) u.searchParams.delete(k);
+    u.searchParams.sort();
+    if (u.pathname.length > 1) u.pathname = u.pathname.replace(/\/+$/, '');
+    return u.href;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeLanguage(lang) {
+  const l = String(lang ?? '')
+    .trim()
+    .toLowerCase()
+    .replace('_', '-');
+  if (!l) return null;
+  if (/^zh(-(cn|sg|hans))?$/.test(l)) return 'zh-Hans';
+  if (/^zh-(tw|hk|mo|hant)/.test(l)) return 'zh-Hant';
+  return l;
+}
+
+// ───────── Categorie ─────────
+const VIDEO_HOSTS =
+  /(^|\.)(youtube\.com|youtu\.be|bilibili\.com|vimeo\.com|youku\.com|iqiyi\.com|v\.qq\.com)$/i;
+const MUSIC_HOSTS =
+  /(^|\.)(spotify\.com|music\.163\.com|y\.qq\.com|soundcloud\.com|bandcamp\.com|music\.apple\.com|kugou\.com)$/i;
+const BLOG_HOSTS =
+  /(^|\.)(medium\.com|wordpress\.com|blogspot\.com|substack\.com|blog\.[a-z0-9-]+\.[a-z]+|zhihu\.com|jianshu\.com)$/i;
+
+/**
+ * Tipologia: se l'utente ha dichiarato il tipo della fonte, vale quello; altrimenti si deduce da allegati e indirizzo.
+ * @returns {'video'|'music'|'news'|'text'|'blog'|'other'}
+ */
+export function categorize({ url, declared, enclosureType, hint }) {
+  if (declared && TYPES.includes(declared) && declared !== 'other') return declared;
+  if (hint && TYPES.includes(hint) && hint !== 'other') return hint;
+  if (/^video\//i.test(enclosureType ?? '')) return 'video';
+  if (/^audio\//i.test(enclosureType ?? '')) return 'music';
+  try {
+    const u = new URL(url);
+    if (VIDEO_HOSTS.test(u.hostname)) return 'video';
+    if (MUSIC_HOSTS.test(u.hostname)) return 'music';
+    if (BLOG_HOSTS.test(u.hostname) || /\/(blog|posts?)\//i.test(u.pathname)) return 'blog';
+    if (/(^|\.)(news|xinwen)\.|\/(news|xinwen|world|china)\b/i.test(u.hostname + u.pathname))
+      return 'news';
+  } catch {
+    /* indirizzo non valido: altro */
+  }
+  return 'other';
+}
+
+// ───────── Normalizzazione di RSS 2.0, RSS 1.0 (RDF) e Atom ─────────
+const ARRAY_TAGS = new Set([
+  'item',
+  'entry',
+  'link',
+  'category',
+  'enclosure',
+  'media:content',
+  'atom:link',
+]);
+
+export function createXmlParser(XMLParser) {
+  return new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: '@_',
+    textNodeName: '#text',
+    trimValues: true,
+    parseTagValue: false,
+    parseAttributeValue: false,
+    processEntities: true,
+    isArray: (name) => ARRAY_TAGS.has(name),
+  });
+}
+
+const str = (v) => {
+  if (v == null) return '';
+  if (Array.isArray(v)) return str(v[0]);
+  if (typeof v === 'object') return str(v['#text'] ?? '');
+  return String(v);
+};
+const first = (...vals) => vals.map(str).find((s) => s.trim()) ?? '';
+
+function atomLink(links) {
+  const list = (Array.isArray(links) ? links : [links]).filter(Boolean);
+  const alt = list.find((l) => (l['@_rel'] ?? 'alternate') === 'alternate') ?? list[0];
+  return typeof alt === 'string' ? alt : (alt?.['@_href'] ?? '');
+}
+
+function resolveUrl(href, base) {
+  if (!href) return '';
+  try {
+    return new URL(href, base).href;
+  } catch {
+    return '';
+  }
+}
+
+function isoDate(...vals) {
+  for (const v of vals) {
+    const s = str(v).trim();
+    if (!s) continue;
+    const t = Date.parse(s);
+    if (!Number.isNaN(t)) return new Date(t).toISOString();
+  }
+  return null;
+}
+
+function itemFrom(raw, { base, declared, feedLang, atom }) {
+  const title = htmlToText(first(raw.title));
+  const link = resolveUrl(
+    atom
+      ? atomLink(raw.link)
+      : first(raw.link, raw.guid?.['@_isPermaLink'] === 'false' ? '' : raw.guid),
+    base,
+  );
+  if (!title && !link) return null;
+  const encl = (raw.enclosure ?? [])[0] ?? (raw['media:content'] ?? [])[0];
+  const enclosureType = encl?.['@_type'] ?? (encl?.['@_medium'] ? `${encl['@_medium']}/*` : '');
+  const enclosureUrl = encl?.['@_url'] ?? '';
+  const body = first(raw.description, raw.summary, raw['content:encoded'], raw.content);
+  const url = link || enclosureUrl;
+  return {
+    guid: first(raw.guid, raw.id) || url,
+    title: title || url,
+    url,
+    canonical_url: canonicalUrl(url),
+    excerpt: toExcerpt(htmlToText(body)),
+    published_at: isoDate(raw.pubDate, raw['dc:date'], raw.published, raw.updated, raw.date),
+    author: htmlToText(first(raw['dc:creator'], raw.author?.name, raw.author)) || null,
+    language: normalizeLanguage(first(raw['dc:language'], raw['@_xml:lang'])) ?? feedLang,
+    type: categorize({ url, declared: declared, enclosureType }),
+    media:
+      enclosureUrl && /^(audio|video)\//i.test(enclosureType)
+        ? { url: enclosureUrl, type: enclosureType }
+        : null,
+  };
+}
+
+/** Da XML già letto da fast-xml-parser a { feed, items }. Lancia FeedError('not_a_feed') se non è un feed. */
+export function normalizeFeed(parsed, { feedUrl, declaredType } = {}) {
+  const rss = parsed?.rss?.channel;
+  const rdf = parsed?.['rdf:RDF'];
+  const atom = parsed?.feed;
+  let meta;
+  let rawItems;
+  let isAtom = false;
+  if (rss) {
+    const ch = Array.isArray(rss) ? rss[0] : rss;
+    meta = { title: ch.title, link: ch.link, description: ch.description, language: ch.language };
+    rawItems = ch.item ?? [];
+  } else if (rdf) {
+    const ch = Array.isArray(rdf.channel) ? rdf.channel[0] : rdf.channel;
+    meta = {
+      title: ch?.title,
+      link: ch?.link,
+      description: ch?.description,
+      language: ch?.['dc:language'],
+    };
+    rawItems = rdf.item ?? [];
+  } else if (atom) {
+    isAtom = true;
+    meta = {
+      title: atom.title,
+      link: atomLink(atom.link),
+      description: atom.subtitle,
+      language: atom['@_xml:lang'],
+    };
+    rawItems = atom.entry ?? [];
+  } else {
+    throw new FeedError('not_a_feed', 'L’indirizzo non è un feed RSS o Atom.', 422);
+  }
+  const linkOf = (l) => (Array.isArray(l) ? atomLink(l) || str(l) : str(l));
+  const siteLink = resolveUrl(linkOf(meta.link), feedUrl);
+  const feedLang = normalizeLanguage(str(meta.language));
+  const seen = new Set();
+  const items = [];
+  for (const raw of rawItems) {
+    const it = itemFrom(raw, {
+      base: siteLink || feedUrl,
+      declared: declaredType,
+      feedLang,
+      atom: isAtom,
+    });
+    if (!it) continue;
+    const key = it.canonical_url ?? it.guid;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push(it);
+  }
+  // Più recenti prima; senza data resta l'ordine del feed.
+  const dated = items.map((it, i) => ({ it, i }));
+  dated.sort((a, b) => {
+    const ta = a.it.published_at ? Date.parse(a.it.published_at) : null;
+    const tb = b.it.published_at ? Date.parse(b.it.published_at) : null;
+    if (ta !== null && tb !== null) return tb - ta || a.i - b.i;
+    return a.i - b.i;
+  });
+  return {
+    feed: {
+      title: htmlToText(str(meta.title)) || feedUrl,
+      link: siteLink || null,
+      description: toExcerpt(htmlToText(str(meta.description))),
+      language: feedLang,
+    },
+    items: dated.map((d) => d.it).slice(0, MAX_ITEMS),
+  };
+}
+
+export function looksLikeFeed(text) {
+  return /<(rss|feed|rdf:RDF)[\s>]/i.test(String(text).slice(0, 4000));
+}
+
+// ───────── Pagina web (link manuale): titolo ed estratto, mai il testo completo ─────────
+function metaContent(html, ...names) {
+  for (const name of names) {
+    const re = new RegExp(
+      `<meta[^>]+(?:property|name)=["']${name}["'][^>]*>|<meta[^>]+content=[^>]*(?:property|name)=["']${name}["'][^>]*>`,
+      'i',
+    );
+    const tag = re.exec(html)?.[0];
+    const content = tag && /content=("([^"]*)"|'([^']*)')/i.exec(tag);
+    if (content) return htmlToText(content[2] ?? content[3] ?? '');
+  }
+  return '';
+}
+
+export function extractPage(html, pageUrl) {
+  const head = String(html).slice(0, 300_000);
+  const title =
+    metaContent(head, 'og:title', 'twitter:title') ||
+    htmlToText(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(head)?.[1] ?? '');
+  let description = metaContent(head, 'og:description', 'twitter:description', 'description');
+  if (!description) {
+    const paragraphs = [...head.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => htmlToText(m[1]));
+    description = paragraphs.find((p) => [...p].length >= 40) ?? '';
+  }
+  const canonicalHref =
+    /<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/i.exec(head)?.[1] ??
+    /<link[^>]+href=["']([^"']+)["'][^>]*rel=["']canonical["']/i.exec(head)?.[1] ??
+    metaContent(head, 'og:url');
+  const ogType = metaContent(head, 'og:type').toLowerCase();
+  const hint = /^video/.test(ogType)
+    ? 'video'
+    : /^music|audio/.test(ogType)
+      ? 'music'
+      : /^article/.test(ogType)
+        ? 'news'
+        : null;
+  const feeds = [...head.matchAll(/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*>/gi)]
+    .map((m) => ({
+      url: resolveUrl(/href=["']([^"']+)["']/i.exec(m[0])?.[1] ?? '', pageUrl),
+      title: htmlToText(/title=["']([^"']*)["']/i.exec(m[0])?.[1] ?? ''),
+    }))
+    .filter((f) => f.url);
+  const url = canonicalHref ? resolveUrl(canonicalHref, pageUrl) : pageUrl;
+  return {
+    title: title || pageUrl,
+    excerpt: toExcerpt(description),
+    url: pageUrl,
+    canonical_url: canonicalUrl(url) ?? canonicalUrl(pageUrl),
+    site: metaContent(head, 'og:site_name') || new URL(pageUrl).hostname.replace(/^www\./, ''),
+    language: normalizeLanguage(
+      /<html[^>]+lang=["']([^"']+)["']/i.exec(head)?.[1] ?? metaContent(head, 'og:locale'),
+    ),
+    type: categorize({ url: pageUrl, hint }),
+    feeds,
+  };
+}
+
+// ───────── Gestore HTTP (usato da Deno.serve e dai test) ─────────
+function corsHeaders(req, allowed) {
+  const origin = req.headers.get('origin');
+  if (!origin || !allowed.includes(origin)) return {};
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info',
+    'access-control-allow-methods': 'GET, OPTIONS',
+    vary: 'Origin',
+  };
+}
+
+const json = (body, status, headers) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', ...headers },
+  });
+
+/**
+ * GET ?url=<indirizzo>&mode=feed|page[&type=<tipologia dichiarata>]
+ * @param deps { fetchFn, XMLParser, allowedOrigins:string[], now?, cache?:Map, cacheTtlMs? }
+ */
+export async function handleRequest(req, deps) {
+  const cors = corsHeaders(req, deps.allowedOrigins ?? []);
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'GET')
+    return json({ ok: false, error: 'method', message: 'Metodo non ammesso.' }, 405, cors);
+  try {
+    const params = new URL(req.url).searchParams;
+    const target = params.get('url');
+    const mode = params.get('mode') ?? 'feed';
+    const declared = params.get('type');
+    if (!target) throw new FeedError('bad_request', 'Manca l’indirizzo.', 400);
+    if (!['feed', 'page'].includes(mode))
+      throw new FeedError('bad_request', 'Modalità non valida.', 400);
+    if (declared && !TYPES.includes(declared))
+      throw new FeedError('bad_request', 'Tipologia non valida.', 400);
+
+    const now = deps.now?.() ?? Date.now();
+    const ttl = deps.cacheTtlMs ?? 300_000;
+    const key = `${mode}|${declared ?? ''}|${canonicalUrl(target) ?? target}`;
+    const hit = deps.cache?.get(key);
+    if (hit && now - hit.at < ttl) {
+      return json(hit.body, 200, {
+        ...cors,
+        'cache-control': 'public, max-age=300',
+        'x-cache': 'HIT',
+      });
+    }
+
+    const { text, finalUrl } = await fetchLimited(target, deps);
+    let body;
+    if (mode === 'feed') {
+      if (!looksLikeFeed(text)) {
+        const feeds = extractPage(text, finalUrl).feeds;
+        throw Object.assign(
+          new FeedError('not_a_feed', 'L’indirizzo non è un feed RSS o Atom.', 422),
+          { feeds },
+        );
+      }
+      const parsed = createXmlParser(deps.XMLParser).parse(text);
+      body = {
+        ok: true,
+        kind: 'feed',
+        fetched_at: new Date(now).toISOString(),
+        ...normalizeFeed(parsed, { feedUrl: finalUrl, declaredType: declared }),
+      };
+    } else {
+      body = {
+        ok: true,
+        kind: 'page',
+        fetched_at: new Date(now).toISOString(),
+        page: extractPage(text, finalUrl),
+      };
+      if (declared) body.page.type = declared;
+    }
+    deps.cache?.set(key, { at: now, body });
+    return json(body, 200, { ...cors, 'cache-control': 'public, max-age=300', 'x-cache': 'MISS' });
+  } catch (e) {
+    if (e instanceof FeedError) {
+      return json({ ok: false, error: e.code, message: e.message, feeds: e.feeds }, e.status, cors);
+    }
+    return json({ ok: false, error: 'internal', message: 'Errore imprevisto.' }, 500, cors);
+  }
+}

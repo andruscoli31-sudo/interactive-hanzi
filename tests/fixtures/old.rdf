@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://dw.example.com/"><title>DW 中文</title><link>https://dw.example.com/</link><description>d</description><dc:language>zh</dc:language></channel>
+  <item rdf:about="https://dw.example.com/x"><title>德国新闻</title><link>https://dw.example.com/x</link><description>摘要内容</description><dc:date>2026-12-05T12:00:00Z</dc:date></item>
+</rdf:RDF>

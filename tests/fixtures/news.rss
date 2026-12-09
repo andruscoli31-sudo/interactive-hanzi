@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>示例新闻 &amp; 评论</title>
+    <link>https://news.example.cn/</link>
+    <description>每日新闻</description>
+    <language>zh-cn</language>
+    <item>
+      <title><![CDATA[今天天气很好]]></title>
+      <link>https://news.example.cn/a/1?utm_source=rss&amp;id=1#top</link>
+      <guid isPermaLink="false">a-1</guid>
+      <pubDate>Tue, 08 Dec 2026 08:00:00 GMT</pubDate>
+      <dc:creator>小明</dc:creator>
+      <description><![CDATA[<p>今天天气很好，我们去&nbsp;<b>银行</b>。</p><script>alert(1)</script>]]></description>
+    </item>
+    <item>
+      <title>较新的新闻</title>
+      <link>https://news.example.cn/a/2/</link>
+      <pubDate>Wed, 09 Dec 2026 09:30:00 +0800</pubDate>
+      <content:encoded><![CDATA[<div>正文很长。</div>]]></content:encoded>
+    </item>
+    <item>
+      <title>重复的新闻</title>
+      <link>https://news.example.cn/a/2</link>
+      <pubDate>Wed, 09 Dec 2026 09:30:00 +0800</pubDate>
+    </item>
+    <item>
+      <title>音频节目</title>
+      <link>https://news.example.cn/a/3</link>
+      <enclosure url="https://cdn.example.cn/a3.mp3" type="audio/mpeg" length="123"/>
+      <pubDate>garbage date</pubDate>
+    </item>
+    <item><description>senza titolo né link</description></item>
+  </channel>
+</rss>

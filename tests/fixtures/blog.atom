@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-TW">
+  <title>學中文部落格</title>
+  <subtitle>每週一篇</subtitle>
+  <link rel="self" href="https://blog.example.tw/feed.xml"/>
+  <link rel="alternate" href="https://blog.example.tw/"/>
+  <entry>
+    <title type="html">&lt;b&gt;你好&lt;/b&gt; 世界</title>
+    <link rel="alternate" href="/posts/hello"/>
+    <link rel="enclosure" href="https://x.example.tw/a.mp3"/>
+    <id>tag:blog.example.tw,2026:1</id>
+    <published>2026-12-01T10:00:00Z</published>
+    <updated>2026-12-02T10:00:00Z</updated>
+    <author><name>老師</name></author>
+    <summary>簡短摘要。</summary>
+  </entry>
+</feed>
