@@ -1,7 +1,8 @@
-// Pannello lessicale: parola, pinyin, significato, frase d'origine, fonte e azione "Aggiungi a Hanzi".
+// Pannello lessicale: parola, letture (tutte quelle del dizionario, la più probabile dal contesto per prima),
+// significato, frase d'origine, esempi, fonte e azione "Aggiungi a Hanzi".
 // Si apre senza fermare la riproduzione (nessun codice qui tocca l'adattatore).
 import { formatTime } from '../media/subtitles.js';
-import { lookup } from '../lexicon/demo-glossary.js';
+import { readingsFor, partsOf, otherSentences } from '../lexicon/readings.js';
 import { findSavedWord, saveWord } from '../library/repo.js';
 
 const el = (doc, tag, cls, text) => {
@@ -16,29 +17,32 @@ const MESSAGES = {
   'new-context': 'Questa parola era già in Hanzi: ho aggiunto il nuovo contesto.',
   duplicate: 'Già in Hanzi con questo contesto: nessun duplicato creato.',
 };
+const MAX_DEFS = 6;
 
 /**
  * @param host elemento che ospita il pannello
- * @param ctx { repo, say(msg), seekTo(ms), content }
+ * @param ctx { repo, say(msg), seekTo(ms), content, cues, getDict() }  getDict → dizionario o null
  */
 export function createLexPanel(host, ctx) {
   const doc = host.ownerDocument;
 
   function render(sel) {
-    // sel: { text, syllables, pinyin, cue }
     host.replaceChildren();
-    const meaning = lookup(sel.text);
+    const dict = ctx.getDict?.() ?? null;
+    const readings = readingsFor(dict, sel.text, sel.syllables);
+    let active = 0;
+
     const panel = el(doc, 'section', 'lex-panel lex-panel--flush');
     panel.setAttribute('aria-label', `Parola ${sel.text}`);
     panel.dataset.presentation = 'side';
 
-    const word = el(doc, 'div', 'lex-word');
+    // ───────── Parola e lettura ─────────
     const zh = el(doc, 'span', 'hanzi', sel.text);
     zh.lang = 'zh-Hans';
-    const py = el(doc, 'span', 'pinyin', sel.pinyin);
+    const py = el(doc, 'span', 'pinyin');
     py.dataset.testid = 'lex-pinyin';
+    const word = el(doc, 'div', 'lex-word');
     word.append(zh, py);
-
     const close = el(doc, 'button', 'ctrl');
     close.type = 'button';
     close.dataset.lexClose = '';
@@ -48,17 +52,33 @@ export function createLexPanel(host, ctx) {
     const head = el(doc, 'div', 'lex-head');
     head.append(word, close);
 
-    const meanSec = el(doc, 'div', 'lex-section');
-    meanSec.append(el(doc, 'span', 'lex-label', 'Significato'));
-    meanSec.append(
-      el(
-        doc,
-        'p',
-        'gloss',
-        meaning ?? 'Significato non disponibile (il dizionario arriva nella PARTE 5).',
-      ),
-    );
+    // ───────── Letture (solo se più di una) ─────────
+    const readingBox = el(doc, 'div', 'lex-section');
+    const pills = [];
+    if (readings.length > 1) {
+      readingBox.append(el(doc, 'span', 'lex-label', 'Letture'));
+      const group = el(doc, 'div', 'reader-modes');
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', `Letture di ${sel.text}`);
+      group.dataset.testid = 'lex-readings';
+      readings.forEach((r, i) => {
+        const b = el(doc, 'button', 'pill', r.contextual ? `${r.pinyin} · nel contesto` : r.pinyin);
+        b.type = 'button';
+        b.dataset.reading = r.key;
+        b.addEventListener('click', () => select(i));
+        pills.push(b);
+        group.append(b);
+      });
+      readingBox.append(group);
+      const hint = el(doc, 'p', 'gloss', 'La parola ha più letture: scegli quella da salvare.');
+      readingBox.append(hint);
+    }
 
+    // ───────── Significato ─────────
+    const meanSec = el(doc, 'div', 'lex-section');
+    meanSec.dataset.testid = 'lex-meaning';
+
+    // ───────── Frase ─────────
     const ex = el(doc, 'div', 'lex-section');
     ex.append(el(doc, 'span', 'lex-label', 'Frase'));
     const exBox = el(doc, 'div', 'lex-example');
@@ -68,58 +88,133 @@ export function createLexPanel(host, ctx) {
     if (sel.cue.translation) exBox.append(el(doc, 'p', 'gloss', sel.cue.translation));
     ex.append(exBox);
 
+    // ───────── Esempi ─────────
+    const examples = el(doc, 'div', 'lex-section');
+    examples.dataset.testid = 'lex-examples';
+    const others = otherSentences(ctx.cues ?? [], sel.text, sel.cue.id);
+    if (others.length) {
+      examples.append(el(doc, 'span', 'lex-label', 'Altre frasi in questo contenuto'));
+      const ul = el(doc, 'ul', 'lex-list');
+      for (const c of others) {
+        const li = el(doc, 'li');
+        const b = el(doc, 'button', 'lex-jump');
+        b.type = 'button';
+        b.append(el(doc, 'span', 'timestamp', formatTime(c.start)));
+        const t = el(doc, 'span', 'hanzi-inline', ` ${c.text}`);
+        t.lang = 'zh-Hans';
+        b.append(t);
+        b.addEventListener('click', () => ctx.seekTo(c.start));
+        li.append(b);
+        ul.append(li);
+      }
+      examples.append(ul);
+    }
+    const compounds = dict ? dict.containing(sel.text, 5) : [];
+    if (compounds.length) {
+      examples.append(el(doc, 'span', 'lex-label', `Parole con ${sel.text}`));
+      const ul = el(doc, 'ul', 'lex-list');
+      for (const e of compounds) {
+        const li = el(doc, 'li');
+        const w = el(doc, 'span', 'hanzi-inline', e.word);
+        w.lang = 'zh-Hans';
+        li.append(w, el(doc, 'span', 'pinyin', ` ${e.pinyin}`));
+        li.append(el(doc, 'span', 'gloss', ` – ${e.defs[0] ?? ''}`));
+        ul.append(li);
+      }
+      examples.append(ul);
+    }
+    if (!others.length && !compounds.length) examples.hidden = true;
+
+    // ───────── Fonte ─────────
     const src = el(doc, 'div', 'lex-section');
     src.append(el(doc, 'span', 'lex-label', 'Fonte'));
     const srcLine = el(doc, 'p', 'gloss', `${ctx.content.title} · `);
-    const ts = el(doc, 'span', 'timestamp', formatTime(sel.cue.start));
-    srcLine.append(ts);
+    srcLine.append(el(doc, 'span', 'timestamp', formatTime(sel.cue.start)));
     src.append(srcLine);
+
+    // ───────── Azioni ─────────
+    const add = el(doc, 'button', 'btn btn-primary');
+    add.type = 'button';
+    add.dataset.addHanzi = '';
     const jump = el(doc, 'button', 'btn btn-secondary', 'Vai al punto');
     jump.type = 'button';
     jump.dataset.jump = '';
     jump.addEventListener('click', () => ctx.seekTo(sel.cue.start));
-
     const actions = el(doc, 'div', 'lex-actions');
-    const add = el(doc, 'button', 'btn btn-primary');
-    add.type = 'button';
-    add.dataset.addHanzi = '';
+    actions.append(add, jump);
     const status = el(doc, 'p', 'gloss');
     status.setAttribute('role', 'status');
     status.dataset.testid = 'lex-status';
-    const refresh = () => {
-      const saved = findSavedWord(ctx.repo, sel.text, sel.syllables);
+
+    const meaningOf = (r) => (r.defs.length ? r.defs.slice(0, 3).join('; ') : null);
+
+    function drawMeaning(r) {
+      meanSec.replaceChildren(el(doc, 'span', 'lex-label', 'Significato (inglese)'));
+      if (r.defs.length) {
+        const ul = el(doc, 'ul', 'lex-list');
+        for (const d of r.defs.slice(0, MAX_DEFS)) ul.append(el(doc, 'li', 'gloss', d));
+        meanSec.append(ul);
+        if (r.defs.length > MAX_DEFS) {
+          meanSec.append(
+            el(doc, 'p', 'gloss', `… e altri ${r.defs.length - MAX_DEFS} significati.`),
+          );
+        }
+      } else {
+        const why = !dict
+          ? 'Significato non disponibile: il dizionario non è stato caricato.'
+          : 'Significato non disponibile: parola o lettura assente da CC-CEDICT.';
+        meanSec.append(el(doc, 'p', 'gloss', why));
+        const parts = partsOf(dict, sel.text, r.syllables).filter((p) => p.def);
+        if (parts.length) {
+          const ul = el(doc, 'ul', 'lex-list');
+          for (const p of parts)
+            ul.append(el(doc, 'li', 'gloss', `${p.ch} (${p.pinyin}): ${p.def}`));
+          meanSec.append(el(doc, 'p', 'gloss', 'Parti della parola:'), ul);
+        }
+      }
+    }
+
+    const refreshAdd = () => {
+      const r = readings[active];
+      const saved = findSavedWord(ctx.repo, sel.text, r.syllables);
       add.textContent = saved ? 'In Hanzi' : 'Aggiungi a Hanzi';
       add.setAttribute('aria-pressed', String(Boolean(saved)));
     };
-    refresh();
+    function select(i) {
+      active = i;
+      const r = readings[i];
+      py.textContent = r.pinyin;
+      pills.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      drawMeaning(r);
+      status.textContent = '';
+      refreshAdd();
+    }
     add.addEventListener('click', () => {
-      const r = saveWord(ctx.repo, {
+      const r = readings[active];
+      const res = saveWord(ctx.repo, {
         characters: sel.text,
-        syllables: sel.syllables,
-        meaning,
+        syllables: r.syllables,
+        meaning: meaningOf(r),
         sentence: sel.cue.text,
         translation: sel.cue.translation,
         timestamp_ms: sel.cue.start,
         segment_ref: sel.cue.id,
         content: ctx.content,
       });
-      refresh();
+      refreshAdd();
       status.textContent =
-        MESSAGES[r.status] +
-        (r.persisted
+        MESSAGES[res.status] +
+        (res.persisted
           ? ''
           : ' Attenzione: non riesco a salvare sul dispositivo, la parola resta solo fino alla chiusura.');
-      ctx.say?.(MESSAGES[r.status]);
+      ctx.say?.(MESSAGES[res.status]);
     });
-    actions.append(add, jump);
 
-    panel.append(head, meanSec, ex, src, actions, status);
+    select(0);
+    panel.append(head, readingBox, meanSec, ex, examples, src, actions, status);
     host.append(panel);
     return { close, panel };
   }
 
-  function clear() {
-    host.replaceChildren();
-  }
-  return { render, clear };
+  return { render, clear: () => host.replaceChildren() };
 }

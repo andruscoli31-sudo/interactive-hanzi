@@ -435,3 +435,50 @@ a.btn {
   outline: var(--border-width-2) solid var(--color-focus);
   outline-offset: var(--border-width-2);
 }
+
+/* ───────── Dizionario: letture, esempi, attribuzione ───────── */
+.lex-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-4);
+}
+.lex-list p,
+.lex-list li {
+  margin: 0;
+}
+.lex-jump {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: var(--size-target);
+  padding: 0 var(--space-1);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lex-jump:hover {
+  background: var(--bg-hover);
+}
+.hanzi-inline {
+  font-family: var(--font-hanzi);
+}
+.attribution {
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-width-1) solid var(--border-default);
+  color: var(--text-secondary);
+  font-size: var(--font-size-small);
+}
+.attribution a {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+}
+:is(.lex-jump, .attribution a):focus-visible {
+  outline: var(--border-width-2) solid var(--color-focus);
+  outline-offset: var(--border-width-2);
+}

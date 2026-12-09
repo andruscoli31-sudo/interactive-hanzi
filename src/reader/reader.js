@@ -23,7 +23,7 @@ import {
 } from '../media/adapters.js';
 import { createSession } from './session.js';
 import { nextPosition, NAV_KEYS } from './roving.js';
-import { annotate } from '../lexicon/annotate.js';
+import { loadLexicon } from '../lexicon/service.js';
 import { createLexPanel } from './lexpanel.js';
 
 const ICONS = 'src/design/icons.svg';
@@ -68,7 +68,13 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
 
   async function open(content) {
     close();
-    host.replaceChildren(mk('p', 'gloss', 'Caricamento…'));
+    const loading = mk(
+      'p',
+      'gloss',
+      'Carico il segmentatore e il dizionario: la prima volta può volerci qualche secondo…',
+    );
+    loading.setAttribute('role', 'status');
+    host.replaceChildren(loading);
     let parsed;
     try {
       parsed = await loadCues(content);
@@ -77,6 +83,7 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
       return;
     }
     const { cues, warnings } = parsed;
+    const lexicon = await loadLexicon();
     host.replaceChildren();
 
     const prefs = () => readerPrefs.get();
@@ -216,6 +223,18 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
         mk('p', 'gloss', `Ho ignorato ${warnings.length} righe non valide nei sottotitoli.`),
       );
     }
+    if (!lexicon.dict || lexicon.engine !== 'jieba') {
+      const missing = [!lexicon.dict && 'il dizionario', lexicon.engine !== 'jieba' && 'jieba']
+        .filter(Boolean)
+        .join(' e ');
+      text.append(
+        mk(
+          'p',
+          'gloss',
+          `Non sono riuscito a caricare ${missing}: le parole e le letture possono essere meno precise e i significati mancano.`,
+        ),
+      );
+    }
     text.append(bar, follow, list, keys);
     root.append(head, media, text, live);
     host.append(root);
@@ -308,7 +327,7 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
       const zhLine = mk('p', 'cue-zh hanzi');
       zhLine.lang = 'zh-Hans';
       const els = [t];
-      for (const seg of annotate(cue.text)) {
+      for (const seg of lexicon.annotate(cue.text)) {
         if (!seg.isWord) {
           zhLine.append(doc.createTextNode(seg.text));
           continue;
@@ -369,7 +388,14 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
         if (url) win.open(url, '_blank', 'noopener,noreferrer');
       } else session.seekMs(ms);
     };
-    const lex = createLexPanel(lexHost, { repo, content, seekTo, say: announce });
+    const lex = createLexPanel(lexHost, {
+      repo,
+      content,
+      seekTo,
+      say: announce,
+      cues,
+      getDict: () => lexicon.dict,
+    });
     function closeLex(restoreFocus) {
       app.dataset.lex = 'closed';
       lex.clear();

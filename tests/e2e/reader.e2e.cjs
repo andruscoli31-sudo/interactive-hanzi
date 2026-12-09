@@ -466,6 +466,157 @@ async function axeScan(page) {
     await context.close();
   }
 
+  console.log('Segmentazione e dizionario (CC-CEDICT, jieba)');
+  const POLY_VTT =
+    'WEBVTT\n\n00:01.000 --> 00:03.000\n头发很长。\nHa i capelli lunghi.\n\n00:04.000 --> 00:06.000\n他长大了。\nÈ cresciuto.\n\n00:07.000 --> 00:09.000\n请还书。\nRestituisci il libro.\n\n00:10.000 --> 00:12.000\n他行不行？\nCe la fa?\n';
+  const openPoly = async (context) => {
+    const page = await context.newPage();
+    page.on('pageerror', (e) => problems.push(`pageerror: ${e}`));
+    await page.goto(PAGE);
+    await page.setInputFiles('#import-file', [
+      {
+        name: 'poli.wav',
+        mimeType: 'audio/wav',
+        buffer: fs.readFileSync(path.join(ROOT, 'demo/lezione.wav')),
+      },
+      { name: 'poli.vtt', mimeType: 'text/vtt', buffer: Buffer.from(POLY_VTT) },
+    ]);
+    await page.waitForSelector('.cue');
+    return page;
+  };
+  {
+    const { context, page } = await open(browser, 'desktop');
+    await test('jieba e dizionario caricati: nessun avviso di ripiego', async () => {
+      assert.equal(
+        await page.locator('.reader-text > p.gloss', { hasText: 'Non sono riuscito' }).count(),
+        0,
+      );
+    });
+    await test('parole separate da jieba: 今天天气 → 今天 + 天气', async () => {
+      const w = await page.locator('.cue').nth(3).locator('.word-zh').allInnerTexts();
+      assert.deepEqual(w, ['今天', '天气', '很', '好']);
+    });
+    await test('tocco su 银行: pannello con pinyin, significato CC-CEDICT, esempi e attribuzione', async () => {
+      await page
+        .locator('.cue')
+        .nth(4)
+        .locator('.word', { has: page.getByText('银行', { exact: true }) })
+        .click();
+      assert.equal(await page.locator('[data-testid=lex-pinyin]').innerText(), 'yínháng');
+      assert.match(await page.locator('[data-testid=lex-meaning]').innerText(), /bank/);
+      assert.match(
+        await page.locator('[data-testid=lex-meaning]').innerText(),
+        /Classificatore: 家 \(jiā\)/,
+      );
+      assert.equal((await page.locator('[data-testid=lex-examples] li').count()) >= 3, true); // parole con 银行 + altre frasi
+      const link = page.locator('.attribution a').first();
+      assert.equal(await link.getAttribute('href'), 'https://cc-cedict.org/wiki/');
+      assert.match(await page.locator('.attribution').innerText(), /CC BY-SA 4\.0/);
+      assert.equal(await visible(page, '.attribution'), true);
+    });
+    await test('还是 è letto háishì', async () => {
+      await page
+        .locator('.cue')
+        .nth(5)
+        .locator('.word', { has: page.getByText('还是', { exact: true }) })
+        .click();
+      assert.equal(await page.locator('[data-testid=lex-pinyin]').innerText(), 'háishì');
+    });
+    await test('altre frasi dello stesso contenuto: tocco e salto al punto', async () => {
+      await page
+        .locator('.cue')
+        .nth(2)
+        .locator('.word', { has: page.getByText('我', { exact: true }) })
+        .first()
+        .click();
+      const items = page.locator('[data-testid=lex-examples] .lex-jump');
+      assert.ok((await items.count()) >= 1);
+      await items.first().click();
+      await page.waitForFunction(() => document.querySelector('.cue[data-state=active]'));
+    });
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: VIEWPORTS.desktop });
+    await serve(context);
+    const page = await openPoly(context);
+    await test('polifonia 长: le due letture compaiono, quella del contesto per prima', async () => {
+      await page
+        .locator('.cue')
+        .nth(0)
+        .locator('.word', { has: page.getByText('长', { exact: true }) })
+        .click();
+      const pills = page.locator('[data-testid=lex-readings] button');
+      assert.ok((await pills.count()) >= 2);
+      assert.match(await pills.first().innerText(), /^cháng · nel contesto$/);
+      assert.match(await page.locator('[data-testid=lex-readings]').innerText(), /zhǎng/);
+      assert.equal(await page.locator('[data-testid=lex-pinyin]').innerText(), 'cháng');
+    });
+    await test('scegliere un’altra lettura cambia pinyin e significato e si salva con quella lettura', async () => {
+      await page.locator('[data-reading=zhang3]').click();
+      assert.equal(await page.locator('[data-testid=lex-pinyin]').innerText(), 'zhǎng');
+      assert.match(
+        await page.locator('[data-testid=lex-meaning]').innerText(),
+        /grow|chief|elder|senior/,
+      );
+      assert.equal(
+        await page.locator('[data-reading=zhang3]').getAttribute('aria-pressed'),
+        'true',
+      );
+      await page.click('[data-add-hanzi]');
+      const lib = await page.evaluate(() => JSON.parse(localStorage.getItem('ih.library')));
+      assert.deepEqual(
+        lib.lexical_items.map((i) => i.pinyin_key),
+        ['zhang3'],
+      );
+    });
+    await test('长 in 他长大了 è zhǎng; 还 in 请还书 è huán; 行 in 他行不行 è xíng', async () => {
+      const readingOfWord = async (cueIdx, word) => {
+        await page
+          .locator('.cue')
+          .nth(cueIdx)
+          .locator('.word', { has: page.getByText(word, { exact: true }) })
+          .first()
+          .click();
+        return page.locator('[data-testid=lex-pinyin]').innerText();
+      };
+      assert.equal(await page.locator('.cue').nth(1).locator('.word-py').first().innerText(), 'tā');
+      assert.match(
+        await page.locator('.cue').nth(1).locator('.word').nth(1).innerText(),
+        /zhǎngdà/,
+      );
+      assert.equal(await readingOfWord(2, '还'), 'huán');
+      assert.equal(await readingOfWord(3, '行'), 'xíng');
+      const hang = page.locator('[data-reading=hang2]');
+      assert.equal(await hang.count(), 1); // anche háng è tra le letture possibili
+    });
+    await test('pannello con letture multiple: nessuna violazione WCAG (axe)', async () => {
+      assert.deepEqual(await axeScan(page), []);
+    });
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: VIEWPORTS.phone });
+    await serve(context);
+    await context.route('**/cedict.tsv', (r) => r.abort());
+    const page = await context.newPage();
+    await page.goto(PAGE + '#leggi/demo');
+    await page.waitForSelector('.cue');
+    await test('dizionario non raggiungibile: il lettore funziona e lo dice chiaramente', async () => {
+      assert.match(
+        await page.locator('.reader-text > p.gloss').first().innerText(),
+        /Non sono riuscito a caricare il dizionario/,
+      );
+      await page.locator('.word').nth(1).click();
+      assert.match(
+        await page.locator('[data-testid=lex-meaning]').innerText(),
+        /dizionario non è stato caricato/,
+      );
+      assert.equal(await visible(page, '[data-add-hanzi]'), true);
+    });
+    await context.close();
+  }
+
   console.log('Accessibilità WCAG 2.2 AA (axe-core, controllo automatico)');
   for (const theme of ['dark', 'light']) {
     for (const vp of ['phone', 'desktop']) {
