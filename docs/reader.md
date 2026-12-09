@@ -21,7 +21,7 @@ insieme a un SRT o VTT (restano sul dispositivo; l'indirizzo `#leggi/locale-…`
 - `src/media/modes.js` – modalità e preferenze (`ih.reader` nel dispositivo).
 - `src/media/adapters.js` – audio/video HTML, YouTube (API IFrame ufficiale, `youtube-nocookie`), collegamento esterno.
 - `src/reader/session.js` – collega adattatore, cue e ripetizione; `src/reader/roving.js` – tastiera.
-- `src/lexicon/annotate.js`, `demo-glossary.js` – segmentazione e pinyin **provvisori** (la PARTE 5 li sostituisce).
+- `src/lexicon/*`, `src/dict/*` – segmentazione, pinyin e dizionario (PARTE 5, vedi `docs/lexicon.md`).
 - `src/library/repo.js` – salvataggio locale (`ih.library`), stessi campi delle tabelle del database.
 - DOM: `src/reader/reader.js`, `src/reader/lexpanel.js`, `src/styles/reader.css`.
 
@@ -43,7 +43,7 @@ pinyin in ogni modalità.
 ## Pannello lessicale
 
 Selezionare una parola non chiama mai l'adattatore: la riproduzione continua. Mostra parola, pinyin, significato
-(o «non disponibile»), frase con traduzione, fonte e orario, «Vai al punto», «Aggiungi a Hanzi». Salvataggio:
+(inglese, da CC-CEDICT; o «non disponibile»), frase con traduzione, fonte e orario, «Vai al punto», «Aggiungi a Hanzi». Salvataggio:
 nuova parola, nuovo contesto per parola già presente, oppure duplicato segnalato senza crearlo. Su telefono e
 tablet il focus passa al pannello e `Esc`/X lo riporta alla parola; su desktop il focus resta sulla trascrizione.
 

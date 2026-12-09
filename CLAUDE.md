@@ -124,4 +124,10 @@ conflitti, aggiornamenti e deduplicazione.
   Corretto anche un difetto della PARTE 3: la barra in basso era alta 83 px invece di 64 (`box-sizing`).
   Provvisori: segmentazione/pinyin/glossario (PARTE 5), salvataggio locale (PARTE 7/10). Aperto: YouTube verificato solo
   con simulazioni; prove con lettori di schermo e dispositivi reali (PARTE 13).
+- PARTE 5 – Segmentazione e dizionario: completata 2026-12-09 (`docs/lexicon.md`). jieba (WebAssembly) per le parole,
+  CC-CEDICT locale (121 824 voci, indici per parola/carattere e per pinyin con e senza toni), polifonia con voto delle parole
+  del dizionario (test su 行, 长, 还), pannello con tutte le letture, significato, frase ed esempi, attribuzione CC BY-SA 4.0
+  sempre visibile. Sostituiti segmentazione, pinyin e glossario provvisori della PARTE 4. Nessun salvataggio nuovo oltre a quello
+  locale già presente. Da sapere: i significati sono in inglese (CC-CEDICT); prima apertura ~7 MB (cache offline nella PARTE 11);
+  «还钱» resta letto *hái* (assente da CC-CEDICT, *huán* è selezionabile nel pannello).
 
