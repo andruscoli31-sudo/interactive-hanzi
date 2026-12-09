@@ -6,6 +6,6 @@
 const injected = globalThis.__IH_CONFIG__ ?? {}; // usato dai test end-to-end
 
 export const config = {
-  feedUrl: injected.feedUrl ?? '', // es. https://<REF>.supabase.co/functions/v1/feed
-  anonKey: injected.anonKey ?? '',
+  feedUrl: injected.feedUrl ?? 'https://efbbdrjjtebllokjvvxb.supabase.co/functions/v1/feed', // es. https://<REF>.supabase.co/functions/v1/feed
+  anonKey: injected.anonKey ?? 'sb_secret_BcyQ7od_QGnU7Y5obsontg_0gEsaWZ0',
 };
