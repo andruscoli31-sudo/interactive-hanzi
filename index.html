@@ -14,11 +14,24 @@
     <link rel="stylesheet" href="src/styles/app.css" />
     <link rel="stylesheet" href="src/styles/reader.css" />
     <link rel="stylesheet" href="src/styles/feed.css" />
+    <link rel="stylesheet" href="src/styles/library.css" />
+    <link rel="stylesheet" href="src/styles/settings.css" />
     <script>
       /* Evita il lampo del pinyin prima che l'app si avvii. Stessa chiave di src/state.js. */
       try {
         document.documentElement.dataset.pinyin =
           localStorage.getItem('ih.pinyin') === 'off' ? 'off' : 'on';
+        const st = JSON.parse(localStorage.getItem('ih.settings') || '{}').settings?.appearance;
+        if (st) {
+          const d = document.documentElement.dataset;
+          const light =
+            st.theme === 'light' ||
+            (st.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+          d.theme = light ? 'light' : 'dark';
+          if (st.accent) d.accent = st.accent;
+          if (st.textSize) d.textSize = st.textSize;
+          if (st.motion === false) d.motion = 'off';
+        }
       } catch {}
     </script>
   </head>
@@ -30,9 +43,14 @@
         <p class="app-brand">
           <span class="app-brand-mark" lang="zh-Hans" aria-hidden="true">字</span>Interactive Hanzi
         </p>
-        <button class="btn btn-secondary" id="pinyin-toggle" type="button" aria-pressed="true">
-          Pinyin
-        </button>
+        <div class="app-header-actions">
+          <button class="btn btn-secondary" id="pinyin-toggle" type="button" aria-pressed="true">
+            Pinyin
+          </button>
+          <a class="ctrl" href="#impostazioni" data-go="impostazioni" aria-label="Impostazioni">
+            <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#settings" /></svg>
+          </a>
+        </div>
       </header>
 
       <div class="app-main">
@@ -43,14 +61,7 @@
               <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#close" /></svg>
             </a>
           </div>
-          <div class="empty-state">
-            <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#folder" /></svg>
-            <h3>Nessuna raccolta</h3>
-            <p>
-              Qui compariranno le tue cartelle, i contenuti salvati e le parole che incontri. Salva
-              qualcosa dal Feed per iniziare.
-            </p>
-          </div>
+          <div id="library-app"></div>
         </aside>
 
         <main class="panel" id="feed" data-panel="feed" aria-labelledby="h-feed">
@@ -91,6 +102,7 @@
             </section>
           </div>
           <div id="reader-host" hidden></div>
+          <div id="settings-host" hidden></div>
         </main>
 
         <aside

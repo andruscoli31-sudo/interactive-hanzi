@@ -150,3 +150,48 @@
   --motion-view: 0.01ms;
   --motion-side: 0.01ms;
 }
+
+/* Impostazioni › Aspetto: colore d'accento (data-accent) e dimensione del testo (data-text-size).
+   Il lime è il predefinito (sopra). Ogni variante mantiene i contrasti AA (tests/accents.test.js). */
+[data-accent='cyan'] {
+  --color-accent: #00d9ff;
+  --color-accent-hover: #4de6ff;
+  --color-accent-active: #00bfe0;
+  --color-accent-ink: #00d9ff;
+  --color-focus: #00d9ff;
+}
+[data-accent='violet'] {
+  --color-accent: #a78bfa;
+  --color-accent-hover: #bba3fb;
+  --color-accent-active: #8f6ff0;
+  --color-accent-ink: #a78bfa;
+  --color-focus: #a78bfa;
+}
+[data-accent='pink'] {
+  --color-accent: #ff5cba;
+  --color-accent-hover: #ff80c9;
+  --color-accent-active: #f23fa5;
+  --color-accent-ink: #ff5cba;
+  --color-focus: #ff5cba;
+}
+[data-theme='light'][data-accent='cyan'] {
+  --color-accent-ink: #005f73;
+  --color-focus: #09090b;
+}
+[data-theme='light'][data-accent='violet'] {
+  --color-accent-ink: #5a32c8;
+  --color-focus: #09090b;
+}
+[data-theme='light'][data-accent='pink'] {
+  --color-accent-ink: #a8004f;
+  --color-focus: #09090b;
+}
+html[data-text-size='sm'] {
+  font-size: 87.5%;
+}
+html[data-text-size='lg'] {
+  font-size: 112.5%;
+}
+html[data-text-size='xl'] {
+  font-size: 125%;
+}

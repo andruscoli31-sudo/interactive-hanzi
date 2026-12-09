@@ -135,3 +135,13 @@ conflitti, aggiornamenti e deduplicazione.
   Verificati con feed reali BBC 中文 e DW 中文; 341 test unitari, 28 verifiche e2e. Aperto: la funzione va distribuita dall'utente
   (`supabase functions deploy feed`, `ALLOWED_ORIGINS`, `src/config.js` con la sola chiave anon, vedi `docs/supabase-setup.md` §7);
   dati feed solo locali; gli estratti non sono ancora leggibili con parole selezionabili; fonti zh-Hant segnalate.
+- PARTE 7 – Salvataggio, contenitori e bozze: completata 2026-12-09 (`docs/library.md`, migrazione SQL 5). Parola con contesto
+  (frase, traduzione, fonte, momento, data) e frase intera, idempotenti; Raccolte con tre schede: Salvati (ricerca e filtri per
+  testo, genere, fonte, tipologia, date; «Riapri nel contenuto» riparte dal punto salvato), Bozze (note/frasi/parole, modifica,
+  Su/Giù, aggiunta da lettore e feed), Cartelle (annidate, sposta/rinomina/elimina). Nessuna sincronizzazione con Hanzi SRS.
+  Dati locali (backup in Impostazioni › Dati). Riordino con pulsanti, non per trascinamento.
+- PARTE 8 – Impostazioni: completata 2026-12-09 (`docs/settings.md`). Aspetto (tema, 4 accenti, testo, animazioni), Lettura
+  (pinyin, trascrizione, velocità), Contenuti (tipologie nel feed, interessi), Fonti, Dati (backup/importazione JSON sostituisci
+  o unisci). Ogni valore ha un effetto verificato, tranne gli interessi (li usa la PARTE 9). Copia nel database (`user_settings`)
+  pronta e testata con fetch simulato, ma inattiva: manca l'accesso all'account. 391 test unitari + 22/57/28/30/27 e2e.
+

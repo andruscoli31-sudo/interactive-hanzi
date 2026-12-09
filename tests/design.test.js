@@ -9,7 +9,9 @@ const componentsCss = readFileSync('src/styles/components.css', 'utf8');
 const appCss =
   readFileSync('src/styles/app.css', 'utf8') +
   readFileSync('src/styles/reader.css', 'utf8') +
-  readFileSync('src/styles/feed.css', 'utf8');
+  readFileSync('src/styles/feed.css', 'utf8') +
+  readFileSync('src/styles/library.css', 'utf8') +
+  readFileSync('src/styles/settings.css', 'utf8');
 const fontsCss = readFileSync('src/styles/fonts.css', 'utf8');
 const themes = themeTokens(tokensCss);
 

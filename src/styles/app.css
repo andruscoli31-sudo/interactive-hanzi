@@ -210,3 +210,9 @@ html[data-pinyin='off'] .pinyin {
     display: none;
   }
 }
+
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

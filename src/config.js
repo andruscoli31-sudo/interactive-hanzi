@@ -6,6 +6,8 @@
 const injected = globalThis.__IH_CONFIG__ ?? {}; // usato dai test end-to-end
 
 export const config = {
-  feedUrl: injected.feedUrl ?? 'https://efbbdrjjtebllokjvvxb.supabase.co/functions/v1/feed', // es. https://<REF>.supabase.co/functions/v1/feed
-  anonKey: injected.anonKey ?? 'sb_secret_BcyQ7od_QGnU7Y5obsontg_0gEsaWZ0',
+  supabaseUrl: injected.supabaseUrl ?? 'https://efbbdrjjtebllokjvvxb.supabase.co', // impostazioni nel database
+  feedUrl: injected.feedUrl ?? 'https://efbbdrjjtebllokjvvxb.supabase.co/functions/v1/feed',
+  // Solo la chiave PUBBLICA (anon / publishable). Una chiave «secret» o «service_role» non va MAI qui.
+  anonKey: injected.anonKey ?? '',
 };

@@ -1,5 +1,5 @@
 // Collegamento al DOM: navigazione tra le tre aree, gestione del focus, pulsante pinyin.
-import { AREAS, createPrefs, parseRoute, titleFor } from './state.js';
+import { AREAS, APP_NAME, createPrefs, parseRoute, titleFor } from './state.js';
 import { createReader } from './reader/reader.js';
 import { createReaderPrefs } from './media/modes.js';
 import { createRepo } from './library/repo.js';
@@ -9,6 +9,10 @@ import { createFeedApi } from './feed/api.js';
 import { initFeed } from './feed/ui.js';
 import { findContent, registerLocal, contentFromFiles } from './reader/catalog.js';
 import { TABLET_QUERY } from './layout.js';
+import { initLibrary } from './library/ui.js';
+import { createSettings, applyAppearance, CONTENT_TYPES } from './settings/settings.js';
+import { createRemoteSettings, syncSettings } from './settings/remote.js';
+import { initSettingsView } from './settings/ui.js';
 
 export function initApp(win = window) {
   const doc = win.document;
@@ -22,33 +26,77 @@ export function initApp(win = window) {
   );
   const isSide = () => win.matchMedia(TABLET_QUERY).matches;
 
+  const settings = createSettings(win.localStorage);
+  const readerPrefs = createReaderPrefs(win.localStorage);
+  const repo = createRepo(win.localStorage);
+  const feedStore = createFeedStore(win.localStorage);
   const reader = createReader({
     win,
     host: doc.getElementById('reader-host'),
     lexHost: doc.getElementById('lex-host'),
     app,
-    readerPrefs: createReaderPrefs(win.localStorage),
-    repo: createRepo(win.localStorage),
+    readerPrefs,
+    repo,
   });
   const feed = initFeed({
     doc,
     win,
     host: doc.getElementById('feed-app'),
-    store: createFeedStore(win.localStorage),
+    store: feedStore,
     api: createFeedApi({ config, fetchFn: (...a) => win.fetch(...a) }),
   });
   feed.refresh();
+  initLibrary({ doc, host: doc.getElementById('library-app'), repo });
+  const remote = createRemoteSettings({
+    config,
+    getSession: () => null, // l'accesso all'account non è ancora disponibile: solo dispositivo
+    fetchFn: (...a) => win.fetch(...a),
+  });
   const feedHome = doc.getElementById('feed-home');
   const readerHost = doc.getElementById('reader-host');
+  const settingsHost = doc.getElementById('settings-host');
+  const feedTitle = doc.getElementById('h-feed');
+  const notice = (() => {
+    try {
+      const n = win.sessionStorage.getItem('ih.notice');
+      win.sessionStorage.removeItem('ih.notice');
+      return n ?? '';
+    } catch {
+      return '';
+    }
+  })();
+  initSettingsView({
+    doc,
+    win,
+    host: settingsHost,
+    settings,
+    feedStore,
+    storage: win.localStorage,
+    remote,
+    initialStatus: notice,
+    onFeedChange: () => feed.renderAll(),
+    onRestored: (msg) => {
+      try {
+        win.sessionStorage.setItem('ih.notice', msg);
+      } catch {
+        /* il messaggio si perde, i dati no */
+      }
+      win.location.reload();
+    },
+  });
   let current = null;
+  let currentView = null;
   let openId = null; // contenuto aperto nel lettore (resta aperto se si visitano le altre aree)
 
   // deferFocus: per indietro/avanti e hash digitato il browser azzera il focus dopo i nostri gestori.
-  function showReader(contentId) {
-    if (contentId === openId && reader.isOpen()) return;
+  function showReader(contentId, startMs = null) {
+    if (contentId === openId && reader.isOpen()) {
+      if (startMs != null) reader.session?.seekMs(startMs);
+      return;
+    }
     openId = contentId;
     const content = findContent(contentId);
-    if (content) reader.open(content);
+    if (content) reader.open(content, { rate: settings.get().reading.rate, startMs });
     else {
       reader.close();
       reader.message(
@@ -59,21 +107,30 @@ export function initApp(win = window) {
   }
 
   function render(route, { moveFocus, deferFocus = false }) {
-    const { area, contentId } = route;
+    const { area, contentId, view } = route;
     const previous = current;
     current = area;
-    if (contentId) showReader(contentId);
-    else if (area === 'feed' && openId) {
+    currentView = view;
+    if (contentId) showReader(contentId, route.startMs);
+    else if (area === 'feed' && openId && view !== 'settings') {
+      reader.close();
+      openId = null;
+    } else if (view === 'settings' && openId) {
       reader.close();
       openId = null;
     }
     const reading = openId !== null;
-    app.dataset.view = reading ? 'reader' : 'home';
-    feedHome.hidden = reading;
+    const inSettings = view === 'settings';
+    app.dataset.view = inSettings ? 'settings' : reading ? 'reader' : 'home';
+    feedHome.hidden = reading || inSettings;
     readerHost.hidden = !reading;
+    settingsHost.hidden = !inSettings;
+    if (inSettings) settingsHost.querySelector('[data-focus-settings]');
+    feedTitle.textContent = inSettings ? 'Impostazioni' : 'Feed';
     app.dataset.area = area;
-    doc.title =
-      reading && area === 'feed'
+    doc.title = inSettings
+      ? `Impostazioni · ${APP_NAME}`
+      : reading && area === 'feed'
         ? `${findContent(openId)?.title ?? 'Lettore'} · Interactive Hanzi`
         : titleFor(area);
     for (const link of navLinks) {
@@ -98,7 +155,11 @@ export function initApp(win = window) {
   // 'home' = torna all'elenco (chiude il lettore); 'feed' = torna al Feed, e al lettore se è aperto.
   function go(target) {
     const hash =
-      target === 'home' ? '#feed' : target === 'feed' && openId ? `#leggi/${openId}` : `#${target}`;
+      target === 'home'
+        ? '#feed'
+        : target === 'feed' && openId
+          ? `#leggi/${openId}`
+          : `#${target.replace(/^#/, '')}`;
     if (win.location.hash !== hash) win.history.pushState(null, '', hash);
     render(parseRoute(hash), { moveFocus: true });
   }
@@ -112,7 +173,7 @@ export function initApp(win = window) {
   // Indietro/avanti del browser o indirizzo modificato a mano.
   const onNavigate = () => {
     const route = parseRoute(win.location.hash);
-    if (route.area !== current || route.contentId !== openId) {
+    if (route.area !== current || route.contentId !== openId || route.view !== currentView) {
       render(route, { moveFocus: true, deferFocus: true });
     }
   };
@@ -163,6 +224,31 @@ export function initApp(win = window) {
     registerLocal(content);
     go(`leggi/${content.id}`);
   });
+
+  // ───────── Impostazioni: ogni valore ha un effetto reale ─────────
+  let previous = settings.get();
+  const applySettings = (next, persisted = true) => {
+    applyAppearance(next, root, win);
+    const types = next.content.types;
+    feed.setVisibleTypes(types.length === CONTENT_TYPES.length ? null : types);
+    if (next.reading.pinyin !== previous.reading.pinyin) {
+      prefs.setPinyin(next.reading.pinyin);
+      applyPinyin();
+    }
+    if (next.reading.transcriptSize !== previous.reading.transcriptSize) {
+      readerPrefs.update({ size: next.reading.transcriptSize });
+    }
+    previous = next;
+    if (persisted && remote.available()) remote.push(next).catch(() => {});
+  };
+  settings.subscribe(applySettings);
+  applyAppearance(settings.get(), root, win);
+  feed.setVisibleTypes(
+    settings.get().content.types.length === CONTENT_TYPES.length
+      ? null
+      : settings.get().content.types,
+  );
+  syncSettings(settings, remote).catch(() => {});
 
   applyPinyin();
   render(parseRoute(win.location.hash), { moveFocus: false });
