@@ -1,0 +1,34 @@
+1
+00:00:00,500 --> 00:00:04,500
+你好！我叫小明。
+Ciao! Mi chiamo Xiao Ming.
+
+2
+00:00:05,000 --> 00:00:09,000
+你叫什么名字？
+Come ti chiami?
+
+3
+00:00:09,500 --> 00:00:14,000
+我是学生，我学习中文。
+Sono uno studente, studio cinese.
+
+4
+00:00:14,500 --> 00:00:18,500
+今天天气很好。
+Oggi il tempo è molto bello.
+
+5
+00:00:19,000 --> 00:00:24,000
+我们去银行，然后去饭店。
+Andiamo in banca, poi al ristorante.
+
+6
+00:00:24,500 --> 00:00:29,000
+你想喝茶还是咖啡？
+Vuoi bere tè o caffè?
+
+7
+00:00:29,500 --> 00:00:33,500
+我喜欢喝茶。谢谢！
+Mi piace bere tè. Grazie!

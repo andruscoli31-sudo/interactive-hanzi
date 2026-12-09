@@ -20,6 +20,13 @@ export function areaFromHash(hash) {
   return AREAS.includes(h) ? h : null;
 }
 
+/** '#leggi/demo' → { area:'feed', contentId:'demo' }; altrimenti { area, contentId:null }. */
+export function parseRoute(hash) {
+  const m = /^#leggi\/([A-Za-z0-9_-]{1,64})$/.exec(String(hash ?? ''));
+  if (m) return { area: 'feed', contentId: m[1] };
+  return { area: resolveArea(hash), contentId: null };
+}
+
 export function resolveArea(hash) {
   return areaFromHash(hash) ?? DEFAULT_AREA;
 }

@@ -140,3 +140,19 @@ describe('index.html', () => {
     expect((html.match(/<main[\s>]/g) ?? []).length).toBe(1);
   });
 });
+
+import { parseRoute } from '../src/state.js';
+
+describe('parseRoute', () => {
+  it('#leggi/<id> apre il lettore nell’area Feed', () => {
+    expect(parseRoute('#leggi/demo')).toEqual({ area: 'feed', contentId: 'demo' });
+    expect(parseRoute('#leggi/demo-esterno').contentId).toBe('demo-esterno');
+  });
+  it('le aree normali non hanno contenuto; hash strani tornano al Feed', () => {
+    expect(parseRoute('#raccolte')).toEqual({ area: 'raccolte', contentId: null });
+    expect(parseRoute('')).toEqual({ area: 'feed', contentId: null });
+    expect(parseRoute('#leggi/')).toEqual({ area: 'feed', contentId: null });
+    expect(parseRoute('#leggi/a/b').contentId).toBeNull();
+    expect(parseRoute('#leggi/<script>').contentId).toBeNull();
+  });
+});

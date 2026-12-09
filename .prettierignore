@@ -4,3 +4,4 @@ package-lock.json
 CLAUDE.md
 src/fonts
 src/styles/fonts.css
+src/vendor
