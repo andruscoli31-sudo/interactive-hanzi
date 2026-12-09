@@ -1,0 +1,99 @@
+# Interactive Hanzi
+
+## Cos'è
+
+App companion di Hanzi SRS (app flashcard FSRS per vocabolario cinese). Interactive Hanzi
+fa vivere il cinese autentico (video, canzoni, notizie, blog) e trasforma ciò che lo studente
+incontra in vocabolario salvato. Il ripasso resta in Hanzi SRS: qui non si duplica.
+
+## Utente e uso
+
+- Uso personale, studente italiano di livello A1–A2 in mandarino.
+- Priorità: smartphone e tablet. Desktop secondario.
+- Lingua dell'interfaccia: italiano. Il contenuto cinese resta in cinese.
+- Tutti i testi cinesi sono accompagnati da pinyin con toni, con pulsante di visibilità.
+
+## Regole di progetto
+
+- Frontend: PWA statica su GitHub Pages. Nessun segreto nel frontend.
+- Backend: Supabase (piano gratuito) per dati e autenticazione. Funzioni serverless per
+  chiamate che richiedono chiavi API (RSS, YouTube).
+- Database condiviso con Hanzi SRS. Lo schema comune va rispettato: nessuna entità
+  duplicata con nomi diversi.
+- Segmentazione cinese con jieba (o equivalente). Dizionario CC-CEDICT. Licenza CC BY-SA:
+  citare la fonte nell'interfaccia.
+- Test: ogni parte deve includere test automatici per la logica (segmentazione, pinyin,
+  salvataggio, sync). Nessuna parte si chiude con test rossi.
+- Commit piccoli, uno per attività, messaggi in italiano.
+- Una parte alla volta. A fine parte: aggiornare "Stato di avanzamento", proporre il commit,
+  fermarsi. Se una scelta non è coperta dal brief, fermarsi e chiedere.
+
+## Design (fonte di verità: docs/design-system.md, derivato dal Design System 1.0)
+
+### Principi
+
+- Editorialità: gerarchia tipografica netta, composizione sobria.
+- Centralità del contenuto: video, testi, musica e fonti prevalgono sull'interfaccia.
+- Supporto contestuale: il lessico si approfondisce senza interrompere la fruizione.
+- Continuità: ogni parola collegata alla sua occorrenza e al sistema Hanzi SRS.
+
+### Palette (tema scuro di default)
+
+- Void Black #09090B (background), Surface Dark #111114 (pannelli), Elevated #19191E (card)
+- Acid Lime #C6FF00: unico accento dominante (brand, selezioni, azioni primarie)
+- Testo: primario #F4F4F5, secondario #A1A1AA, muted #71717A
+- Bordo #29292F
+- Funzioni semantiche circoscritte: Audio/sincronizzazione #00D9FF, Musica #FF3DAB,
+  Approfondimento #A78BFA, Avvisi #FF9F43
+- Vietati: gradienti estesi, glow persistenti, superfici cromaticamente competitive.
+
+### Tipografia
+
+- Geist: navigazione, titoli, interfaccia
+- Noto Sans SC: cinese semplificato (21–25 px nel lettore)
+- Inter: pinyin (15–17 px), traduzioni e definizioni (15–17 px)
+- IBM Plex Mono: timestamp e metadati tecnici
+
+### Forme e ritmo
+
+- Raggi: 5, 9, 13, 18 px
+- Spaziatura su multipli di 4 px: 4, 8, 12, 16, 24, 32, 48
+- Icone lineari, 18–20 px
+
+### Movimento
+
+- Hover e pulsanti 120–160 ms; piccoli pannelli 180–240 ms; cambio vista 250–350 ms;
+  pannelli laterali 350–450 ms.
+- Skeleton scuri durante il caricamento. Rispettare sempre prefers-reduced-motion.
+
+### Accessibilità
+
+- WCAG 2.2 AA. Focus visibile, navigazione da tastiera, etichette chiare.
+- Dimensioni del testo regolabili.
+- Lo stato non dipende solo dal colore (es. frase attiva: anche bordo o icona).
+
+### Token CSS
+
+Usare esattamente i token di docs/design-system.md, con variabili --color-_, --bg-_,
+--text-_, --border-_, --font-_, --radius-_, --space-*. Nessun valore hard-coded fuori dai token.
+
+## Ordine delle parti
+
+0 Setup · 1 Schema e backend · 2 Design system · 3 Navigazione (tre pannelli) ·
+4 Lettore multimediale · 5 Segmentazione e dizionario · 6 Fonti e feed ·
+7 Salvataggio, contenitori e bozze · 8 Impostazioni · 9 Consigli ·
+10 Sincronizzazione con Hanzi SRS · 11 Offline · 12 Ricerca YouTube ·
+13 Rifinitura, accessibilità e test su dispositivi
+
+## Modello dati (da rispettare nella PARTE 1)
+
+Tre entità separate: **Content** (fonte, tipo, titolo, URL, metadati, media),
+**Lexical item** (caratteri, pinyin, significato, note), **Occurrence** (frase, timestamp,
+segmento, contesto). Raccolte = entità autonome, relazione molti-a-molti con i contenuti;
+parole↔contenuti molti-a-molti. Ogni entità: ID persistente + strategia esplicita per
+conflitti, aggiornamenti e deduplicazione.
+
+## Stato di avanzamento
+
+- PARTE 0 – Setup: completata (vedi log sotto). Aperto: attivare GitHub Pages
+  (Settings → Pages → Source: GitHub Actions) quando il repository sarà su GitHub.
