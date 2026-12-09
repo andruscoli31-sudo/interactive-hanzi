@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design System 1.0 – pagina di prova</title>
+    <link rel="stylesheet" href="../src/styles/fonts.css" />
+    <link rel="stylesheet" href="../src/styles/tokens.css" />
+    <link rel="stylesheet" href="../src/styles/components.css" />
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body class="theme-scope">
+    <header class="demo-bar">
+      <h1 class="title">Interactive Hanzi · Design System 1.0</h1>
+      <div class="demo-tools">
+        <label class="gloss"
+          >Dimensione testo
+          <input id="scale" type="range" min="0.875" max="1.5" step="0.125" value="1" />
+        </label>
+        <button class="btn btn-secondary" id="motion" aria-pressed="false">
+          Animazioni disattivate
+        </button>
+      </div>
+    </header>
+    <main class="demo-grid">
+      <section data-theme="dark" class="theme-scope demo-theme" aria-label="Tema scuro"></section>
+      <section data-theme="light" class="theme-scope demo-theme" aria-label="Tema chiaro"></section>
+    </main>
+
+    <template id="kit">
+      <h2 class="title demo-h" data-theme-name></h2>
+
+      <h3 class="demo-sub">Palette</h3>
+      <div class="swatches">
+        <span class="sw" style="--c: var(--bg-base)">bg-base</span>
+        <span class="sw" style="--c: var(--bg-surface)">bg-surface</span>
+        <span class="sw" style="--c: var(--bg-elevated)">bg-elevated</span>
+        <span class="sw" style="--c: var(--color-accent); color: var(--color-on-accent)"
+          >accent</span
+        >
+        <span class="sw" style="--c: var(--color-audio); color: var(--bg-base)">audio</span>
+        <span class="sw" style="--c: var(--color-music); color: var(--bg-base)">musica</span>
+        <span class="sw" style="--c: var(--color-insight); color: var(--bg-base)">approfond.</span>
+        <span class="sw" style="--c: var(--color-warning); color: var(--bg-base)">avvisi</span>
+      </div>
+
+      <h3 class="demo-sub">Tipografia</h3>
+      <div class="demo-stack">
+        <p class="hanzi" lang="zh-Hans">
+          我今天去银行。 <span class="pinyin">Wǒ jīntiān qù yínháng.</span>
+        </p>
+        <p class="gloss">Oggi vado in banca. Traduzione e definizioni in Inter, 16 px.</p>
+        <p class="timestamp">00:42.350 → 00:45.100 · segmento 17</p>
+        <p class="hanzi" data-reader-size="sm" lang="zh-Hans">小：我今天去银行。</p>
+        <p class="hanzi" data-reader-size="lg" lang="zh-Hans">大：我今天去银行。</p>
+      </div>
+
+      <h3 class="demo-sub">
+        Pulsanti · normale · hover · selezionato · attivo · disattivato · caricamento
+      </h3>
+      <div class="demo-row">
+        <button class="btn btn-primary">Salva</button>
+        <button class="btn btn-primary is-hover">Salva</button>
+        <button class="btn btn-primary is-selected" aria-pressed="true">Salva</button>
+        <button class="btn btn-primary is-active">Salva</button>
+        <button class="btn btn-primary" disabled>Salva</button>
+        <button class="btn btn-primary is-loading" aria-busy="true" aria-disabled="true">
+          <span class="spinner" aria-hidden="true"></span>Salvataggio…
+        </button>
+      </div>
+      <div class="demo-row">
+        <button class="btn btn-secondary">Bozza</button>
+        <button class="btn btn-secondary is-hover">Bozza</button>
+        <button class="btn btn-secondary is-selected" aria-pressed="true">Bozza</button>
+        <button class="btn btn-secondary is-active">Bozza</button>
+        <button class="btn btn-secondary" disabled>Bozza</button>
+        <button class="btn btn-secondary is-loading" aria-busy="true" aria-disabled="true">
+          <span class="spinner" aria-hidden="true"></span>Attendi…
+        </button>
+        <button class="btn btn-secondary is-focus">Focus</button>
+      </div>
+
+      <h3 class="demo-sub">Filter pill (cliccabili)</h3>
+      <div class="demo-row" role="group" aria-label="Filtri di esempio" data-pills>
+        <button class="pill" aria-pressed="true">Tutti</button>
+        <button class="pill" aria-pressed="false">Video</button>
+        <button class="pill" aria-pressed="false">Musica</button>
+        <button class="pill" aria-pressed="false">Notizie</button>
+        <button class="pill is-hover">Hover</button>
+        <button class="pill is-active">Attivo</button>
+        <button class="pill" disabled>Disattivato</button>
+        <button class="pill is-loading" aria-busy="true" aria-disabled="true">
+          <span class="spinner" aria-hidden="true"></span>Carico
+        </button>
+      </div>
+
+      <h3 class="demo-sub">
+        Content card · normale · hover · selezionata · attiva · disattivata · caricamento
+      </h3>
+      <div class="cards">
+        <a href="#" class="card" data-demo-link>
+          <div class="card-media">
+            <svg class="icon"><use href="../src/design/icons.svg#video" /></svg>
+          </div>
+          <div class="card-body">
+            <span class="tag"
+              ><svg class="icon icon--sm"><use href="../src/design/icons.svg#video" /></svg
+              >Video</span
+            >
+            <span class="card-title hanzi" lang="zh-Hans">北京的一天</span>
+            <span class="pinyin">Běijīng de yì tiān</span>
+            <span class="card-meta"
+              ><span class="gloss">Una giornata a Pechino</span
+              ><span class="timestamp">04:12</span></span
+            >
+          </div>
+        </a>
+        <a href="#" class="card is-hover" data-demo-link>
+          <div class="card-media">
+            <svg class="icon"><use href="../src/design/icons.svg#music" /></svg>
+          </div>
+          <div class="card-body">
+            <span class="tag tag--music"
+              ><svg class="icon icon--sm"><use href="../src/design/icons.svg#music" /></svg
+              >Musica</span
+            >
+            <span class="card-title hanzi" lang="zh-Hans">月亮代表我的心</span>
+            <span class="pinyin">Yuèliang dàibiǎo wǒ de xīn</span>
+            <span class="card-meta"
+              ><span class="gloss">Hover</span><span class="timestamp">03:28</span></span
+            >
+          </div>
+        </a>
+        <a href="#" class="card is-selected" aria-current="true" data-demo-link>
+          <div class="card-media">
+            <svg class="icon"><use href="../src/design/icons.svg#news" /></svg>
+          </div>
+          <div class="card-body">
+            <span class="tag"
+              ><svg class="icon icon--sm"><use href="../src/design/icons.svg#news" /></svg
+              >Notizie</span
+            >
+            <span class="card-title hanzi" lang="zh-Hans">今天的天气</span>
+            <span class="pinyin">Jīntiān de tiānqì</span>
+            <span class="card-meta"
+              ><span class="gloss">Selezionata</span><span class="timestamp">01:50</span></span
+            >
+          </div>
+        </a>
+        <a href="#" class="card is-active" data-demo-link>
+          <div class="card-media">
+            <svg class="icon"><use href="../src/design/icons.svg#video" /></svg>
+          </div>
+          <div class="card-body">
+            <span class="tag tag--audio">Sottotitoli sincronizzati</span>
+            <span class="card-title hanzi" lang="zh-Hans">在餐厅</span>
+            <span class="pinyin">Zài cāntīng</span>
+            <span class="card-meta"
+              ><span class="gloss">Attiva (premuta)</span><span class="timestamp">02:05</span></span
+            >
+          </div>
+        </a>
+        <div class="card is-disabled" aria-disabled="true">
+          <div class="card-media">
+            <svg class="icon"><use href="../src/design/icons.svg#link" /></svg>
+          </div>
+          <div class="card-body">
+            <span class="tag">Non disponibile</span>
+            <span class="card-title hanzi" lang="zh-Hans">学汉字</span>
+            <span class="pinyin">Xué Hànzì</span>
+            <span class="card-meta"
+              ><span class="gloss">Disattivata</span><span class="timestamp">—</span></span
+            >
+          </div>
+        </div>
+        <div class="card is-loading" aria-busy="true" aria-label="Caricamento contenuto">
+          <div class="card-media">
+            <span class="skeleton" style="width: 100%; height: 100%"></span>
+          </div>
+          <div class="card-body">
+            <span class="skeleton" style="width: 30%"></span>
+            <span class="skeleton" style="width: 80%"></span>
+            <span class="skeleton" style="width: 60%"></span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="demo-sub">
+        Ricerca · normale · hover · focus · selezionata · disattivata · caricamento
+      </h3>
+      <div class="demo-stack">
+        <div class="search" role="search">
+          <svg class="icon"><use href="../src/design/icons.svg#search" /></svg
+          ><input
+            type="search"
+            placeholder="Cerca parole, contenuti, raccolte"
+            aria-label="Cerca"
+          /><button type="button" aria-label="Cancella">
+            <svg class="icon"><use href="../src/design/icons.svg#close" /></svg>
+          </button>
+        </div>
+        <div class="search is-hover">
+          <svg class="icon"><use href="../src/design/icons.svg#search" /></svg
+          ><input type="search" placeholder="Hover" aria-label="Cerca (hover)" />
+        </div>
+        <div class="search is-focus">
+          <svg class="icon"><use href="../src/design/icons.svg#search" /></svg
+          ><input type="search" value="银行" aria-label="Cerca (focus)" />
+        </div>
+        <div class="search is-selected">
+          <svg class="icon"><use href="../src/design/icons.svg#search" /></svg
+          ><input type="search" value="yínháng" aria-label="Cerca (selezionata)" />
+        </div>
+        <div class="search is-disabled">
+          <svg class="icon"><use href="../src/design/icons.svg#search" /></svg
+          ><input
+            type="search"
+            placeholder="Disattivata (offline)"
+            disabled
+            aria-label="Cerca (disattivata)"
+          />
+        </div>
+        <div class="search is-loading" aria-busy="true">
+          <span class="spinner" aria-hidden="true"></span
+          ><input type="search" value="银行" aria-label="Cerca (caricamento)" readonly />
+        </div>
+      </div>
+
+      <h3 class="demo-sub">Player controls</h3>
+      <div class="player">
+        <div class="player-bar">
+          <span class="timestamp">00:42</span>
+          <input type="range" min="0" max="100" value="35" aria-label="Posizione" />
+          <span class="timestamp">02:05</span>
+        </div>
+        <div class="player-controls">
+          <button class="ctrl" aria-label="Indietro di una frase">
+            <svg class="icon"><use href="../src/design/icons.svg#back" /></svg>
+          </button>
+          <button class="ctrl ctrl--play" aria-label="Riproduci" data-play>
+            <svg class="icon"><use href="../src/design/icons.svg#play" /></svg>
+          </button>
+          <button class="ctrl" aria-pressed="false" aria-label="Ripeti frase" data-toggle>
+            <svg class="icon"><use href="../src/design/icons.svg#repeat" /></svg>
+          </button>
+          <button class="ctrl" aria-label="Velocità di riproduzione">1×</button>
+        </div>
+        <div class="player-controls" aria-label="Stati dei controlli">
+          <button class="ctrl">1×</button>
+          <button class="ctrl is-hover">Hover</button>
+          <button class="ctrl is-selected" aria-pressed="true" aria-label="Ripeti frase attivo">
+            <svg class="icon"><use href="../src/design/icons.svg#repeat" /></svg>
+          </button>
+          <button class="ctrl is-active">Att.</button>
+          <button class="ctrl" disabled>Dis.</button>
+          <button class="ctrl is-loading" aria-busy="true" aria-label="Caricamento">
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <h3 class="demo-sub">Lexical panel · normale · caricamento · salvata</h3>
+      <div class="demo-stack">
+        <article class="lex-panel" aria-label="Approfondimento: 行">
+          <div class="lex-head">
+            <div class="lex-word">
+              <span class="hanzi" lang="zh-Hans">行</span>
+              <span class="pinyin">háng</span>
+              <button class="ctrl" aria-label="Ascolta la pronuncia">
+                <svg class="icon"><use href="../src/design/icons.svg#volume" /></svg>
+              </button>
+            </div>
+            <button class="ctrl" aria-label="Chiudi pannello">
+              <svg class="icon"><use href="../src/design/icons.svg#close" /></svg>
+            </button>
+          </div>
+          <div class="lex-section">
+            <span class="lex-label">Significato</span>
+            <p class="gloss">riga, fila; mestiere; (in 银行) banca.</p>
+            <p class="gloss">
+              <span class="pinyin">Altra lettura: xíng</span> – andare, camminare; va bene.
+            </p>
+          </div>
+          <div class="lex-section">
+            <span class="lex-label">Nella frase</span>
+            <div class="lex-example">
+              <span class="hanzi" lang="zh-Hans">银行在哪里？</span>
+              <span class="pinyin">Yínháng zài nǎlǐ?</span>
+              <span class="gloss">Dov'è la banca?</span>
+              <span class="timestamp">Giornata a Pechino · 00:42</span>
+            </div>
+          </div>
+          <div class="lex-actions">
+            <button class="btn btn-primary" data-add>
+              <svg class="icon icon--sm"><use href="../src/design/icons.svg#plus" /></svg>Add to
+              Hanzi
+            </button>
+            <button class="btn btn-secondary">Aggiungi alla bozza</button>
+          </div>
+        </article>
+
+        <article class="lex-panel" aria-busy="true" aria-label="Caricamento approfondimento">
+          <span class="skeleton" style="width: 25%; height: var(--space-12)"></span>
+          <span class="skeleton" style="width: 90%"></span>
+          <span class="skeleton" style="width: 70%"></span>
+          <span class="skeleton" style="width: 80%"></span>
+        </article>
+
+        <article class="lex-panel" aria-label="Approfondimento: 长, parola già salvata">
+          <div class="lex-word">
+            <span class="hanzi" lang="zh-Hans">长</span>
+            <span class="pinyin">cháng</span>
+          </div>
+          <p class="gloss">lungo.</p>
+          <div class="lex-actions">
+            <button class="btn btn-secondary is-selected" aria-pressed="true">In Hanzi</button>
+            <button class="btn btn-secondary" disabled>Aggiungi alla bozza</button>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="demo-sub">Conferma discreta</h3>
+      <div class="demo-row">
+        <div class="toast" role="status">
+          <svg class="icon"><use href="../src/design/icons.svg#check" /></svg
+          ><span>Parola salvata in Hanzi</span>
+        </div>
+        <div class="toast" role="status">
+          <svg class="icon" style="color: var(--color-warning)">
+            <use href="../src/design/icons.svg#close" /></svg
+          ><span class="tag--warning">Già presente: nessun duplicato</span>
+        </div>
+      </div>
+    </template>
+
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>

@@ -101,3 +101,9 @@ conflitti, aggiornamenti e deduplicazione.
   `docs/schema.md`, 19 test su Postgres in memoria). Aperto: creare il progetto Supabase
   (piano gratuito) e applicarvi le migrazioni con `supabase db push`; condividere
   `docs/schema.md` con Hanzi SRS e allineare le tabelle già esistenti là.
+- PARTE 2 – Design system: completata 2026-12-09 (token, 7 componenti con stati, pagina di prova
+  `design/index.html` in tema scuro e chiaro, font locali, 110 test su contrasti e igiene dei token).
+  Aperto: approvare i valori del tema chiaro (proposti da me, il brief non li definisce);
+  `--text-muted` #71717A fallisce AA sui fondi scuri e va usato solo su elementi disabilitati;
+  la pagina di prova non è inclusa nel deploy; nessun test visivo a 390/834 px automatizzato
+  (solo screenshot manuale a 390 e 1500 px).

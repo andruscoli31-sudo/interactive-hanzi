@@ -1,0 +1,146 @@
+/* Interactive Hanzi – Design System 1.0: token. Fonte di verità: docs/design-system.md.
+   Tema scuro di default; tema chiaro con data-theme="light" su qualsiasi elemento. */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Sfondi */
+  --bg-base: #09090b; /* Void Black */
+  --bg-surface: #111114; /* Surface Dark: pannelli */
+  --bg-elevated: #19191e; /* Elevated: card */
+  --bg-hover: #212127;
+  --bg-active: #2a2a31;
+  --bg-skeleton: #1f1f25;
+  --bg-skeleton-pulse: #2a2a31;
+
+  /* Testo */
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a; /* SOLO stati disabilitati e decorazioni: non raggiunge 4.5:1 */
+
+  /* Bordi */
+  --border-default: #29292f; /* separatori decorativi */
+  --border-strong: #71717a; /* confine di controlli interattivi (>= 3:1) */
+
+  /* Accento dominante: Acid Lime */
+  --color-accent: #c6ff00; /* riempimenti */
+  --color-accent-hover: #d6ff4d;
+  --color-accent-active: #aee000;
+  --color-on-accent: #09090b; /* testo su riempimento lime */
+  --color-accent-ink: #c6ff00; /* accento come testo, bordo o indicatore su sfondo */
+  --color-focus: #c6ff00;
+
+  /* Funzioni semantiche circoscritte */
+  --color-audio: #00d9ff; /* audio e sincronizzazione */
+  --color-music: #ff3dab; /* musica */
+  --color-insight: #a78bfa; /* approfondimento */
+  --color-warning: #ff9f43; /* avvisi */
+
+  /* Tipografia */
+  --font-ui: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hanzi: 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-text: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Dimensioni (rem: seguono la dimensione del testo scelta dall'utente) */
+  --font-size-small: 0.8125rem; /* 13 */
+  --font-size-ui: 0.9375rem; /* 15 */
+  --font-size-body: 1rem; /* 16: pinyin, traduzioni, definizioni (15–17) */
+  --font-size-title: 1.25rem; /* 20 */
+  --font-size-display: 2rem; /* 32 */
+  --font-size-hanzi: 1.5rem; /* 24: lettore, 21–25 */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 650;
+  --line-height-tight: 1.25;
+  --line-height-body: 1.5;
+  --line-height-hanzi: 1.7;
+
+  /* Raggi */
+  --radius-sm: 5px;
+  --radius-md: 9px;
+  --radius-lg: 13px;
+  --radius-xl: 18px;
+
+  /* Spaziatura: multipli di 4 px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Misure fisse */
+  --border-width-1: 1px;
+  --border-width-2: 2px;
+  --icon-sm: 18px;
+  --icon-md: 20px;
+  --size-target: 44px; /* area minima di tocco */
+  --size-pill: 36px;
+  --size-spinner: 18px;
+  --size-toast: 360px;
+  --size-panel: 420px;
+
+  /* Movimento */
+  --motion-fast: 140ms; /* hover e pulsanti: 120–160 */
+  --motion-small: 200ms; /* piccoli pannelli, conferme: 180–240 */
+  --motion-view: 300ms; /* cambio vista: 250–350 */
+  --motion-side: 400ms; /* pannelli laterali: 350–450 */
+  --motion-spin: 800ms; /* indicatori di caricamento (disattivati con movimento ridotto) */
+  --motion-pulse: 1400ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Icone a maschera (check usato per indicare lo stato "selezionato" senza il solo colore) */
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+/* Tema chiaro: stesso sistema, valori invertiti. Il lime non è leggibile su fondo chiaro come
+   testo o bordo: lì si usa --color-accent-ink (oliva scuro); il lime resta solo come riempimento. */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-base: #f1f1f3;
+  --bg-surface: #f8f8fa;
+  --bg-elevated: #ffffff;
+  --bg-hover: #e8e8ec;
+  --bg-active: #dcdce2;
+  --bg-skeleton: #e4e4e8;
+  --bg-skeleton-pulse: #d6d6dc;
+
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+
+  --border-default: #d4d4d8;
+  --border-strong: #71717a;
+
+  --color-accent: #c6ff00;
+  --color-accent-hover: #b8ee00;
+  --color-accent-active: #a5d600;
+  --color-on-accent: #09090b;
+  --color-accent-ink: #4a6000;
+  --color-focus: #09090b;
+
+  --color-audio: #006e86;
+  --color-music: #b8005a;
+  --color-insight: #6139d1;
+  --color-warning: #8a4a00;
+}
+
+/* Movimento ridotto: preferenza di sistema o interruttore dell'app (data-motion="off"). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0.01ms;
+    --motion-small: 0.01ms;
+    --motion-view: 0.01ms;
+    --motion-side: 0.01ms;
+  }
+}
+[data-motion='off'] {
+  --motion-fast: 0.01ms;
+  --motion-small: 0.01ms;
+  --motion-view: 0.01ms;
+  --motion-side: 0.01ms;
+}
