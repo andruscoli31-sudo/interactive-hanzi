@@ -13,3 +13,15 @@ writeFileSync(
     'Stessa libreria e versione usate da Hanzi SRS.\n',
 );
 console.log('vendor: pinyin-pro copiato in', out);
+
+// jieba (segmentatore, build per il browser: WebAssembly caricato su richiesta)
+const jb = 'src/vendor/jieba-wasm';
+rmSync(jb, { recursive: true, force: true });
+mkdirSync(jb, { recursive: true });
+cpSync('node_modules/jieba-wasm/pkg/web', jb, { recursive: true });
+copyFileSync('node_modules/jieba-wasm/LICENSE', `${jb}/LICENSE`);
+writeFileSync(
+  `${jb}/README.md`,
+  'jieba-wasm (MIT, binding WebAssembly di jieba-rs), build "web". Generato da scripts/sync-vendor.mjs: non modificare a mano.\n',
+);
+console.log('vendor: jieba-wasm copiato in', jb);

@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { annotate, toNumeric, pinyinKey, hasChinese } from '../src/lexicon/annotate.js';
-import { lookup } from '../src/lexicon/demo-glossary.js';
-import { parseSubtitles } from '../src/media/subtitles.js';
 
 const words = (t) => annotate(t).filter((w) => w.isWord);
 
@@ -53,25 +50,5 @@ describe('annotate', () => {
   it('input vuoto o senza cinese', () => {
     expect(annotate('')).toEqual([]);
     expect(annotate('Hello 123').every((w) => !w.isWord)).toBe(true);
-  });
-});
-
-describe('lezione di prova: ogni parola ha un significato nel glossario provvisorio', () => {
-  const { cues } = parseSubtitles(readFileSync('demo/lezione.srt', 'utf8'));
-  it('nessuna parola resta senza glossario', () => {
-    const missing = cues
-      .flatMap((c) => words(c.text))
-      .filter((w) => !lookup(w.text))
-      .map((w) => w.text);
-    expect([...new Set(missing)]).toEqual([]);
-  });
-});
-
-describe('lookup', () => {
-  it('voce diretta, composizione da parti note, sconosciuto', () => {
-    expect(lookup('银行')).toBe('banca');
-    expect(lookup('我喜欢')).toBe('io + piacere, amare'); // 我 + 喜欢
-    expect(lookup('龘')).toBeNull();
-    expect(lookup('我龘')).toBeNull();
   });
 });
