@@ -6,6 +6,7 @@ import { buildPairs } from '../src/design/contrast-pairs.js';
 
 const tokensCss = readFileSync('src/styles/tokens.css', 'utf8');
 const componentsCss = readFileSync('src/styles/components.css', 'utf8');
+const appCss = readFileSync('src/styles/app.css', 'utf8');
 const fontsCss = readFileSync('src/styles/fonts.css', 'utf8');
 const themes = themeTokens(tokensCss);
 
@@ -109,11 +110,13 @@ describe('token del Design System 1.0 (tema scuro)', () => {
 
 describe('igiene dei componenti', () => {
   const lines = componentsCss.split('\n').filter((l) => !l.trim().startsWith('@media'));
+  const appLines = appCss.split('\n').filter((l) => !l.trim().startsWith('@media'));
   it('nessun colore hard-coded', () => {
-    for (const l of lines) expect(l, l).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+    for (const l of [...lines, ...appLines])
+      expect(l, l).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
   });
-  it('nessun px o ms hard-coded (solo token)', () => {
-    for (const l of lines) expect(l, l).not.toMatch(/\d(px|ms)\b/);
+  it('nessun px o ms hard-coded (solo token), anche nel layout', () => {
+    for (const l of [...lines, ...appLines]) expect(l, l).not.toMatch(/\d(px|ms)\b/);
   });
   it('prefers-reduced-motion: token a ~0 e indicatori senza animazione', () => {
     expect(tokensCss).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
@@ -139,18 +142,19 @@ describe('igiene dei componenti', () => {
     card: { aliases: ['.card'] },
     search: { aliases: ['.search'] },
     ctrl: { aliases: ['.ctrl'] },
+    'nav-item': { aliases: ['.nav-item'], skip: ['disabled', 'loading'] }, // voce di navigazione: sempre attiva
   };
   const rules = parseCss(componentsCss);
   const has = (aliases, re) =>
     rules.some((r) => aliases.some((a) => r.selector.includes(a)) && re.test(r.selector));
-  for (const [name, { aliases }] of Object.entries(states)) {
+  for (const [name, { aliases, skip = [] }] of Object.entries(states)) {
     it(`${name}: stati hover, active, selected, disabled, loading`, () => {
       // search non ha :active (il focus ne fa le veci) né aria-pressed (usa .is-selected)
       expect(has(aliases, /hover/), 'hover').toBe(true);
       if (name !== 'search') expect(has(aliases, /active/), 'active').toBe(true);
       expect(has(aliases, /aria-pressed|aria-current|is-selected/), 'selected').toBe(true);
-      expect(has(aliases, /disabled/), 'disabled').toBe(true);
-      expect(has(aliases, /is-loading/), 'loading').toBe(true);
+      if (!skip.includes('disabled')) expect(has(aliases, /disabled/), 'disabled').toBe(true);
+      if (!skip.includes('loading')) expect(has(aliases, /is-loading/), 'loading').toBe(true);
     });
   }
   it('esistono skeleton, spinner, conferma discreta, pannello lessicale e controlli del lettore', () => {

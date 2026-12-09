@@ -71,3 +71,10 @@ body {
   font: var(--font-size-small) var(--font-mono);
   color: var(--text-primary);
 }
+.demo-navbar {
+  display: flex;
+  background: var(--bg-surface);
+  border: var(--border-width-1) solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}

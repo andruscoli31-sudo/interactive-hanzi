@@ -1,0 +1,212 @@
+/* Layout dell'app. Solo token. Punti di rottura (devono coincidere con src/layout.js):
+   telefono < 640 · tablet 640–1099 · desktop ≥ 1100. */
+
+body {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: var(--border-width-1);
+  height: var(--border-width-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 10;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: var(--font-weight-medium) var(--font-size-ui) / 1 var(--font-ui);
+  transform: translateY(-300%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* Il pinyin è nascosto su tutto il contenuto dal pulsante nella barra (stato persistente). */
+html[data-pinyin='off'] .pinyin {
+  display: none;
+}
+
+/* ───────── Struttura ───────── */
+.app {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--size-header);
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-surface);
+  border-bottom: var(--border-width-1) solid var(--border-default);
+}
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--font-weight-bold) var(--font-size-title) / 1 var(--font-ui);
+}
+.app-brand-mark {
+  font-family: var(--font-hanzi);
+  color: var(--color-accent-ink);
+}
+.app-main {
+  min-width: 0;
+  padding-bottom: calc(var(--size-nav) + env(safe-area-inset-bottom));
+}
+
+/* ───────── Telefono: una schermata alla volta ───────── */
+.panel {
+  display: none;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.panel-head .title {
+  margin: 0;
+}
+.panel-close {
+  display: none;
+  text-decoration: none;
+}
+.app[data-area='raccolte'] [data-panel='raccolte'],
+.app[data-area='feed'] [data-panel='feed'],
+.app[data-area='approfondimento'] [data-panel='approfondimento'] {
+  display: block;
+  animation: view-in var(--motion-view) var(--ease-out);
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+.app-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg-surface);
+  border-top: var(--border-width-1) solid var(--border-default);
+}
+.scrim {
+  display: none;
+}
+
+/* ───────── Tablet: il Feed resta, Raccolte e Approfondimento sono pannelli laterali ───────── */
+@media (min-width: 640px) {
+  .panel {
+    display: block;
+    padding: var(--space-6);
+    animation: none;
+  }
+  /* L'animazione di ingresso è solo per le schermate del telefono: qui anche il Feed la perde. */
+  .app[data-area] [data-panel] {
+    animation: none;
+  }
+  .panel:not([data-panel='feed']) {
+    position: fixed;
+    top: var(--size-header);
+    bottom: calc(var(--size-nav) + env(safe-area-inset-bottom));
+    z-index: 2;
+    width: min(var(--size-side), 90vw);
+    overflow-y: auto;
+    visibility: hidden;
+    background: var(--bg-surface);
+    transition:
+      transform var(--motion-side) var(--ease-out),
+      visibility 0s linear var(--motion-side);
+  }
+  .panel[data-panel='raccolte'] {
+    left: 0;
+    border-right: var(--border-width-1) solid var(--border-default);
+    transform: translateX(-100%);
+  }
+  .panel[data-panel='approfondimento'] {
+    right: 0;
+    border-left: var(--border-width-1) solid var(--border-default);
+    transform: translateX(100%);
+  }
+  .app[data-area='raccolte'] [data-panel='raccolte'],
+  .app[data-area='approfondimento'] [data-panel='approfondimento'] {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .panel-close {
+    display: inline-flex;
+  }
+  .scrim {
+    position: fixed;
+    inset: var(--size-header) 0 calc(var(--size-nav) + env(safe-area-inset-bottom));
+    z-index: 1;
+    display: block;
+    background: var(--bg-scrim);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-small) var(--ease-out);
+  }
+  .app:is([data-area='raccolte'], [data-area='approfondimento']) .scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ───────── Desktop: tre colonne affiancate, senza barra in basso ───────── */
+@media (min-width: 1100px) {
+  .app {
+    height: 100dvh;
+  }
+  .app-main {
+    display: grid;
+    grid-template-columns: var(--size-rail) minmax(0, 1fr) var(--size-side);
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .panel,
+  .panel:not([data-panel='feed']),
+  .panel[data-panel='raccolte'],
+  .panel[data-panel='approfondimento'] {
+    position: static;
+    width: auto;
+    overflow-y: auto;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .panel[data-panel='raccolte'] {
+    background: var(--bg-surface);
+  }
+  .panel[data-panel='approfondimento'] {
+    background: var(--bg-surface);
+  }
+  .panel-close,
+  .app-nav,
+  .scrim {
+    display: none;
+  }
+}

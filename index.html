@@ -1,27 +1,122 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" data-pinyin="on">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#09090b" />
-    <title>Interactive Hanzi</title>
+    <title>Feed · Interactive Hanzi</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
-    <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: #09090b;
-        color: #f4f4f5;
-        font-family: system-ui, sans-serif;
-      }
-    </style>
+    <link rel="stylesheet" href="src/styles/fonts.css" />
+    <link rel="stylesheet" href="src/styles/tokens.css" />
+    <link rel="stylesheet" href="src/styles/components.css" />
+    <link rel="stylesheet" href="src/styles/app.css" />
+    <script>
+      /* Evita il lampo del pinyin prima che l'app si avvii. Stessa chiave di src/state.js. */
+      try {
+        document.documentElement.dataset.pinyin =
+          localStorage.getItem('ih.pinyin') === 'off' ? 'off' : 'on';
+      } catch {}
+    </script>
   </head>
-  <body>
-    <main><h1>Interactive Hanzi</h1></main>
+  <body class="theme-scope">
+    <a class="skip-link" href="#feed" data-go="feed">Vai al contenuto</a>
+
+    <div class="app" data-area="feed">
+      <header class="app-header">
+        <p class="app-brand">
+          <span class="app-brand-mark" lang="zh-Hans" aria-hidden="true">字</span>Interactive Hanzi
+        </p>
+        <button class="btn btn-secondary" id="pinyin-toggle" type="button" aria-pressed="true">
+          Pinyin
+        </button>
+      </header>
+
+      <div class="app-main">
+        <aside class="panel" id="raccolte" data-panel="raccolte" aria-labelledby="h-raccolte">
+          <div class="panel-head">
+            <h2 class="title" id="h-raccolte" tabindex="-1" data-focus>Raccolte</h2>
+            <a class="ctrl panel-close" href="#feed" data-go="feed" aria-label="Chiudi Raccolte">
+              <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#close" /></svg>
+            </a>
+          </div>
+          <div class="empty-state">
+            <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#folder" /></svg>
+            <h3>Nessuna raccolta</h3>
+            <p>
+              Qui compariranno le tue cartelle, i contenuti salvati e le parole che incontri. Salva
+              qualcosa dal Feed per iniziare.
+            </p>
+          </div>
+        </aside>
+
+        <main class="panel" id="feed" data-panel="feed" aria-labelledby="h-feed">
+          <div class="panel-head">
+            <h2 class="title" id="h-feed" tabindex="-1" data-focus>Feed</h2>
+          </div>
+          <div class="empty-state">
+            <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#feed" /></svg>
+            <h3>Il feed è vuoto</h3>
+            <p>
+              Quando aggiungerai delle fonti, qui troverai video, canzoni e articoli in cinese da
+              leggere e ascoltare.
+            </p>
+          </div>
+        </main>
+
+        <aside
+          class="panel"
+          id="approfondimento"
+          data-panel="approfondimento"
+          aria-labelledby="h-approfondimento"
+        >
+          <div class="panel-head">
+            <h2 class="title" id="h-approfondimento" tabindex="-1" data-focus>Approfondimento</h2>
+            <a
+              class="ctrl panel-close"
+              href="#feed"
+              data-go="feed"
+              aria-label="Chiudi Approfondimento"
+            >
+              <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#close" /></svg>
+            </a>
+          </div>
+          <div class="empty-state">
+            <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#book" /></svg>
+            <h3>Nessuna parola selezionata</h3>
+            <p>
+              Tocca una parola in un testo o in una trascrizione per vedere pinyin, significato ed
+              esempi. Per esempio:
+            </p>
+            <p class="hanzi" lang="zh-Hans">你好 <span class="pinyin">nǐ hǎo</span></p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="scrim" data-scrim aria-hidden="true"></div>
+
+      <nav class="app-nav" aria-label="Sezioni">
+        <a class="nav-item" href="#raccolte" data-go="raccolte" data-nav="raccolte">
+          <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#folder" /></svg>
+          Raccolte
+        </a>
+        <a class="nav-item" href="#feed" data-go="feed" data-nav="feed" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#feed" /></svg>
+          Feed
+        </a>
+        <a
+          class="nav-item"
+          href="#approfondimento"
+          data-go="approfondimento"
+          data-nav="approfondimento"
+        >
+          <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#book" /></svg>
+          Approfondimento
+        </a>
+      </nav>
+    </div>
+
     <script type="module" src="src/main.js"></script>
   </body>
 </html>

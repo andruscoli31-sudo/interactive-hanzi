@@ -9,7 +9,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "contrast": "node scripts/contrast-report.mjs",
-    "fonts": "node scripts/sync-fonts.mjs"
+    "fonts": "node scripts/sync-fonts.mjs",
+    "e2e": "node tests/e2e/nav.e2e.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",

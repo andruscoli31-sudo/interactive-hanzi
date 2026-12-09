@@ -91,7 +91,7 @@ Convenzione di markup: `aria-pressed` (pulsanti, pill, controlli), `aria-current
 | Lexical panel    | `.lex-panel`           | surface                 | n/a (non interattivo) | parola salvata: pulsante "In Hanzi" selezionato | n/a             | muted       | skeleton, `aria-busy` |
 | Conferma         | `.toast`               | `role="status"`, 200 ms |                       |                                                 |                 |             |                       |
 
-Altri elementi: `.tag` (tipologia: etichetta testuale + colore semantico), `.skeleton`, `.spinner`,
+Altri elementi: `.empty-state` (icona, titolo, testo: schermata vuota), `.tag` (tipologia: etichetta testuale + colore semantico), `.skeleton`, `.spinner`,
 tipografia (`.hanzi`, `.pinyin`, `.gloss`, `.timestamp`, `.title`).
 
 ## 6. Accessibilità (WCAG 2.2 AA)

@@ -111,3 +111,10 @@ conflitti, aggiornamenti e deduplicazione.
   3 tappe con backup, branch dedicato e PR (`docs/schema.md` §5). Migrazione SQL 4 aggiunta.
   Il repository `hanzi` è collegato in sola lettura: NON modificarlo senza accesso push e ok esplicito.
   Aperto: applicare le migrazioni (guida in `docs/supabase-setup.md`) e verificare RLS di `user_data`.
+- PARTE 3 – Navigazione e struttura: completata 2026-12-09 (tre aree, barra in basso su telefono/tablet,
+  pannelli laterali su tablet, tre colonne da 1100 px, pulsante pinyin persistente, schermate vuote;
+  `docs/navigation.md`; 18 test unitari nuovi + 22 verifiche end-to-end con `npm run e2e`).
+  Da confermare: su tablet in verticale (640–1099 px) Raccolte e Approfondimento sono pannelli laterali,
+  non colonne. Aperto: il pinyin si salva solo sul dispositivo (database nella PARTE 8); e2e fuori dalla CI;
+  scorrimento per area non ancora preservato (nessun contenuto).
+

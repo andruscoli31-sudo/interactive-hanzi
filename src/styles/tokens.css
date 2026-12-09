@@ -13,6 +13,7 @@
   --bg-active: #2a2a31;
   --bg-skeleton: #1f1f25;
   --bg-skeleton-pulse: #2a2a31;
+  --bg-scrim: #09090bb3; /* velo dietro ai pannelli laterali */
 
   /* Testo */
   --text-primary: #f4f4f5;
@@ -82,6 +83,10 @@
   --size-spinner: 18px;
   --size-toast: 360px;
   --size-panel: 420px;
+  --size-header: 56px; /* barra superiore */
+  --size-nav: 64px; /* barra di navigazione in basso */
+  --size-rail: 280px; /* colonna Raccolte (desktop) */
+  --size-side: 360px; /* colonna/pannello Approfondimento e pannelli laterali */
 
   /* Movimento */
   --motion-fast: 140ms; /* hover e pulsanti: 120–160 */
@@ -108,6 +113,7 @@
   --bg-active: #dcdce2;
   --bg-skeleton: #e4e4e8;
   --bg-skeleton-pulse: #d6d6dc;
+  --bg-scrim: #09090b66;
 
   --text-primary: #09090b;
   --text-secondary: #52525b;
