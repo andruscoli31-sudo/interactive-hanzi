@@ -103,7 +103,11 @@ conflitti, aggiornamenti e deduplicazione.
   `docs/schema.md` con Hanzi SRS e allineare le tabelle già esistenti là.
 - PARTE 2 – Design system: completata 2026-12-09 (token, 7 componenti con stati, pagina di prova
   `design/index.html` in tema scuro e chiaro, font locali, 110 test su contrasti e igiene dei token).
-  Aperto: approvare i valori del tema chiaro (proposti da me, il brief non li definisce);
-  `--text-muted` #71717A fallisce AA sui fondi scuri e va usato solo su elementi disabilitati;
-  la pagina di prova non è inclusa nel deploy; nessun test visivo a 390/834 px automatizzato
-  (solo screenshot manuale a 390 e 1500 px).
+  Decisioni approvate: tema chiaro con oliva #4A6000 per testi/bordi; `--text-muted` #71717A solo su
+  elementi disabilitati/decorativi; pagina di prova pubblicata in `/styleguide` con noindex.
+  Aperto: test visivi automatici a 390/834 px con Playwright nella PARTE 13.
+- Integrazione con Hanzi SRS (2026-12-09): mapping `D.dict`+`D.cards` → `lexical_items` (chiave zh+py,
+  `legacy_dict_id`/`legacy_card_id`, `extra`), Bozze → `drafts`; `D.srs` resta in Hanzi. Migrazione in
+  3 tappe con backup, branch dedicato e PR (`docs/schema.md` §5). Migrazione SQL 4 aggiunta.
+  Il repository `hanzi` è collegato in sola lettura: NON modificarlo senza accesso push e ok esplicito.
+  Aperto: applicare le migrazioni (guida in `docs/supabase-setup.md`) e verificare RLS di `user_data`.

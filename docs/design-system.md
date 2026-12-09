@@ -3,7 +3,8 @@
 Fonte di verità per il design. Implementazione: `src/styles/tokens.css` (token),
 `src/styles/components.css` (componenti), `src/styles/fonts.css` (font locali, generato).
 Pagina di prova con tutti i componenti nei due temi: `design/index.html`
-(si apre servendo la cartella del progetto con un qualsiasi server statico).
+(in locale: servire la cartella del progetto con un server statico). Pubblicata su GitHub Pages in `/styleguide/`
+con `<meta name="robots" content="noindex, nofollow">`.
 
 **Principi.** Editorialità · centralità del contenuto · supporto contestuale · continuità con Hanzi SRS.
 Vietati: gradienti estesi, glow persistenti, superfici cromaticamente competitive.
@@ -29,15 +30,15 @@ Vietati: gradienti estesi, glow persistenti, superfici cromaticamente competitiv
 
 Il PDF del Design System riporta `#71717Z` per il testo muted; il valore corretto è `#71717A`.
 
-### Decisioni da conoscere
+### Decisioni (approvate il 2026-12-09)
 
 - **Il tema chiaro non era definito** nei documenti ricevuti (solo "stesso sistema di colori invertito"):
-  i valori della colonna "Chiaro" sono una proposta mia, calcolata per rispettare WCAG 2.2 AA. Da approvare.
+  i valori della colonna "Chiaro" sono stati proposti e **approvati**; calcolati per rispettare WCAG 2.2 AA.
 - **Il lime non si legge su fondo chiaro** (contrasto ≈ 1,2:1). Nel tema chiaro resta solo come riempimento;
   testo, bordi e indicatori usano `--color-accent-ink` (oliva scuro). I pulsanti lime hanno un bordo `accent-ink`.
 - **`--text-muted` (`#71717A`) non raggiunge 4,5:1 sui fondi scuri** (4,12 su Void Black, 3,62 sulle card).
   Resta nei token come da specifica ma è ammesso **solo su elementi disabilitati o decorativi** (esenti da WCAG 1.4.3).
-  Timestamp, placeholder e metadati usano `--text-secondary`. Un test impedisce l'uso di muted fuori da selettori `disabled`.
+  Timestamp, placeholder e metadati usano `--text-secondary`. Un test impedisce l'uso di muted fuori da selettori `disabled`. Decisione confermata: nessun testo informativo usa questo colore.
 
 ## 2. Tipografia
 

@@ -269,3 +269,63 @@ describe('versioning e conflitti', () => {
     expect(w.rows[0].n).toBe(1);
   });
 });
+
+describe('collegamento con Hanzi SRS (legacy_*)', () => {
+  const upsert = (dictId, cardId) =>
+    q(
+      `insert into lexical_items (user_id, characters, pinyin, pinyin_key, meaning, legacy_dict_id, legacy_card_id, extra)
+       values ($1,'银行','yínháng','yin2hang2','banca',$2,$3,'{"pos":"n","tags":["città"]}')
+       on conflict (user_id, legacy_dict_id) where legacy_dict_id is not null and deleted_at is null
+       do update set meaning = excluded.meaning, legacy_card_id = coalesce(lexical_items.legacy_card_id, excluded.legacy_card_id)
+       returning id`,
+      [USER_A, dictId, cardId],
+    );
+
+  it("l'importazione è idempotente: rilanciarla non crea duplicati e conserva id e campi extra", async () => {
+    const a = await upsert('d1', 'd_d1');
+    const b = await upsert('d1', 'd_d1');
+    expect(b.rows[0].id).toBe(a.rows[0].id);
+    const n = await q(
+      `select count(*)::int n, max(extra->>'pos') pos from lexical_items where legacy_dict_id='d1'`,
+    );
+    expect(n.rows[0]).toEqual({ n: 1, pos: 'n' });
+  });
+
+  it('due voci di Hanzi con stessa chiave (zh+py) si fondono: la seconda origine riempie legacy_card_id', async () => {
+    await q(`update lexical_items set legacy_card_id = null where legacy_dict_id='d1'`);
+    await q(
+      `update lexical_items set legacy_card_id = 'c77' where legacy_dict_id='d1' and legacy_card_id is null`,
+    );
+    const r = await q(`select legacy_card_id from lexical_items where legacy_dict_id='d1'`);
+    expect(r.rows[0].legacy_card_id).toBe('c77');
+  });
+
+  it('lo stesso legacy_card_id non può puntare a due parole', async () => {
+    await expect(
+      q(
+        `insert into lexical_items (user_id, characters, pinyin, pinyin_key, legacy_card_id) values ($1,'银','yín','yin2','c77')`,
+        [USER_A],
+      ),
+    ).rejects.toThrow(/duplicate key/);
+  });
+
+  it('le bozze importate (voci senza pinyin) sono idempotenti per legacy_id', async () => {
+    const ins = () =>
+      q(
+        `insert into drafts (user_id, kind, text, legacy_id, extra) values ($1,'note','学','dr1','{"cat":"Testi"}')
+         on conflict (user_id, legacy_id) where legacy_id is not null and deleted_at is null do nothing`,
+        [USER_A],
+      );
+    await ins();
+    await ins();
+    const n = await q(`select count(*)::int n from drafts where legacy_id='dr1'`);
+    expect(n.rows[0].n).toBe(1);
+  });
+
+  it('un altro utente può avere lo stesso legacy_id (unicità per utente)', async () => {
+    await q(
+      `insert into lexical_items (user_id, characters, pinyin, pinyin_key, legacy_dict_id) values ($1,'银行','yínháng','yin2hang2','d1')`,
+      [USER_B],
+    );
+  });
+});

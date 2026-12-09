@@ -68,14 +68,52 @@ RLS attiva e **forzata** su tutte le tabelle. Una policy `<tabella>_owner` per
 `authenticated`: `user_id = auth.uid()` in lettura e scrittura. `anon` non ha alcun permesso.
 Le chiavi `service_role` restano solo nelle funzioni serverless e non compaiono mai nel frontend.
 
-## 5. Contratto con Hanzi SRS (bozza, completato nella PARTE 10)
+## 5. Contratto con Hanzi SRS
 
-- `lexical_items` è l'entità comune. Hanzi SRS può avere propri campi di ripasso (FSRS) in
-  **tabelle separate** che referenziano `lexical_items(id, user_id)`; Interactive Hanzi non li tocca.
+### Situazione di partenza (letta dal repository `hanzi`)
+
+Hanzi salva tutto in `localStorage` (oggetto `D`, `schemaVersion` 10) e lo sincronizza su Supabase nella tabella
+`user_data`: **una riga per utente**, colonna `payload jsonb` (= `D`), `updated_at`. Dentro `D`: `cards[]`
+(parole: `id, zh, py, it, cats, tags, ex, exPy, exIt, dictId, added`), `dict[]` (dizionario personale:
+`id, zh, py, pos, it, tags, ex, cat, ts`; le voci senza `py` o `it` sono le «Bozze»), `srs{}` (stato FSRS,
+chiave = id carta), `log[]`, `sents[]`, `notes[]`, `set`, `del{}` (lapidi). Ogni elemento ha `u` (ultima modifica).
+
+### Mapping
+
+| Hanzi                                              | Interactive Hanzi                                                                           |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `D.dict[]` + `D.cards[]` con stessi `zh` + `py`    | **un solo** `lexical_items`; `legacy_dict_id` e `legacy_card_id` ricordano ciascuna origine |
+| `zh` / `py` / `it`                                 | `characters` / `pinyin` (+ `pinyin_key` calcolato dall'importatore) / `meaning`             |
+| `pos`, `tags`, `cats`, `ex`, `exPy`, `exIt`, `img` | `lexical_items.extra` (jsonb), nessuna perdita                                              |
+| voce di `D.dict` senza `py` o `it` (Bozza)         | `drafts` con `kind='note'`, `text=zh`, `legacy_id`, `extra`                                 |
+| `D.srs[...]`, `D.log[]`                            | **restano in Hanzi SRS**; il legame è `legacy_card_id` = chiave di `D.srs`                  |
+| `D.sents`, `D.notes`, `D.set`                      | fuori scopo per ora (da decidere nella PARTE 10)                                            |
+
+`u` (millisecondi) → `updated_at` all'importazione. Le lapidi `D.del` → `deleted_at`.
+
+### Migrazione in tre tappe (decisa 2026-12-09)
+
+Ogni tappa richiede: backup completo, aumento di `schemaVersion`, test su dati finti. In ogni momento
+**un solo scrittore per ogni dato**. Il lavoro su Hanzi avviene su un branch dedicato, con pull request
+controllata prima del merge.
+
+1. **Tappa 1** – Interactive Hanzi scrive nelle nuove tabelle. Uno script una tantum, **idempotente**
+   (upsert su `legacy_dict_id` / `legacy_card_id` / `legacy_id`), copia il JSON di `user_data` nelle tabelle.
+   Hanzi non cambia.
+2. **Tappa 2** – Hanzi legge il vocabolario dalle tabelle, mantenendo il ripasso collegato per id.
+3. **Tappa 3** – il campo `payload` viene dismesso, solo dopo un periodo senza errori.
+
+### Sicurezza di `user_data`
+
+RLS attiva. Le policy devono usare `(select auth.uid()) = user_id` per lettura, inserimento e modifica.
+Non disattivare mai la RLS. Verifica sul progetto reale: vedi `docs/supabase-setup.md`.
+
+### Contratto tra le app
+
+- `lexical_items` è l'entità comune; il ripasso di Hanzi SRS resta in Hanzi (non in `lexical_items`).
 - Hanzi SRS → Interactive Hanzi: dalla parola, `occurrences` → `contents`.
 - Interactive Hanzi → Hanzi SRS: parola + occorrenza (frase, fonte, timestamp).
-- **Da allineare:** se Hanzi SRS ha già una tabella di parole con altri nomi/chiavi, va mappata
-  qui prima di applicare le migrazioni al database condiviso (nessuna entità duplicata).
+- Completato nella PARTE 10.
 
 ## 6. Come applicare
 
