@@ -124,3 +124,12 @@ Nessun segreto nel repository.
 
 Sillabe in minuscolo con tono numerico, senza spazi: `yin2hang2`. Tono neutro = `5` (`de5`), ü = `v` (`lv4`).
 Calcolata da `pinyinKey()` in `src/lexicon/annotate.js`; l'importatore da Hanzi (tappa 1) deve usare la stessa funzione.
+
+## Contesto dei salvataggi (PARTE 7, migrazione 5)
+
+`saves` ricorda anche **dove** è nato il salvataggio: `timestamp_ms` (momento nel video/audio), `segment_ref`
+(id del segmento della trascrizione) e `translation`. Una parola salvata copia questi campi dall'occorrenza;
+una frase salvata (`kind='sentence'`, senza parola) li porta da sola. `occurrences.segment_ref` rispecchia il campo locale.
+Dedup: una frase è unica per utente + contenuto + segmento + istante + testo (`saves_sentence_uq`).
+Le raccolte contengono contenuti e parole (`collection_contents`, `collection_lexical_items`); una frase si ritrova
+tramite il suo contenuto. Le bozze (`drafts`) non sono salvataggi: nessuna riga in `saves` finché non si salva davvero.

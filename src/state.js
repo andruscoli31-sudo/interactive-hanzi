@@ -20,11 +20,17 @@ export function areaFromHash(hash) {
   return AREAS.includes(h) ? h : null;
 }
 
-/** '#leggi/demo' → { area:'feed', contentId:'demo' }; altrimenti { area, contentId:null }. */
+/**
+ * '#leggi/demo' → { area:'feed', contentId:'demo' }; '#leggi/demo@19000' aggiunge startMs (riapre al punto salvato);
+ * '#impostazioni' → { area:'feed', view:'settings' }; altrimenti { area, contentId:null }.
+ */
 export function parseRoute(hash) {
-  const m = /^#leggi\/([A-Za-z0-9_-]{1,64})$/.exec(String(hash ?? ''));
-  if (m) return { area: 'feed', contentId: m[1] };
-  return { area: resolveArea(hash), contentId: null };
+  const h = String(hash ?? '');
+  const m = /^#leggi\/([A-Za-z0-9_-]{1,64})(?:@(\d{1,9}))?$/.exec(h);
+  if (m) return { area: 'feed', contentId: m[1], startMs: m[2] ? Number(m[2]) : null, view: null };
+  if (h === '#impostazioni')
+    return { area: 'feed', contentId: null, startMs: null, view: 'settings' };
+  return { area: resolveArea(hash), contentId: null, startMs: null, view: null };
 }
 
 export function resolveArea(hash) {

@@ -184,6 +184,7 @@ export function viewItems(store, { type = null, sourceId = null } = {}) {
       (i) =>
         enabled.has(i.source_id) &&
         (!type || i.type === type) &&
+        (!store.visibleTypes || store.visibleTypes.includes(i.type)) &&
         (!sourceId || i.source_id === sourceId),
     )
     .sort((a, b) => when(b) - when(a));

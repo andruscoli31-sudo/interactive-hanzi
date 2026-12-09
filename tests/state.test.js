@@ -118,11 +118,11 @@ describe('index.html', () => {
       expect(html).toMatch(new RegExp(`data-nav="${a}"`));
       expect(html).toContain(`>${LABELS[a]}</h2>`);
     }
-    // Raccolte e Approfondimento sono in index.html; il messaggio del Feed vuoto lo disegna src/feed/ui.js.
-    expect((html.match(/class="empty-state"/g) ?? []).length).toBe(2);
-    for (const msg of ['Nessuna raccolta', 'Nessuna parola selezionata'])
-      expect(html).toContain(msg);
+    // Approfondimento è in index.html; i messaggi vuoti di Feed e Raccolte li disegnano src/feed/ui.js e src/library/ui.js.
+    expect((html.match(/class="empty-state"/g) ?? []).length).toBe(1);
+    expect(html).toContain('Nessuna parola selezionata');
     expect(readFileSync('src/feed/ui.js', 'utf8')).toContain('Il feed è vuoto');
+    expect(readFileSync('src/library/ui.js', 'utf8')).toContain('Ancora nulla di salvato');
   });
   it('la barra di navigazione ha esattamente le tre sezioni, nell’ordine del brief', () => {
     const nav = html.match(/<nav[\s\S]*?<\/nav>/)[0];
@@ -146,13 +146,17 @@ import { parseRoute } from '../src/state.js';
 
 describe('parseRoute', () => {
   it('#leggi/<id> apre il lettore nell’area Feed', () => {
-    expect(parseRoute('#leggi/demo')).toEqual({ area: 'feed', contentId: 'demo' });
+    expect(parseRoute('#leggi/demo')).toMatchObject({
+      area: 'feed',
+      contentId: 'demo',
+      startMs: null,
+    });
     expect(parseRoute('#leggi/demo-esterno').contentId).toBe('demo-esterno');
   });
   it('le aree normali non hanno contenuto; hash strani tornano al Feed', () => {
-    expect(parseRoute('#raccolte')).toEqual({ area: 'raccolte', contentId: null });
-    expect(parseRoute('')).toEqual({ area: 'feed', contentId: null });
-    expect(parseRoute('#leggi/')).toEqual({ area: 'feed', contentId: null });
+    expect(parseRoute('#raccolte')).toMatchObject({ area: 'raccolte', contentId: null });
+    expect(parseRoute('')).toMatchObject({ area: 'feed', contentId: null });
+    expect(parseRoute('#leggi/')).toMatchObject({ area: 'feed', contentId: null });
     expect(parseRoute('#leggi/a/b').contentId).toBeNull();
     expect(parseRoute('#leggi/<script>').contentId).toBeNull();
   });

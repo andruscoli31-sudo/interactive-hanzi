@@ -103,6 +103,7 @@ export function initFeed({ doc, win, host, store, api }) {
     const box = $('[data-filters]');
     box.replaceChildren();
     for (const t of [null, ...TYPES]) {
+      if (t && store.visibleTypes && !store.visibleTypes.includes(t)) continue; // Impostazioni › Contenuti
       const n = t ? counts[t] : counts.all;
       if (t && !n && filter.type !== t) continue; // tipologie senza elementi non sono proposte
       const b = el('button', 'pill', `${t ? TYPE_LABELS[t] : 'Tutto'} (${n})`);
@@ -154,6 +155,19 @@ export function initFeed({ doc, win, host, store, api }) {
         if (/^zh/.test(it.language ?? '')) p.lang = it.language;
         card.append(p);
       }
+      const act = el('div', 'feed-actions-row');
+      const draft = el('button', 'btn btn-secondary', 'Aggiungi alle bozze');
+      draft.type = 'button';
+      draft.setAttribute('aria-label', `Aggiungi alle bozze: ${it.title}`);
+      draft.addEventListener('click', () =>
+        doc.dispatchEvent(
+          new CustomEvent('ih:add-draft', {
+            detail: { kind: 'note', text: `${it.title}\n${it.url}`, announce: live },
+          }),
+        ),
+      );
+      act.append(draft);
+      card.append(act);
       li.append(card);
       list.append(li);
     }
@@ -454,5 +468,12 @@ export function initFeed({ doc, win, host, store, api }) {
     const res = await refreshAll(store, { api });
     if ([...res.values()].some((r) => r.status === 'updated' || r.status === 'error')) renderAll();
   }
-  return { refresh: autoRefresh, renderAll, filter };
+  /** Tipologie visibili (Impostazioni › Contenuti); null = tutte. */
+  function setVisibleTypes(types) {
+    store.visibleTypes = Array.isArray(types) ? types : null;
+    if (filter.type && store.visibleTypes && !store.visibleTypes.includes(filter.type))
+      filter.type = null;
+    renderAll();
+  }
+  return { refresh: autoRefresh, renderAll, filter, setVisibleTypes };
 }

@@ -70,7 +70,7 @@ async function test(name, fn) {
       assert.equal(await page.locator(nav('feed')).getAttribute('aria-current'), null);
       assert.equal(await page.title(), 'Raccolte · Interactive Hanzi');
       assert.equal(await activeId(page), 'h-raccolte');
-      assert.ok(await page.getByText('Nessuna raccolta').isVisible());
+      assert.ok(await page.getByText('Ancora nulla di salvato').isVisible());
     });
     await test('Approfondimento: messaggio vuoto in italiano e il tasto Indietro torna a Raccolte', async () => {
       await page.click(nav('approfondimento'));

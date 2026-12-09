@@ -66,7 +66,7 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
     host.append(box);
   }
 
-  async function open(content) {
+  async function open(content, opts = {}) {
     close();
     const loading = mk(
       'p',
@@ -312,6 +312,11 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
     }
 
     const session = createSession({ adapter, cues });
+    // Impostazioni di lettura (velocità iniziale) e riapertura al punto salvato.
+    if (adapter.canControl !== false) {
+      if (opts.rate && opts.rate !== 1) session.setRate(opts.rate);
+      if (opts.startMs != null) session.seekMs(opts.startMs);
+    }
 
     // ───────── Trascrizione: costruzione ─────────
     const rows = []; // elementi navigabili per riga: [timestamp, ...parole]

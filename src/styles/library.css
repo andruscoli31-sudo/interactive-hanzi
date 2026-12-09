@@ -1,0 +1,123 @@
+/* Raccolte: salvati, bozze, cartelle. Solo token. */
+.lib {
+  display: grid;
+  gap: var(--space-4);
+}
+.lib-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lib-tabs .pill {
+  min-height: var(--size-target);
+}
+.lib-live {
+  margin: 0;
+  min-height: 1lh;
+}
+.lib-section {
+  display: grid;
+  gap: var(--space-4);
+}
+.lib-filters,
+.lib-form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: var(--border-width-1) solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.lib-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.lib-field label {
+  color: var(--text-secondary);
+  font-size: var(--font-size-small);
+}
+.lib-field :is(input, select, textarea),
+.lib-actions select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-target);
+  padding: var(--space-3);
+  background: var(--bg-elevated);
+  border: var(--border-width-1) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font: var(--font-weight-regular) var(--font-size-ui) / 1.4 var(--font-ui);
+}
+.lib-actions select {
+  width: auto;
+  max-width: 100%;
+}
+.lib-field textarea {
+  resize: vertical;
+}
+.lib-field :is(input, select, textarea):focus-visible,
+.lib-actions select:focus-visible {
+  outline: var(--border-width-2) solid var(--color-focus);
+  outline-offset: var(--border-width-2);
+}
+.lib-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lib-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--bg-elevated);
+  border: var(--border-width-1) solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.lib-card p {
+  margin: 0;
+}
+.lib-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.lib-sentence {
+  font-size: var(--font-size-body);
+}
+.lib-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lib-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.lib-actions .btn {
+  min-height: var(--size-target);
+}
+.pill-static {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width-1) solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  color: var(--text-secondary);
+  font-size: var(--font-size-small);
+}
+.lib-folder {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-inline-start: calc(var(--depth, 0) * var(--space-4));
+}
+.lib-detail {
+  display: grid;
+  gap: var(--space-4);
+}
+.lib [hidden] {
+  display: none;
+}

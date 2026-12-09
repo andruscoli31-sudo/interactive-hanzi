@@ -3,7 +3,7 @@
 // Si apre senza fermare la riproduzione (nessun codice qui tocca l'adattatore).
 import { formatTime } from '../media/subtitles.js';
 import { readingsFor, partsOf, otherSentences } from '../lexicon/readings.js';
-import { findSavedWord, saveWord } from '../library/repo.js';
+import { findSavedWord, saveWord, saveSentence, findSavedSentence } from '../library/repo.js';
 
 const el = (doc, tag, cls, text) => {
   const n = doc.createElement(tag);
@@ -140,8 +140,14 @@ export function createLexPanel(host, ctx) {
     jump.type = 'button';
     jump.dataset.jump = '';
     jump.addEventListener('click', () => ctx.seekTo(sel.cue.start));
+    const sentenceBtn = el(doc, 'button', 'btn btn-secondary');
+    sentenceBtn.type = 'button';
+    sentenceBtn.dataset.saveSentence = '';
+    const draftBtn = el(doc, 'button', 'btn btn-secondary', 'Aggiungi alle bozze');
+    draftBtn.type = 'button';
+    draftBtn.dataset.addDraft = '';
     const actions = el(doc, 'div', 'lex-actions');
-    actions.append(add, jump);
+    actions.append(add, sentenceBtn, draftBtn, jump);
     const status = el(doc, 'p', 'gloss');
     status.setAttribute('role', 'status');
     status.dataset.testid = 'lex-status';
@@ -174,6 +180,47 @@ export function createLexPanel(host, ctx) {
       }
     }
 
+    const sentenceInput = () => ({
+      sentence: sel.cue.text,
+      translation: sel.cue.translation,
+      timestamp_ms: sel.cue.start,
+      segment_ref: sel.cue.id,
+      content: ctx.content,
+    });
+    const refreshSentence = () => {
+      const saved = Boolean(findSavedSentence(ctx.repo, sentenceInput()));
+      sentenceBtn.textContent = saved ? 'Frase salvata' : 'Salva la frase';
+      sentenceBtn.setAttribute('aria-pressed', String(saved));
+    };
+    const changed = () => doc.dispatchEvent(new CustomEvent('ih:library-changed'));
+    sentenceBtn.addEventListener('click', () => {
+      const res = saveSentence(ctx.repo, sentenceInput());
+      refreshSentence();
+      const msg =
+        res.status === 'saved' ? 'Frase salvata.' : 'Frase già salvata: nessun duplicato creato.';
+      status.textContent =
+        msg + (res.persisted ? '' : ' Attenzione: non riesco a salvare sul dispositivo.');
+      ctx.say?.(msg);
+      changed();
+    });
+    draftBtn.addEventListener('click', () => {
+      const r = readings[active];
+      doc.dispatchEvent(
+        new CustomEvent('ih:add-draft', {
+          detail: {
+            kind: 'word',
+            characters: sel.text,
+            syllables: r.syllables,
+            meaning: meaningOf(r),
+            content: ctx.content,
+            announce: (msg) => {
+              status.textContent = msg;
+              ctx.say?.(msg);
+            },
+          },
+        }),
+      );
+    });
     const refreshAdd = () => {
       const r = readings[active];
       const saved = findSavedWord(ctx.repo, sel.text, r.syllables);
@@ -188,6 +235,7 @@ export function createLexPanel(host, ctx) {
       drawMeaning(r);
       status.textContent = '';
       refreshAdd();
+      refreshSentence();
     }
     add.addEventListener('click', () => {
       const r = readings[active];
@@ -202,6 +250,7 @@ export function createLexPanel(host, ctx) {
         content: ctx.content,
       });
       refreshAdd();
+      changed();
       status.textContent =
         MESSAGES[res.status] +
         (res.persisted
