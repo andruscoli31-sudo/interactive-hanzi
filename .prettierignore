@@ -5,3 +5,6 @@ CLAUDE.md
 src/fonts
 src/styles/fonts.css
 src/vendor
+www
+android
+dist-apk

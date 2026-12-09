@@ -17,9 +17,17 @@
     "e2e:feed": "node tests/e2e/feed.e2e.cjs",
     "check-feeds": "node scripts/check-feeds.mjs",
     "e2e:library": "node tests/e2e/library.e2e.cjs",
-    "e2e:settings": "node tests/e2e/settings.e2e.cjs"
+    "e2e:settings": "node tests/e2e/settings.e2e.cjs",
+    "www": "node scripts/build-www.mjs",
+    "apk": "bash scripts/build-apk.sh"
   },
   "devDependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/browser": "^7.0.5",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/share": "^7.0.4",
     "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^9.0.0",
     "@fontsource-variable/geist": "^5.3.1",

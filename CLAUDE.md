@@ -144,4 +144,9 @@ conflitti, aggiornamenti e deduplicazione.
   (pinyin, trascrizione, velocità), Contenuti (tipologie nel feed, interessi), Fonti, Dati (backup/importazione JSON sostituisci
   o unisci). Ogni valore ha un effetto verificato, tranne gli interessi (li usa la PARTE 9). Copia nel database (`user_settings`)
   pronta e testata con fetch simulato, ma inattiva: manca l'accesso all'account. 391 test unitari + 22/57/28/30/27 e2e.
+- APK Android (richiesto a fine PARTE 8, 2026-12-09, `docs/android.md`): Capacitor 7 impacchetta la stessa app web; APK di debug
+  (firmato con chiave di debug, installabile) con `npm run apk` → `dist-apk/interactive-hanzi-debug.apk`; flusso CI manuale
+  `.github/workflows/apk.yml`. Non provato su un telefono reale (nessun emulatore qui). ATTENZIONE: nel commit `67e237d` era finita
+  una chiave `sb_secret_…` in `src/config.js`: è stata tolta dal file ma resta nella cronologia di git → va ruotata subito su
+  Supabase; nel frontend va solo la chiave pubblica (anon/publishable).
 

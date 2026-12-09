@@ -33,3 +33,12 @@ export async function saveTextFile(win, name, text, mime = 'application/json') {
   win.setTimeout(() => win.URL.revokeObjectURL(url), 1000);
   return 'download';
 }
+
+/** Apre un indirizzo esterno: nel browser in una nuova scheda, nell'app Android nel browser di sistema. */
+export function openExternal(win, url) {
+  if (isNativeApp(win) && win.Capacitor.Plugins?.Browser) {
+    return win.Capacitor.Plugins.Browser.open({ url });
+  }
+  win.open(url, '_blank', 'noopener,noreferrer');
+  return Promise.resolve();
+}

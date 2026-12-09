@@ -1,0 +1,12 @@
+{
+  "appId": "app.interactivehanzi",
+  "appName": "Interactive Hanzi",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "backgroundColor": "#09090b"
+}

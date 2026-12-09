@@ -9,6 +9,7 @@ import { createFeedApi } from './feed/api.js';
 import { initFeed } from './feed/ui.js';
 import { findContent, registerLocal, contentFromFiles } from './reader/catalog.js';
 import { TABLET_QUERY } from './layout.js';
+import { isNativeApp, openExternal } from './platform.js';
 import { initLibrary } from './library/ui.js';
 import { createSettings, applyAppearance, CONTENT_TYPES } from './settings/settings.js';
 import { createRemoteSettings, syncSettings } from './settings/remote.js';
@@ -179,6 +180,15 @@ export function initApp(win = window) {
   };
   win.addEventListener('popstate', onNavigate);
   win.addEventListener('hashchange', onNavigate);
+
+  // App Android: i collegamenti esterni si aprono nel browser di sistema, non dentro l'app.
+  doc.addEventListener('click', (e) => {
+    const ext = e.target.closest('a[target="_blank"]');
+    if (ext && isNativeApp(win) && /^https?:/i.test(ext.href)) {
+      e.preventDefault();
+      openExternal(win, ext.href);
+    }
+  });
 
   doc.addEventListener('click', (e) => {
     const link = e.target.closest('a[data-go]');

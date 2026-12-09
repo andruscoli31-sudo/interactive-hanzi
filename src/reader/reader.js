@@ -22,6 +22,7 @@ import {
   externalLinkAt,
 } from '../media/adapters.js';
 import { createSession } from './session.js';
+import { openExternal } from '../platform.js';
 import { nextPosition, NAV_KEYS } from './roving.js';
 import { loadLexicon } from '../lexicon/service.js';
 import { createLexPanel } from './lexpanel.js';
@@ -390,7 +391,7 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
     const seekTo = (ms) => {
       if (adapter.canControl === false) {
         const url = externalLinkAt(content, ms);
-        if (url) win.open(url, '_blank', 'noopener,noreferrer');
+        if (url) openExternal(win, url);
       } else session.seekMs(ms);
     };
     const lex = createLexPanel(lexHost, {
