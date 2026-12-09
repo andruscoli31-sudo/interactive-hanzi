@@ -74,8 +74,8 @@ incontra in vocabolario salvato. Il ripasso resta in Hanzi SRS: qui non si dupli
 
 ### Token CSS
 
-Usare esattamente i token di docs/design-system.md, con variabili --color-_, --bg-_,
---text-_, --border-_, --font-_, --radius-_, --space-*. Nessun valore hard-coded fuori dai token.
+Usare esattamente i token di docs/design-system.md, con variabili `--color-*`, `--bg-*`,
+`--text-*`, `--border-*`, `--font-*`, `--radius-*`, `--space-*`. Nessun valore hard-coded fuori dai token.
 
 ## Ordine delle parti
 
@@ -95,5 +95,9 @@ conflitti, aggiornamenti e deduplicazione.
 
 ## Stato di avanzamento
 
-- PARTE 0 – Setup: completata (vedi log sotto). Aperto: attivare GitHub Pages
+- PARTE 0 – Setup: completata 2026-12-09. Aperto: attivare GitHub Pages
   (Settings → Pages → Source: GitHub Actions) quando il repository sarà su GitHub.
+- PARTE 1 – Schema e backend: completata lato codice 2026-12-09 (migrazioni SQL, RLS,
+  `docs/schema.md`, 19 test su Postgres in memoria). Aperto: creare il progetto Supabase
+  (piano gratuito) e applicarvi le migrazioni con `supabase db push`; condividere
+  `docs/schema.md` con Hanzi SRS e allineare le tabelle già esistenti là.
