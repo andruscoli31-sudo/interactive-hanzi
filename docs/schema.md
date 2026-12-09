@@ -119,3 +119,8 @@ Non disattivare mai la RLS. Verifica sul progetto reale: vedi `docs/supabase-set
 
 Con la CLI Supabase: `supabase link --project-ref <ref>` poi `supabase db push`.
 Nessun segreto nel repository.
+
+## Regola di `pinyin_key` (dalla PARTE 4)
+
+Sillabe in minuscolo con tono numerico, senza spazi: `yin2hang2`. Tono neutro = `5` (`de5`), ü = `v` (`lv4`).
+Calcolata da `pinyinKey()` in `src/lexicon/annotate.js`; l'importatore da Hanzi (tappa 1) deve usare la stessa funzione.

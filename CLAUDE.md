@@ -117,4 +117,11 @@ conflitti, aggiornamenti e deduplicazione.
   Da confermare: su tablet in verticale (640–1099 px) Raccolte e Approfondimento sono pannelli laterali,
   non colonne. Aperto: il pinyin si salva solo sul dispositivo (database nella PARTE 8); e2e fuori dalla CI;
   scorrimento per area non ancora preservato (nessun contenuto).
+- PARTE 4 – Lettore multimediale: completata 2026-12-09 (`docs/reader.md`). SRT/VTT sincronizzato con audio di prova,
+  quattro modalità, pinyin sopra o al tocco, ripetizione frase/segmento, velocità, parole cliccabili, pannello lessicale
+  senza interrompere la riproduzione, «Aggiungi a Hanzi» con controllo duplicati (salvataggio locale), collegamento esterno
+  se l'incorporamento non è consentito. 240 test unitari, 22 + 47 verifiche e2e (`npm run e2e`) incl. axe-core WCAG 2.2 AA.
+  Corretto anche un difetto della PARTE 3: la barra in basso era alta 83 px invece di 64 (`box-sizing`).
+  Provvisori: segmentazione/pinyin/glossario (PARTE 5), salvataggio locale (PARTE 7/10). Aperto: YouTube verificato solo
+  con simulazioni; prove con lettori di schermo e dispositivi reali (PARTE 13).
 

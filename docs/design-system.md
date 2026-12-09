@@ -91,6 +91,8 @@ Convenzione di markup: `aria-pressed` (pulsanti, pill, controlli), `aria-current
 | Lexical panel    | `.lex-panel`           | surface                 | n/a (non interattivo) | parola salvata: pulsante "In Hanzi" selezionato | n/a             | muted       | skeleton, `aria-busy` |
 | Conferma         | `.toast`               | `role="status"`, 200 ms |                       |                                                 |                 |             |                       |
 
+Il lettore (PARTE 4) usa `.player`, `.ctrl`, `.pill`, `.lex-panel` più gli stili in `src/styles/reader.css` (stessa regola: solo token). Vedi `docs/reader.md`.
+
 Altri elementi: `.empty-state` (icona, titolo, testo: schermata vuota), `.tag` (tipologia: etichetta testuale + colore semantico), `.skeleton`, `.spinner`,
 tipografia (`.hanzi`, `.pinyin`, `.gloss`, `.timestamp`, `.title`).
 
@@ -107,5 +109,5 @@ tipografia (`.hanzi`, `.pinyin`, `.gloss`, `.timestamp`, `.title`).
 
 ## 7. Regole di uso dei token
 
-`components.css` non contiene colori, px o ms scritti a mano: solo `var(--*)`. Un test lo impedisce.
+`components.css`, `app.css` e `reader.css` non contengono colori, px o ms scritti a mano: solo `var(--*)`. Un test lo impedisce.
 Nuovi valori vanno aggiunti prima in `tokens.css` e in questo documento.
