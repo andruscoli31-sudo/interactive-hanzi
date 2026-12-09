@@ -74,6 +74,20 @@ le correggiamo insieme in una migrazione versionata. **Non disattivare mai la RL
 Con la chiave _anon_ pubblica (Project Settings → API) una richiesta REST a una tabella nuova deve dare
 errore di permesso o lista vuota, mai dati. Non incollare la chiave in chat.
 
+## 7. Funzione feed (PARTE 6)
+
+La funzione `feed` legge i feed RSS/Atom e le pagine dei link manuali (dettagli in `docs/feeds.md`).
+
+```
+supabase functions deploy feed
+supabase secrets set ALLOWED_ORIGINS=https://<tuo-utente>.github.io,http://localhost:8080
+```
+
+- Lascia attiva la verifica JWT (`verify_jwt`, predefinita): la funzione accetta solo richieste con la chiave **anon**.
+- Compila `src/config.js`: `feedUrl` = `https://<progetto>.supabase.co/functions/v1/feed`, `anonKey` = chiave **anon pubblica**.
+  Mai la chiave `service_role` né la password del database.
+- Verifica: `curl -H "Authorization: Bearer <anon>" "<feedUrl>?mode=feed&url=https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"`.
+
 ## Poi
 
 Importazione dei dati di Hanzi (Tappa 1 in `docs/schema.md` §5) solo dopo questi controlli.

@@ -130,4 +130,8 @@ conflitti, aggiornamenti e deduplicazione.
   sempre visibile. Sostituiti segmentazione, pinyin e glossario provvisori della PARTE 4. Nessun salvataggio nuovo oltre a quello
   locale già presente. Da sapere: i significati sono in inglese (CC-CEDICT); prima apertura ~7 MB (cache offline nella PARTE 11);
   «还钱» resta letto *hái* (assente da CC-CEDICT, *huán* è selezionabile nel pannello).
-
+- PARTE 6 – Fonti e feed: completata 2026-12-09 (`docs/feeds.md`). Funzione Edge `feed` (RSS 2.0/RDF/Atom, pagine per link manuali,
+  protezione SSRF, cache 5 min) + vista Feed (fonti con anteprima, link manuale, categorie, filtri per tipologia e fonte, cache 15 min).
+  Verificati con feed reali BBC 中文 e DW 中文; 341 test unitari, 28 verifiche e2e. Aperto: la funzione va distribuita dall'utente
+  (`supabase functions deploy feed`, `ALLOWED_ORIGINS`, `src/config.js` con la sola chiave anon, vedi `docs/supabase-setup.md` §7);
+  dati feed solo locali; gli estratti non sono ancora leggibili con parole selezionabili; fonti zh-Hant segnalate.
