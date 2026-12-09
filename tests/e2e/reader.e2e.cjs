@@ -591,6 +591,7 @@ async function axeScan(page) {
       assert.equal(await hang.count(), 1); // anche háng è tra le letture possibili
     });
     await test('pannello con letture multiple: nessuna violazione WCAG (axe)', async () => {
+      await page.waitForTimeout(600); // fine dell'animazione del pannello (400 ms): axe non deve misurare a metà
       assert.deepEqual(await axeScan(page), []);
     });
     await context.close();

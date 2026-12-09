@@ -118,10 +118,11 @@ describe('index.html', () => {
       expect(html).toMatch(new RegExp(`data-nav="${a}"`));
       expect(html).toContain(`>${LABELS[a]}</h2>`);
     }
-    expect((html.match(/class="empty-state"/g) ?? []).length).toBe(3);
-    for (const msg of ['Nessuna raccolta', 'Il feed è vuoto', 'Nessuna parola selezionata']) {
+    // Raccolte e Approfondimento sono in index.html; il messaggio del Feed vuoto lo disegna src/feed/ui.js.
+    expect((html.match(/class="empty-state"/g) ?? []).length).toBe(2);
+    for (const msg of ['Nessuna raccolta', 'Nessuna parola selezionata'])
       expect(html).toContain(msg);
-    }
+    expect(readFileSync('src/feed/ui.js', 'utf8')).toContain('Il feed è vuoto');
   });
   it('la barra di navigazione ha esattamente le tre sezioni, nell’ordine del brief', () => {
     const nav = html.match(/<nav[\s\S]*?<\/nav>/)[0];

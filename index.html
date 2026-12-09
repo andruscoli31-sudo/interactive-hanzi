@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="src/styles/components.css" />
     <link rel="stylesheet" href="src/styles/app.css" />
     <link rel="stylesheet" href="src/styles/reader.css" />
+    <link rel="stylesheet" href="src/styles/feed.css" />
     <script>
       /* Evita il lampo del pinyin prima che l'app si avvii. Stessa chiave di src/state.js. */
       try {
@@ -57,37 +58,37 @@
             <h2 class="title" id="h-feed" tabindex="-1" data-focus>Feed</h2>
           </div>
           <div id="feed-home">
-            <div class="empty-state">
-              <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#feed" /></svg>
-              <h3>Il feed è vuoto</h3>
-              <p>
-                Quando aggiungerai delle fonti, qui troverai video, canzoni e articoli in cinese da
-                leggere e ascoltare. Intanto puoi provare il lettore.
-              </p>
-            </div>
-            <div class="feed-actions">
-              <a class="btn btn-primary" href="#leggi/demo" data-go="leggi/demo">
-                Apri la lezione di prova
-              </a>
-              <a class="btn btn-secondary" href="#leggi/demo-esterno" data-go="leggi/demo-esterno">
-                Prova un contenuto non incorporabile
-              </a>
-              <button class="btn btn-secondary" type="button" id="import-btn">
-                Apri un file dal dispositivo
-              </button>
-              <input
-                id="import-file"
-                type="file"
-                hidden
-                multiple
-                accept=".srt,.vtt,audio/*,video/*"
-              />
-              <p class="gloss" id="import-help">
-                Scegli un file audio o video insieme ai suoi sottotitoli (.srt o .vtt). I file
-                restano sul tuo dispositivo.
-              </p>
-              <p class="gloss" id="import-msg" role="status"></p>
-            </div>
+            <div id="feed-app"></div>
+            <section class="feed-demo" aria-labelledby="h-demo">
+              <h3 class="title" id="h-demo">Prova il lettore</h3>
+              <div class="feed-actions">
+                <a class="btn btn-primary" href="#leggi/demo" data-go="leggi/demo">
+                  Apri la lezione di prova
+                </a>
+                <a
+                  class="btn btn-secondary"
+                  href="#leggi/demo-esterno"
+                  data-go="leggi/demo-esterno"
+                >
+                  Prova un contenuto non incorporabile
+                </a>
+                <button class="btn btn-secondary" type="button" id="import-btn">
+                  Apri un file dal dispositivo
+                </button>
+                <input
+                  id="import-file"
+                  type="file"
+                  hidden
+                  multiple
+                  accept=".srt,.vtt,audio/*,video/*"
+                />
+                <p class="gloss" id="import-help">
+                  Scegli un file audio o video insieme ai suoi sottotitoli (.srt o .vtt). I file
+                  restano sul tuo dispositivo.
+                </p>
+                <p class="gloss" id="import-msg" role="status"></p>
+              </div>
+            </section>
           </div>
           <div id="reader-host" hidden></div>
         </main>

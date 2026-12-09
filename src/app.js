@@ -3,6 +3,10 @@ import { AREAS, createPrefs, parseRoute, titleFor } from './state.js';
 import { createReader } from './reader/reader.js';
 import { createReaderPrefs } from './media/modes.js';
 import { createRepo } from './library/repo.js';
+import { config } from './config.js';
+import { createFeedStore } from './feed/store.js';
+import { createFeedApi } from './feed/api.js';
+import { initFeed } from './feed/ui.js';
 import { findContent, registerLocal, contentFromFiles } from './reader/catalog.js';
 import { TABLET_QUERY } from './layout.js';
 
@@ -26,6 +30,14 @@ export function initApp(win = window) {
     readerPrefs: createReaderPrefs(win.localStorage),
     repo: createRepo(win.localStorage),
   });
+  const feed = initFeed({
+    doc,
+    win,
+    host: doc.getElementById('feed-app'),
+    store: createFeedStore(win.localStorage),
+    api: createFeedApi({ config, fetchFn: (...a) => win.fetch(...a) }),
+  });
+  feed.refresh();
   const feedHome = doc.getElementById('feed-home');
   const readerHost = doc.getElementById('reader-host');
   let current = null;

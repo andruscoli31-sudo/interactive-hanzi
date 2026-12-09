@@ -7,7 +7,9 @@ import { buildPairs } from '../src/design/contrast-pairs.js';
 const tokensCss = readFileSync('src/styles/tokens.css', 'utf8');
 const componentsCss = readFileSync('src/styles/components.css', 'utf8');
 const appCss =
-  readFileSync('src/styles/app.css', 'utf8') + readFileSync('src/styles/reader.css', 'utf8');
+  readFileSync('src/styles/app.css', 'utf8') +
+  readFileSync('src/styles/reader.css', 'utf8') +
+  readFileSync('src/styles/feed.css', 'utf8');
 const fontsCss = readFileSync('src/styles/fonts.css', 'utf8');
 const themes = themeTokens(tokensCss);
 

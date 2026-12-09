@@ -482,3 +482,7 @@ a.btn {
   outline: var(--border-width-2) solid var(--color-focus);
   outline-offset: var(--border-width-2);
 }
+
+.reader-modes .pill {
+  min-height: var(--size-target);
+}
