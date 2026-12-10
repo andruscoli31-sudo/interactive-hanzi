@@ -16,7 +16,16 @@ export function createRestRemote({ baseUrl, anonKey, getToken, fetchFn }) {
     try {
       const j = await res.json();
       detail = j.message ?? j.hint ?? '';
-    } catch {
+      // PGRST205 / 404 «schema cache»: le tabelle di Interactive Hanzi non esistono ancora nel database.
+      if (j.code === 'PGRST205' || (res.status === 404 && /schema cache/i.test(detail)))
+        throw Object.assign(
+          new Error(
+            'Il database non ha ancora le tabelle di Interactive Hanzi: vanno applicate le migrazioni (docs/supabase-setup.md, passo «migrazioni»). I tuoi dati restano su questo dispositivo.',
+          ),
+          { tablesMissing: true },
+        );
+    } catch (e) {
+      if (e.tablesMissing) throw e;
       /* corpo non JSON */
     }
     throw new Error(`${what} non riuscito (${res.status})${detail ? `: ${detail}` : ''}`);

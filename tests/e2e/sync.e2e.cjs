@@ -35,6 +35,7 @@ async function test(name, fn) {
   await serve(context);
   const db = {}; // tabella → righe ricevute
   let badPassword = false;
+  let missingTables = false;
   await context.route(`${SB}/**`, async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -60,6 +61,11 @@ async function test(name, fn) {
       });
     }
     const table = url.pathname.replace('/rest/v1/', '');
+    if (missingTables && table !== 'user_data' && table !== 'user_settings')
+      return json(404, {
+        code: 'PGRST205',
+        message: `Could not find the table 'public.${table}' in the schema cache`,
+      });
     if (req.method() === 'GET') {
       if (table === 'user_data') return json(200, [{ payload: HANZI }]);
       return json(200, db[table] ?? []);
@@ -81,7 +87,7 @@ async function test(name, fn) {
     'console',
     (m) =>
       m.type() === 'error' &&
-      !/status of 400/.test(m.text()) &&
+      !/status of (400|404)/.test(m.text()) &&
       problems.push(`console: ${m.text()}`),
   );
   page.on('pageerror', (e) => problems.push(`pageerror: ${e}`));
@@ -114,6 +120,17 @@ async function test(name, fn) {
     );
     const dump = await page.evaluate(() => JSON.stringify({ ...localStorage }));
     assert.ok(!dump.includes('segreta123'));
+  });
+  await test('database senza tabelle: messaggio chiaro sulle migrazioni, non il 404 grezzo', async () => {
+    missingTables = true;
+    await page.getByRole('button', { name: 'Sincronizza ora' }).click();
+    await page.waitForFunction(() =>
+      /non riuscita/.test(document.querySelector('[data-testid=settings-status]').textContent),
+    );
+    const err = await page.locator('[data-testid=sync-error]').innerText();
+    assert.match(err, /applicate le migrazioni/);
+    assert.doesNotMatch(err, /404|schema cache/);
+    missingTables = false;
   });
   await test('«Importa da Hanzi SRS» porta parole e bozze e le invia al database', async () => {
     await page.getByRole('button', { name: 'Importa da Hanzi SRS' }).click();

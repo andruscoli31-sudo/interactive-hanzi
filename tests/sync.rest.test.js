@@ -51,4 +51,14 @@ describe('adattatore PostgREST', () => {
       'Lettura di contents non riuscito (401): JWT expired',
     );
   });
+  it('tabelle mancanti (404 schema cache): spiega che vanno applicate le migrazioni', async () => {
+    const { r } = mk(async () =>
+      res(404, {
+        code: 'PGRST205',
+        message: "Could not find the table 'public.lexical_items' in the schema cache",
+      }),
+    );
+    await expect(r.select('lexical_items')).rejects.toThrow(/applicate le migrazioni/);
+    await expect(r.upsert('saves', [{ id: 'a' }], 'id')).rejects.toThrow(/applicate le migrazioni/);
+  });
 });
