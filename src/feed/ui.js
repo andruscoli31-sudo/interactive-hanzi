@@ -18,6 +18,12 @@ const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', 
 const TIME = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' });
 const KIND_LABEL = { rss: 'RSS', manual: 'Link manuali', youtube: 'YouTube' };
 
+// Fonti di partenza (feed pubblici in cinese semplificato, verificati con la funzione `feed`).
+const SUGGESTED = [
+  { title: 'BBC 中文', url: 'https://feeds.bbci.co.uk/zhongwen/simp/rss.xml', type: 'news' },
+  { title: 'DW 中文', url: 'https://rss.dw.com/xml/rss-chi-all', type: 'news' },
+];
+
 const SKELETON = `
   <p class="gloss feed-note" data-note hidden></p>
   <div class="feed-toolbar">
@@ -75,6 +81,12 @@ const SKELETON = `
     <h3>Il feed è vuoto</h3>
     <p>Aggiungi una fonte RSS o un link: qui compariranno titolo, fonte, tipologia ed estratto. Il testo completo resta sul sito originale.</p>
   </div>
+
+  <section class="feed-suggested" aria-labelledby="h-sugg" data-suggested>
+    <h3 class="title" id="h-sugg">Fonti suggerite</h3>
+    <p class="gloss">Tocca per vedere l'anteprima e aggiungere la fonte.</p>
+    <div class="feed-actions-row" data-suggested-list></div>
+  </section>
 
   <details class="feed-sources" data-sources-box>
     <summary>Fonti</summary>
@@ -225,6 +237,29 @@ export function initFeed({ doc, win, host, store, api, recommendations = null })
     }
   }
 
+  function renderSuggested() {
+    const have = new Set(
+      store.data.sources.map((s) => (s.url ?? '').replace(/\/+$/, '').toLowerCase()),
+    );
+    const list = $('[data-suggested-list]');
+    list.replaceChildren();
+    for (const sug of SUGGESTED) {
+      if (have.has(sug.url.toLowerCase())) continue;
+      const b = el('button', 'btn btn-secondary', sug.title);
+      b.type = 'button';
+      b.dataset.suggest = sug.url;
+      b.setAttribute('aria-label', `Aggiungi la fonte suggerita ${sug.title}`);
+      b.addEventListener('click', () => {
+        toggleForm('source', true);
+        forms.source.elements.url.value = sug.url;
+        forms.source.elements.type.value = sug.type;
+        forms.source.requestSubmit();
+      });
+      list.append(b);
+    }
+    $('[data-suggested]').hidden = !list.children.length;
+  }
+
   function renderForYou() {
     const box = $('[data-foryou]');
     const empty = $('[data-foryou-empty]');
@@ -263,11 +298,12 @@ export function initFeed({ doc, win, host, store, api, recommendations = null })
     renderFilters();
     renderList();
     renderSources();
+    renderSuggested();
     const note = $('[data-note]');
     note.hidden = api.configured;
     note.textContent = api.configured
       ? ''
-      : 'Il servizio per leggere i feed non è ancora collegato (docs/supabase-setup.md). Puoi comunque aggiungere link scrivendo tu il titolo.';
+      : 'I siti non si possono caricare: manca la chiave pubblica del progetto. Inseriscila in Impostazioni › Account e sincronizzazione. Puoi comunque aggiungere link scrivendo tu il titolo.';
     $('[data-act=refresh]').disabled =
       !api.configured || !store.data.sources.some((s) => s.kind === 'rss');
   }

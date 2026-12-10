@@ -10,7 +10,7 @@ export class FeedApiError extends Error {
 
 const MESSAGES = {
   not_configured:
-    'Il servizio per leggere i feed non è ancora collegato (vedi docs/supabase-setup.md, passo «Funzione feed»).',
+    'Manca la chiave pubblica del progetto: inseriscila in Impostazioni › Account e sincronizzazione (vedi docs/supabase-setup.md).',
   network: 'Non riesco a raggiungere il servizio dei feed. Controlla la connessione e riprova.',
   unauthorized: 'Il servizio ha rifiutato la richiesta: controlla la chiave nella configurazione.',
   not_a_feed: 'L’indirizzo non è un feed RSS o Atom.',
@@ -23,7 +23,7 @@ const MESSAGES = {
 };
 
 export function createFeedApi({ config, fetchFn = (...a) => fetch(...a) }) {
-  const configured = Boolean(config.feedUrl);
+  const configured = Boolean(config.feedUrl && config.anonKey);
 
   async function call(params) {
     if (!configured) throw new FeedApiError('not_configured', MESSAGES.not_configured);

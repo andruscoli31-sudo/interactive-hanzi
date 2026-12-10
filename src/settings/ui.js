@@ -12,6 +12,7 @@ import {
 } from './settings.js';
 import { TYPE_LABELS, removeSource, setSourceEnabled } from '../feed/store.js';
 import { createBackup, backupFileName, parseBackup, applyBackup } from './backup.js';
+import { saveStoredConfig, readStoredConfig } from '../config-store.js';
 import { saveTextFile } from '../platform.js';
 
 export function initSettingsView({
@@ -280,14 +281,45 @@ export function initSettingsView({
       }
       render(key);
     };
+    // Chiave pubblica del progetto (anon/publishable): resta nel dispositivo; le chiavi segrete sono rifiutate.
+    const keyForm = h('form', 'lib-form');
+    const keyIn = h('input', null, null, {
+      type: 'password',
+      autocomplete: 'off',
+      spellcheck: 'false',
+      placeholder: readStoredConfig(storage).anonKey
+        ? '•••• chiave salvata ••••'
+        : 'Incolla la chiave pubblica',
+    });
+    keyIn.id = 'acc-key';
+    const kf = h('div', 'lib-field');
+    kf.append(
+      h('label', null, 'Chiave pubblica del progetto (anon o publishable)', { for: 'acc-key' }),
+      keyIn,
+    );
+    const keyBtn = h('button', 'btn btn-secondary', 'Salva la chiave', { type: 'submit' });
+    keyForm.append(kf, keyBtn);
+    keyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = saveStoredConfig(storage, keyIn.value);
+      if (!r.ok) {
+        status = r.error;
+        render();
+        return;
+      }
+      status = 'Chiave salvata. Ricarico l’app…';
+      render();
+      win.location.reload();
+    });
     if (!st.configured) {
       kids.push(
         h(
           'p',
           'gloss',
-          'Database non configurato: manca la chiave pubblica in src/config.js (vedi docs/supabase-setup.md). I dati restano su questo dispositivo.',
+          'I siti del Feed, l’accesso e la sincronizzazione richiedono la chiave pubblica del progetto Supabase (Project Settings › API Keys). Non incollare mai la chiave «secret» o «service_role». I dati restano su questo dispositivo.',
           { 'data-testid': 'account-note' },
         ),
+        keyForm,
       );
     } else if (!st.signedIn) {
       const form = h('form', 'lib-form');
@@ -392,6 +424,11 @@ export function initSettingsView({
           'Lo stato di ripasso resta in Hanzi SRS. Qui si sincronizzano parole, frasi, cartelle e bozze.',
         ),
       );
+    }
+    if (st.configured) {
+      const d = h('details', 'feed-howto');
+      d.append(h('summary', null, 'Cambia la chiave pubblica'), keyForm);
+      kids.push(d);
     }
     return section('account', 'Account e sincronizzazione', ...kids);
   }

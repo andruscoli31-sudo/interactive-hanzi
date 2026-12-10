@@ -187,6 +187,42 @@ async function test(name, fn) {
     assert.deepEqual(v, []);
   });
 
+  console.log('Chiave pubblica e fonti suggerite');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await serve(ctx);
+    await ctx.addInitScript(
+      () =>
+        (window.__IH_CONFIG__ = {
+          supabaseUrl: 'https://fake.supabase.co',
+          feedUrl: 'https://fake.supabase.co/functions/v1/feed',
+        }),
+    );
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => problems.push(`pageerror: ${e}`));
+    await p.goto(PAGE + '#feed');
+    await test('senza chiave il Feed lo dice e propone le fonti suggerite', async () => {
+      await p.waitForSelector('[data-suggested-list] button');
+      assert.match(await p.locator('[data-note]').innerText(), /manca la chiave pubblica/);
+      assert.equal(await p.locator('[data-suggested-list] button').count(), 2);
+    });
+    await test('una chiave segreta è rifiutata, una pubblica è accettata e salvata', async () => {
+      await p.goto(PAGE + '#impostazioni');
+      await p.getByLabel('Chiave pubblica del progetto').fill('sb_secret_AbCdEfGhIjKlMnOpQrStUv');
+      await p.getByRole('button', { name: 'Salva la chiave' }).click();
+      await p.waitForFunction(() =>
+        /SEGRETA/.test(document.querySelector('[data-testid=settings-status]').textContent),
+      );
+      assert.equal(await p.evaluate(() => localStorage.getItem('ih.config')), null);
+      await p
+        .getByLabel('Chiave pubblica del progetto')
+        .fill('sb_publishable_AbCdEfGhIjKlMnOpQrSt');
+      await p.getByRole('button', { name: 'Salva la chiave' }).click();
+      await p.waitForFunction(() => localStorage.getItem('ih.config'));
+    });
+    await ctx.close();
+  }
+
   await browser.close();
   console.log(`\n${passed} verifiche superate`);
   if (problems.length) {
