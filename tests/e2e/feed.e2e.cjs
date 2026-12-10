@@ -150,7 +150,7 @@ async function axeScan(page) {
       { configured: false },
     );
     await test('avviso chiaro, «Aggiorna» disattivato, feed vuoto in italiano', async () => {
-      assert.match(await page.locator('[data-note]').innerText(), /non è ancora collegato/);
+      assert.match(await page.locator('[data-note]').innerText(), /manca la chiave pubblica/);
       assert.equal(await page.locator('[data-act=refresh]').isDisabled(), true);
       assert.match(await page.locator('[data-empty]').innerText(), /Il feed è vuoto/);
     });
@@ -161,7 +161,7 @@ async function axeScan(page) {
       await page.waitForSelector('[data-step2]', { state: 'visible' });
       assert.match(
         await page.locator('#form-link [data-error]').innerText(),
-        /non è ancora collegato.*scrivendo tu il titolo/,
+        /manca la chiave pubblica.*scrivendo tu il titolo/i,
       );
       await page.fill('#fl-title', 'Il mio articolo');
       await page.selectOption('#fl-type', 'news');
