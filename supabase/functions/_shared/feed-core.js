@@ -472,7 +472,7 @@ export function extractPage(html, pageUrl) {
 }
 
 // ───────── Gestore HTTP (usato da Deno.serve e dai test) ─────────
-function corsHeaders(req, allowed) {
+export function corsHeaders(req, allowed) {
   const origin = req.headers.get('origin');
   if (!origin || !allowed.includes(origin)) return {};
   return {
@@ -483,7 +483,7 @@ function corsHeaders(req, allowed) {
   };
 }
 
-const json = (body, status, headers) =>
+export const json = (body, status, headers) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', ...headers },

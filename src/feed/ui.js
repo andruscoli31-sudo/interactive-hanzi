@@ -96,7 +96,15 @@ const SKELETON = `
   <p class="visually-hidden" role="status" data-live></p>
 `;
 
-export function initFeed({ doc, win, host, store, api, recommendations = null }) {
+export function initFeed({
+  doc,
+  win,
+  host,
+  store,
+  api,
+  recommendations = null,
+  onOpenVideo = null,
+}) {
   host.innerHTML = SKELETON;
   const $ = (sel) => host.querySelector(sel);
   const filter = { type: null, sourceId: null };
@@ -187,6 +195,15 @@ export function initFeed({ doc, win, host, store, api, recommendations = null })
         ),
       );
       act.append(draft);
+      const vid = onOpenVideo?.(it);
+      if (vid) {
+        const open = el('button', 'btn btn-secondary', 'Apri nel lettore');
+        open.type = 'button';
+        open.setAttribute('aria-label', `Apri nel lettore: ${it.title}`);
+        open.dataset.openVideo = vid;
+        open.addEventListener('click', () => onOpenVideo(it, true));
+        act.prepend(open);
+      }
       card.append(act);
       li.append(card);
       list.append(li);

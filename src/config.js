@@ -16,6 +16,8 @@ try {
 export const config = {
   supabaseUrl: injected.supabaseUrl ?? 'https://efbbdrjjtebllokjvvxb.supabase.co', // impostazioni nel database
   feedUrl: injected.feedUrl ?? 'https://efbbdrjjtebllokjvvxb.supabase.co/functions/v1/feed',
+  youtubeUrl:
+    injected.youtubeUrl ?? 'https://efbbdrjjtebllokjvvxb.supabase.co/functions/v1/youtube', // ricerca YouTube
   // Solo la chiave PUBBLICA (anon / publishable). Una chiave «secret» o «service_role» non va MAI qui.
   anonKey: injected.anonKey ?? stored.anonKey ?? '',
 };

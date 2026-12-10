@@ -25,7 +25,11 @@ export const getContent = (id) => CATALOG[id] ?? null;
 // File aperti dal dispositivo: vivono solo nella sessione corrente (gli indirizzi blob non sopravvivono al ricaricamento).
 const LOCAL = new Map();
 export const registerLocal = (content) => LOCAL.set(content.id, content);
-export const findContent = (id) => CATALOG[id] ?? LOCAL.get(id) ?? null;
+// Video YouTube: ricostruiti dall'id (#leggi/yt-<id>) con i dati ricordati nel dispositivo.
+let youtubeResolver = null;
+export const setYouTubeResolver = (fn) => (youtubeResolver = fn);
+export const findContent = (id) =>
+  CATALOG[id] ?? LOCAL.get(id) ?? (youtubeResolver ? youtubeResolver(id) : null);
 
 /** Costruisce un contenuto da file scelti: un media (audio/video) e, se c'è, un SRT/VTT. */
 export async function contentFromFiles(files, makeUrl = (f) => URL.createObjectURL(f)) {

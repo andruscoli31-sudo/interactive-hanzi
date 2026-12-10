@@ -10,7 +10,7 @@
     "format:check": "prettier --check .",
     "contrast": "node scripts/contrast-report.mjs",
     "fonts": "node scripts/sync-fonts.mjs",
-    "e2e": "node tests/e2e/nav.e2e.cjs && node tests/e2e/reader.e2e.cjs && node tests/e2e/feed.e2e.cjs && node tests/e2e/library.e2e.cjs && node tests/e2e/settings.e2e.cjs && node tests/e2e/sync.e2e.cjs && node tests/e2e/offline.e2e.cjs",
+    "e2e": "node tests/e2e/nav.e2e.cjs && node tests/e2e/reader.e2e.cjs && node tests/e2e/feed.e2e.cjs && node tests/e2e/library.e2e.cjs && node tests/e2e/settings.e2e.cjs && node tests/e2e/sync.e2e.cjs && node tests/e2e/offline.e2e.cjs && node tests/e2e/youtube.e2e.cjs",
     "e2e:reader": "node tests/e2e/reader.e2e.cjs",
     "dict": "node scripts/build-dict.mjs",
     "vendor": "node scripts/sync-vendor.mjs",
@@ -21,6 +21,7 @@
     "e2e:settings": "node tests/e2e/settings.e2e.cjs",
     "e2e:sync": "node tests/e2e/sync.e2e.cjs",
     "e2e:offline": "node tests/e2e/offline.e2e.cjs",
+    "e2e:youtube": "node tests/e2e/youtube.e2e.cjs",
     "www": "node scripts/build-www.mjs",
     "apk": "bash scripts/build-apk.sh"
   },

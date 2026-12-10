@@ -33,7 +33,7 @@ const icon = (name, cls = 'icon') =>
 
 const DESKTOP_QUERY = '(min-width: 1100px)';
 
-export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
+export function createReader({ win, host, lexHost, app, readerPrefs, repo, onSubtitles = null }) {
   const doc = win.document;
   let current = null; // { destroy() }
 
@@ -353,9 +353,30 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo }) {
       cueEls.push(li);
     });
     if (!cues.length) {
-      list.append(
-        mk('li', 'gloss', 'Nessuna frase: importa un file SRT o VTT per vedere la trascrizione.'),
+      const empty = mk(
+        'li',
+        'gloss',
+        'Nessuna frase: importa un file SRT o VTT per vedere la trascrizione.',
       );
+      if (onSubtitles) {
+        // Contenuti senza sottotitoli (es. YouTube): l'utente porta un file SRT/VTT e il lettore si riapre con la trascrizione.
+        const btn = mk('button', 'btn btn-secondary', 'Aggiungi sottotitoli (SRT o VTT)');
+        btn.type = 'button';
+        const input = doc.createElement('input');
+        input.type = 'file';
+        input.accept = '.srt,.vtt,text/vtt,application/x-subrip';
+        input.hidden = true;
+        input.dataset.testid = 'subtitles-input';
+        btn.addEventListener('click', () => input.click());
+        input.addEventListener('change', async () => {
+          const f = input.files?.[0];
+          if (!f) return;
+          const err = await onSubtitles(content, await f.text());
+          if (err) empty.append(mk('span', 'feed-error', ` ${err}`));
+        });
+        empty.append(doc.createElement('br'), btn, input);
+      }
+      list.append(empty);
     }
 
     // Navigazione da tastiera: un solo punto di tabulazione, frecce dentro la trascrizione.

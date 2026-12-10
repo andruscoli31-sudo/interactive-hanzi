@@ -4,10 +4,16 @@ import { createReader } from './reader/reader.js';
 import { createReaderPrefs } from './media/modes.js';
 import { createRepo } from './library/repo.js';
 import { config } from './config.js';
-import { createFeedStore } from './feed/store.js';
+import { createFeedStore, addManualItem } from './feed/store.js';
+import { parseSubtitles } from './media/subtitles.js';
 import { createFeedApi } from './feed/api.js';
 import { initFeed } from './feed/ui.js';
-import { findContent, registerLocal, contentFromFiles } from './reader/catalog.js';
+import {
+  findContent,
+  registerLocal,
+  contentFromFiles,
+  setYouTubeResolver,
+} from './reader/catalog.js';
 import { TABLET_QUERY } from './layout.js';
 import { isNativeApp, openExternal } from './platform.js';
 import { initLibrary } from './library/ui.js';
@@ -15,6 +21,15 @@ import { buildContext, recommend } from './recommend/score.js';
 import { viewItems } from './feed/store.js';
 import { createSettings, applyAppearance, CONTENT_TYPES } from './settings/settings.js';
 import { createRemoteSettings, syncSettings } from './settings/remote.js';
+import { createYouTubeApi } from './youtube/api.js';
+import {
+  createYtStore,
+  contentForVideo,
+  videoIdFromContentId,
+  videoIdFromUrl,
+  contentIdFor,
+} from './youtube/content.js';
+import { initYouTube } from './youtube/ui.js';
 import { createOffline } from './offline/offline.js';
 import { createAuth } from './auth/session.js';
 import { createSyncService } from './sync/service.js';
@@ -36,6 +51,11 @@ export function initApp(win = window) {
   const readerPrefs = createReaderPrefs(win.localStorage);
   const repo = createRepo(win.localStorage);
   const feedStore = createFeedStore(win.localStorage);
+  const ytStore = createYtStore(win.localStorage);
+  setYouTubeResolver((id) => {
+    const vid = videoIdFromContentId(id);
+    return vid ? contentForVideo(vid, ytStore) : null;
+  });
   const reader = createReader({
     win,
     host: doc.getElementById('reader-host'),
@@ -43,6 +63,15 @@ export function initApp(win = window) {
     app,
     readerPrefs,
     repo,
+    onSubtitles: (content, text) => {
+      if (!content.videoId) return 'Sottotitoli non supportati per questo contenuto.';
+      const { cues } = parseSubtitles(text);
+      if (!cues.length) return 'Il file non contiene sottotitoli leggibili (serve un SRT o VTT).';
+      const r = ytStore.setSubtitles(content.videoId, text);
+      if (!r.ok) return r.error;
+      reader.open(contentForVideo(content.videoId, ytStore), { rate: settings.get().reading.rate });
+      return '';
+    },
   });
   const feed = initFeed({
     doc,
@@ -50,9 +79,47 @@ export function initApp(win = window) {
     host: doc.getElementById('feed-app'),
     store: feedStore,
     api: createFeedApi({ config, fetchFn: (...a) => win.fetch(...a) }),
+    // Video YouTube nel Feed: «Apri nel lettore» (senza argomento si chiede solo se l'elemento è un video).
+    onOpenVideo: (item, open = false) => {
+      const vid = videoIdFromUrl(item.url);
+      if (!vid) return null;
+      if (open) {
+        ytStore.remember(vid, { title: item.title });
+        go(`leggi/${contentIdFor(vid)}`);
+      }
+      return vid;
+    },
     recommendations: () => recommend(viewItems(feedStore), buildContext(repo, settings.get())),
   });
   feed.refresh();
+  const ytApi = createYouTubeApi({
+    config,
+    fetchFn: (...a) => win.fetch(...a),
+    isOnline: () => win.navigator.onLine !== false,
+  });
+  initYouTube({
+    doc,
+    host: doc.getElementById('youtube-app'),
+    api: ytApi,
+    isInFeed: (r) => feedStore.data.items.some((i) => videoIdFromUrl(i.url) === r.id),
+    onOpen: (r) => {
+      ytStore.remember(r.id, { title: r.title, channel: r.channel });
+      go(`leggi/${contentIdFor(r.id)}`);
+    },
+    onAddToFeed: (r) => {
+      ytStore.remember(r.id, { title: r.title, channel: r.channel });
+      addManualItem(feedStore, {
+        title: r.title,
+        url: `https://www.youtube.com/watch?v=${r.id}`,
+        canonical_url: `https://www.youtube.com/watch?v=${r.id}`,
+        excerpt: r.excerpt,
+        type: 'video',
+        language: 'zh-Hans',
+        published_at: r.published_at,
+      });
+      feed.renderAll();
+    },
+  });
   // I consigli seguono salvataggi e impostazioni.
   doc.addEventListener('ih:library-changed', () => feed.renderAll());
   const library = initLibrary({ doc, host: doc.getElementById('library-app'), repo });

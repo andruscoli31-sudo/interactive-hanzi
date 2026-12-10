@@ -165,3 +165,7 @@ conflitti, aggiornamenti e deduplicazione.
   dizionario/librerie/caratteri salvati su richiesta o con «Prepara per l'uso offline», aggiornamento solo su consenso, altri siti mai
   intercettati, etichetta «Offline», sync che riparte al ritorno della rete. Provato con un vero service worker (e2e): app, lettore e
   dizionario senza rete. Non provato su iOS/telefoni reali.
+- PARTE 12 – Ricerca YouTube: completata lato codice 2026-12-10 (`docs/youtube.md`). Funzione Edge `youtube` (YouTube Data API v3, chiave solo come segreto del
+  server, cache 10 min, limite per indirizzo, solo video incorporabili) + «Cerca su YouTube» nel Feed (titolo, canale, data, durata), «Apri nel lettore»,
+  «Aggiungi al Feed», sottotitoli SRT/VTT portati dall'utente e ricordati sul dispositivo (YouTube non li dà con la sola chiave). Provato con la funzione
+  simulata (unit + e2e), NON con l'API reale. Aperto: creare la chiave Google, `supabase functions deploy youtube` (vedi `docs/supabase-setup.md` §8).

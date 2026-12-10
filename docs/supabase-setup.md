@@ -88,6 +88,27 @@ supabase secrets set ALLOWED_ORIGINS=https://<tuo-utente>.github.io,http://local
   Mai la chiave `service_role` né la password del database.
 - Verifica: `curl -H "Authorization: Bearer <anon>" "<feedUrl>?mode=feed&url=https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"`.
 
+## 8. Funzione youtube (PARTE 12)
+
+Ricerca video su YouTube (`docs/youtube.md`). La chiave dell'API di YouTube resta **solo** come segreto della funzione.
+
+1. Google Cloud Console → crea/scegli un progetto → abilita **YouTube Data API v3** → Credenziali → crea una **chiave API**
+   e limitala a quella API. (Quota gratuita: 10 000 unità al giorno, una ricerca ne costa ~101: circa 99 ricerche al giorno.)
+2. Distribuisci e imposta i segreti (la chiave NON va in chat, nei file o nel frontend):
+
+```
+supabase secrets set YOUTUBE_API_KEY=<la tua chiave Google>
+supabase secrets set APP_PUBLIC_KEY=<la chiave pubblica anon/publishable dell'app>
+supabase functions deploy youtube --no-verify-jwt
+```
+
+- `--no-verify-jwt` serve se usi le nuove chiavi **publishable** (`sb_publishable_…`), che non sono JWT: la verifica
+  automatica le rifiuterebbe. In questo caso la funzione controlla da sé l'intestazione `apikey` (`APP_PUBLIC_KEY`),
+  consente solo le origini di `ALLOWED_ORIGINS` e limita a 20 ricerche ogni 10 minuti per indirizzo.
+  Se usi la chiave **anon** classica (JWT) puoi omettere `--no-verify-jwt`.
+- Lo stesso vale per la funzione `feed` se la chiave è publishable: `supabase functions deploy feed --no-verify-jwt`.
+- Verifica: `curl -H "apikey: <chiave pubblica>" "https://<progetto>.supabase.co/functions/v1/youtube?q=中文新闻"`.
+
 ## Poi
 
 Importazione dei dati di Hanzi (Tappa 1 in `docs/schema.md` §5) solo dopo questi controlli.
