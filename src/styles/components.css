@@ -645,3 +645,14 @@
   margin: 0;
   font: var(--font-size-body) / var(--line-height-body) var(--font-text);
 }
+
+/* ───────── Parola arrivata da Hanzi SRS ───────── */
+.bridge .pinyin {
+  margin: 0;
+}
+.bridge-defs {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  color: var(--text-primary);
+  font: var(--font-size-body) / var(--line-height-body) var(--font-text);
+}

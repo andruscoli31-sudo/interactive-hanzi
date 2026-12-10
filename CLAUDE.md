@@ -109,7 +109,7 @@ conflitti, aggiornamenti e deduplicazione.
 - Integrazione con Hanzi SRS (2026-12-09): mapping `D.dict`+`D.cards` → `lexical_items` (chiave zh+py,
   `legacy_dict_id`/`legacy_card_id`, `extra`), Bozze → `drafts`; `D.srs` resta in Hanzi. Migrazione in
   3 tappe con backup, branch dedicato e PR (`docs/schema.md` §5). Migrazione SQL 4 aggiunta.
-  Il repository `hanzi` è collegato in sola lettura: NON modificarlo senza accesso push e ok esplicito.
+  Il repository `hanzi` si modifica solo con accesso push e ok esplicito di Andrea (dato per il ponte, 2026-12-10).
   Aperto: applicare le migrazioni (guida in `docs/supabase-setup.md`) e verificare RLS di `user_data`.
 - PARTE 3 – Navigazione e struttura: completata 2026-12-09 (tre aree, barra in basso su telefono/tablet,
   pannelli laterali su tablet, tre colonne da 1100 px, pulsante pinyin persistente, schermate vuote;
@@ -169,3 +169,7 @@ conflitti, aggiornamenti e deduplicazione.
   server, cache 10 min, limite per indirizzo, solo video incorporabili) + «Cerca su YouTube» nel Feed (titolo, canale, data, durata), «Apri nel lettore»,
   «Aggiungi al Feed», sottotitoli SRT/VTT portati dall'utente e ricordati sul dispositivo (YouTube non li dà con la sola chiave). Provato con la funzione
   simulata (unit + e2e), NON con l'API reale. Aperto: creare la chiave Google, `supabase functions deploy youtube` (vedi `docs/supabase-setup.md` §8).
+- Ponte da Hanzi SRS (2026-12-10, Fase 3 di Hanzi SRS, ok di Andrea): «Approfondisci» in Hanzi apre `?q=<parola>` e scrive
+  `hanzi-bridge` {v:1, focus, ts}; qui `src/bridge.js` mette la parola in primo piano nell'Approfondimento (pinyin e significati
+  CC-CEDICT), toglie la chiave e `?q=`. Solo la parola passa tra le app. 8 test unitari, 7 verifiche e2e (`npm run e2e:bridge`).
+  Aperto: prova su telefono reale; nell'app Android la chiave non è condivisa (vale solo `?q=`).

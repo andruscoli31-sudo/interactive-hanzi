@@ -34,6 +34,8 @@ import { createOffline } from './offline/offline.js';
 import { createAuth } from './auth/session.js';
 import { createSyncService } from './sync/service.js';
 import { initSettingsView } from './settings/ui.js';
+import { loadLexicon } from './lexicon/service.js';
+import { bridgeFocus, consumeBridge, bridgeEntry, renderBridge } from './bridge.js';
 
 export function initApp(win = window) {
   const doc = win.document;
@@ -389,5 +391,16 @@ export function initApp(win = window) {
   }
 
   applyPinyin();
+  // Ponte da Hanzi SRS («Approfondisci»): la parola va in primo piano nell'Approfondimento e ?q= sparisce dall'indirizzo.
+  const bridged = bridgeFocus({ search: win.location.search, storage: win.localStorage });
+  if (bridged) {
+    consumeBridge(win.localStorage);
+    win.history.replaceState(null, '', `${win.location.pathname}#approfondimento`);
+    const emptyHost = doc.getElementById('lex-empty');
+    renderBridge(doc, emptyHost, bridgeEntry(null, bridged));
+    loadLexicon()
+      .then(({ dict }) => dict && renderBridge(doc, emptyHost, bridgeEntry(dict, bridged)))
+      .catch(() => {});
+  }
   render(parseRoute(win.location.hash), { moveFocus: false });
 }
