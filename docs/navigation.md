@@ -44,6 +44,15 @@ resta in memoria senza errori. **Non ancora nel database:** il salvataggio in `u
 Raccolte: "Nessuna raccolta" · Feed: "Il feed è vuoto" · Approfondimento: "Nessuna parola selezionata", con
 l'esempio 你好 nǐ hǎo (segnaposto didattico che permette di vedere il pulsante pinyin in azione).
 
+## Arrivo da Hanzi SRS («Approfondisci»)
+
+Hanzi SRS apre `https://andruscoli31-sudo.github.io/interactive-hanzi/?q=<parola>` in una nuova scheda e scrive nel
+`localStorage` (stessa origine su GitHub Pages) la chiave `hanzi-bridge` = `{v:1, focus, ts}`. All'avvio `src/bridge.js`
+prende la parola da `?q=` o, in mancanza, dalla chiave se ha meno di 10 minuti; accetta solo caratteri cinesi (1–12).
+La chiave si toglie subito, `?q=` sparisce dall'indirizzo (`#approfondimento`), e la zona «Nessuna parola selezionata»
+mostra la parola con pinyin e fino a 3 significati per lettura (CC-CEDICT, caricato su richiesta). Nessun dato personale
+passa tra le due app: solo la parola. Testo con `textContent`, mai come HTML. Test: `tests/bridge.test.js`, `npm run e2e:bridge`.
+
 ## Come verificare
 
 `npm test` (unitari: stato, hash, persistenza, punti di rottura, struttura HTML) ·
