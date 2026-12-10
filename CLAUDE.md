@@ -158,3 +158,10 @@ conflitti, aggiornamenti e deduplicazione.
   tutti i contesti, impostazioni sincronizzate dopo l'accesso. Motore provato su Postgres vero (RLS, indici unici). Aperto: provarlo
   sul progetto reale (chiave pubblica in `src/config.js`, migrazioni 1–5 applicate); Hanzi SRS deve fare la Tappa 2 (leggere
   `lexical_items`) perché una parola salvata qui compaia lì: il repository `hanzi` è in sola lettura. Feed non sincronizzato.
+- Correzione «siti non visualizzati» (2026-12-10): causa = chiave pubblica vuota in `src/config.js` → la funzione `feed` rifiutava le richieste.
+  Ora la chiave pubblica (anon/publishable; le chiavi secret/service_role sono rifiutate) si inserisce in Impostazioni › Account e
+  sincronizzazione (resta sul dispositivo, `src/config-store.js`), il Feed spiega cosa manca e propone fonti suggerite (BBC 中文, DW 中文).
+- PARTE 11 – Offline: completata 2026-12-10 (`docs/offline.md`). Service worker con precache versionata (`npm run precache`, generato al deploy),
+  dizionario/librerie/caratteri salvati su richiesta o con «Prepara per l'uso offline», aggiornamento solo su consenso, altri siti mai
+  intercettati, etichetta «Offline», sync che riparte al ritorno della rete. Provato con un vero service worker (e2e): app, lettore e
+  dizionario senza rete. Non provato su iOS/telefoni reali.

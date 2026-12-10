@@ -8,3 +8,4 @@ src/vendor
 www
 android
 dist-apk
+precache-manifest.json

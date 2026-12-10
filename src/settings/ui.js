@@ -24,6 +24,7 @@ export function initSettingsView({
   storage,
   remote,
   account = null,
+  offline = null,
   initialStatus = '',
   onFeedChange,
   onRestored,
@@ -203,6 +204,7 @@ export function initSettingsView({
         ),
       ),
       sourcesSection(),
+      ...(offline ? [offlineSection()] : []),
       ...(account ? [accountSection()] : []),
       dataSection(),
     );
@@ -264,6 +266,86 @@ export function initSettingsView({
       ? ul
       : h('p', 'gloss', 'Nessuna fonte: aggiungine una dal Feed (RSS) o inserisci un link.');
     return section('fonti', 'Fonti', info, add);
+  }
+
+  // ───────── Uso offline ─────────
+  function offlineSection() {
+    const st = offline.state();
+    const kids = [];
+    if (st.native) {
+      kids.push(
+        h(
+          'p',
+          'gloss',
+          'Questa app Android contiene già tutti i file (dizionario compreso): funziona senza rete. Servono la rete solo i siti del Feed, YouTube e la sincronizzazione.',
+          {
+            'data-testid': 'offline-note',
+          },
+        ),
+      );
+      return section('offline', 'Uso offline', ...kids);
+    }
+    if (!st.supported) {
+      kids.push(
+        h(
+          'p',
+          'gloss',
+          'Questo browser non permette l’uso offline: serve la rete per aprire l’app.',
+          { 'data-testid': 'offline-note' },
+        ),
+      );
+      return section('offline', 'Uso offline', ...kids);
+    }
+    const info = h('p', 'gloss', 'Controllo lo stato…', { 'data-testid': 'offline-status' });
+    const store = h('p', 'gloss', '', { 'data-testid': 'offline-storage' });
+    const bar = h('progress', null, null, { max: '100', 'aria-label': 'Avanzamento del download' });
+    bar.hidden = !st.progress;
+    if (st.progress) bar.value = Math.round((st.progress.done / st.progress.total) * 100);
+    const live = h('p', 'gloss', st.message, { role: 'status', 'data-testid': 'offline-message' });
+    const prep = h('button', 'btn btn-primary', 'Prepara per l’uso offline', { type: 'button' });
+    prep.dataset.key = 'offline-prepare';
+    prep.disabled = Boolean(st.progress);
+    prep.addEventListener('click', () => {
+      offline.prepare();
+      render('[data-key="offline-prepare"]');
+    });
+    const clr = h('button', 'btn btn-secondary', 'Libera lo spazio (svuota la cache)', {
+      type: 'button',
+    });
+    clr.dataset.key = 'offline-clear';
+    clr.addEventListener('click', () => {
+      offline.clear();
+      render('[data-key="offline-clear"]');
+    });
+    offline.status().then((s) => {
+      if (!s?.version) {
+        info.textContent =
+          'Il servizio offline non è ancora attivo (si attiva dopo il primo avvio con la rete e un ricaricamento).';
+        return;
+      }
+      const mb = (b) => `${(b / 1048576).toFixed(1).replace('.', ',')} MB`;
+      info.textContent = `Salvati offline: app ${s.core}/${s.coreTotal} file, dizionario e librerie ${s.heavy}/${s.heavyTotal}, caratteri ${s.fonts}/${s.fontsTotal}.${
+        s.bytes ? ` Download completo ≈ ${mb(s.bytes.core + s.bytes.heavy + s.bytes.fonts)}.` : ''
+      }`;
+    });
+    offline.storageEstimate().then((e) => {
+      if (e)
+        store.textContent = `Spazio usato dall’app su questo dispositivo: ${(e.usage / 1048576).toFixed(1).replace('.', ',')} MB.`;
+    });
+    kids.push(
+      h(
+        'p',
+        'gloss',
+        'Senza rete funzionano: lettore, dizionario, parole e frasi salvate, cartelle, bozze e impostazioni. Servono la rete: siti del Feed, YouTube e sincronizzazione (riparte da sola al ritorno della rete).',
+      ),
+      info,
+      store,
+      bar,
+      live,
+      h('div', 'lib-actions'),
+    );
+    kids.at(-1).append(prep, clr);
+    return section('offline', 'Uso offline', ...kids);
   }
 
   // ───────── Account e sincronizzazione ─────────

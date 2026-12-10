@@ -40,3 +40,8 @@
 #settings-host[hidden] {
   display: none;
 }
+
+.set progress {
+  width: 100%;
+  accent-color: var(--color-accent-ink);
+}

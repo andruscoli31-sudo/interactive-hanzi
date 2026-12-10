@@ -15,6 +15,7 @@ import { buildContext, recommend } from './recommend/score.js';
 import { viewItems } from './feed/store.js';
 import { createSettings, applyAppearance, CONTENT_TYPES } from './settings/settings.js';
 import { createRemoteSettings, syncSettings } from './settings/remote.js';
+import { createOffline } from './offline/offline.js';
 import { createAuth } from './auth/session.js';
 import { createSyncService } from './sync/service.js';
 import { initSettingsView } from './settings/ui.js';
@@ -55,6 +56,25 @@ export function initApp(win = window) {
   // I consigli seguono salvataggi e impostazioni.
   doc.addEventListener('ih:library-changed', () => feed.renderAll());
   const library = initLibrary({ doc, host: doc.getElementById('library-app'), repo });
+  const offline = createOffline({ win, native: isNativeApp(win) });
+  const offlineBadge = doc.querySelector('[data-offline]');
+  const updateBtn = doc.querySelector('[data-update]');
+  offline.subscribe((st) => {
+    offlineBadge.hidden = st.online;
+    offlineBadge.textContent = st.online ? '' : 'Offline';
+    offlineBadge.title = st.online
+      ? ''
+      : 'Sei offline: leggi ciò che è già salvato; fonti e sincronizzazione riprendono con la rete.';
+    updateBtn.hidden = !st.updateReady;
+  });
+  offlineBadge.hidden = offline.state().online;
+  if (!offline.state().online) offlineBadge.textContent = 'Offline';
+  updateBtn.addEventListener('click', () => offline.applyUpdate());
+  offline.subscribe(() => {
+    if (!settingsHost.hidden && !settingsHost.contains(doc.activeElement?.closest?.('input')))
+      settingsView?.render();
+  });
+  offline.start();
   const fetchFn = (...a) => win.fetch(...a);
   const auth = createAuth({ storage: win.localStorage, config, fetchFn });
   const remote = createRemoteSettings({ config, getSession: () => auth.getSession(), fetchFn });
@@ -88,6 +108,7 @@ export function initApp(win = window) {
   })();
   settingsView = initSettingsView({
     account: { auth, sync },
+    offline,
     doc,
     win,
     host: settingsHost,

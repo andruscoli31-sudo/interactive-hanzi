@@ -39,6 +39,14 @@ export function createSyncService({ repo, auth, config, storage, fetchFn, doc, w
     if (running) return running;
     const s = auth.getSession();
     if (!s) return null;
+    if (win.navigator?.onLine === false) {
+      const st = state();
+      st.data.lastError = 'Offline: la sincronizzazione riprende quando torna la rete.';
+      st.commit();
+      last = { errors: [st.data.lastError] };
+      notify();
+      return last;
+    }
     running = (async () => {
       notify();
       try {
