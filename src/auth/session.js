@@ -15,6 +15,7 @@ export function createAuth({ storage, config, fetchFn, now = () => Date.now() })
     }
   };
   let current = load();
+  let recovering = false;
   const save = (s) => {
     current = s;
     try {
@@ -64,6 +65,70 @@ export function createAuth({ storage, config, fetchFn, now = () => Date.now() })
       return current;
     },
     signOut: () => save(null),
+    /**
+     * Chiede a Supabase il link per reimpostare la password. Risponde allo stesso modo anche se l'email
+     * non esiste (non rivela quali indirizzi sono registrati).
+     */
+    async requestReset(email, redirectTo) {
+      if (!email) throw new Error('Inserisci la tua email.');
+      if (!base || !config?.anonKey) throw new Error('Database non configurato.');
+      const q = redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : '';
+      const res = await fetchFn(`${base}/auth/v1/recover${q}`, {
+        method: 'POST',
+        headers: { apikey: config.anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) throw new Error(`Invio del link non riuscito (${res.status}).`);
+      return true;
+    },
+    /**
+     * Cambia la password dell'account connesso. Con la sessione di recupero (dal link della posta)
+     * basta la stessa chiamata: il token è già in sessione.
+     */
+    async updatePassword(newPassword) {
+      if (!newPassword || newPassword.length < 8)
+        throw new Error('La password deve avere almeno 8 caratteri.');
+      const token = await this.getToken();
+      const res = await fetchFn(`${base}/auth/v1/user`, {
+        method: 'PUT',
+        headers: {
+          apikey: config.anonKey,
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ password: newPassword }),
+      });
+      if (!res.ok) throw new Error(`Cambio password non riuscito (${res.status}).`);
+      recovering = false;
+      return true;
+    },
+    /** True se l'app è stata aperta dal link di recupero e la nuova password non è ancora impostata. */
+    isRecovering: () => recovering,
+    /**
+     * Se l'app è stata aperta dal link di recupero (fragment con type=recovery), salva la sessione
+     * e restituisce true: l'interfaccia deve chiedere la nuova password. Altrimenti non fa nulla.
+     */
+    async acceptRecoveryHash(hash) {
+      const p = new URLSearchParams(String(hash ?? '').replace(/^#/, ''));
+      if (p.get('type') !== 'recovery' || !p.get('access_token')) return false;
+      const accessToken = p.get('access_token');
+      // Il fragment non contiene l'id utente: lo chiediamo al server con il token ricevuto.
+      const res = await fetchFn(`${base}/auth/v1/user`, {
+        headers: { apikey: config.anonKey, Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) throw new Error('Link di recupero scaduto o non valido: richiedine uno nuovo.');
+      const u = await res.json();
+      const expires = Number(p.get('expires_in')) || 3600;
+      save({
+        accessToken,
+        refreshToken: p.get('refresh_token') ?? '',
+        userId: u.id,
+        email: u.email ?? '',
+        expiresAt: now() + expires * 1000,
+      });
+      recovering = true;
+      return true;
+    },
     /** Token valido: lo rinnova se sta per scadere. Se il rinnovo fallisce con risposta negativa, esce. */
     async getToken() {
       if (!current) throw new Error('Accesso non effettuato.');

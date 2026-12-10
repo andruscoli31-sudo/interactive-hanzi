@@ -377,6 +377,17 @@ export function initApp(win = window) {
   auth.onChange(() => syncSettings(settings, remote).catch(() => {}));
   sync.start();
 
+  // Link «Reimposta password» dalla posta: il fragment porta la sessione di recupero. La togliamo dall'indirizzo
+  // (non deve restare visibile né finire nella cronologia) e lasciamo a Impostazioni → Account il modulo per la nuova password.
+  if (/type=recovery/.test(win.location.hash)) {
+    const recoveryHash = win.location.hash;
+    win.history.replaceState(null, '', win.location.pathname + win.location.search);
+    auth
+      .acceptRecoveryHash(recoveryHash)
+      .then(() => settingsView?.render())
+      .catch((e) => win.alert?.(e.message));
+  }
+
   applyPinyin();
   render(parseRoute(win.location.hash), { moveFocus: false });
 }

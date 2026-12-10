@@ -349,6 +349,7 @@ export function initSettingsView({
   }
 
   // ───────── Account e sincronizzazione ─────────
+  let accountShowReset = false; // «Password dimenticata?» aperto o chiuso (sopravvive ai ridisegni)
   function accountSection() {
     const { auth, sync } = account;
     const st = sync.status();
@@ -363,6 +364,70 @@ export function initSettingsView({
       }
       render(key);
     };
+    // Modulo «nuova password»: serve sia dopo il link di recupero sia con account già connesso.
+    const newPasswordForm = (label) => {
+      const form = h('form', 'lib-form');
+      const p1 = h('input', null, null, {
+        type: 'password',
+        autocomplete: 'new-password',
+        minlength: '8',
+        required: '',
+      });
+      const p2 = h('input', null, null, {
+        type: 'password',
+        autocomplete: 'new-password',
+        minlength: '8',
+        required: '',
+      });
+      p1.id = 'acc-newpw';
+      p2.id = 'acc-newpw2';
+      const f1 = h('div', 'lib-field');
+      f1.append(h('label', null, 'Nuova password (almeno 8 caratteri)', { for: 'acc-newpw' }), p1);
+      const f2 = h('div', 'lib-field');
+      f2.append(h('label', null, 'Ripeti la nuova password', { for: 'acc-newpw2' }), p2);
+      form.append(f1, f2, h('button', 'btn btn-primary', label, { type: 'submit' }));
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (p1.value !== p2.value) {
+          status = 'Le due password non coincidono.';
+          render();
+          return;
+        }
+        busy('Aggiornamento della password…', async () => {
+          await auth.updatePassword(p1.value);
+          return 'Password aggiornata. Ora puoi accedere con la nuova password.';
+        });
+      });
+      return form;
+    };
+    // Modulo «Password dimenticata?»: chiede a Supabase il link di recupero, che torna a questa app.
+    const resetForm = (prefill) => {
+      const form = h('form', 'lib-form');
+      const em = h('input', null, null, { type: 'email', autocomplete: 'username', required: '' });
+      em.id = 'acc-reset-email';
+      em.value = prefill || '';
+      const f = h('div', 'lib-field');
+      f.append(h('label', null, 'Email dell’account', { for: 'acc-reset-email' }), em);
+      form.append(f, h('button', 'btn btn-secondary', 'Invia il link di recupero', { type: 'submit' }));
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        busy('Invio del link…', async () => {
+          await auth.requestReset(em.value.trim(), win.location.origin + win.location.pathname);
+          return 'Se l’email è registrata, ti è arrivato il link: aprilo su questo dispositivo.';
+        });
+      });
+      return form;
+    };
+    // Link di recupero appena aperto: l'unica cosa da fare è scegliere la nuova password.
+    if (auth.isRecovering()) {
+      kids.push(
+        h('p', 'gloss', 'Hai aperto il link per reimpostare la password: scegli quella nuova.', {
+          'data-testid': 'recovery-note',
+        }),
+        newPasswordForm('Salva la nuova password'),
+      );
+      return section('account', 'Account e sincronizzazione', ...kids);
+    }
     // Chiave pubblica del progetto (anon/publishable): resta nel dispositivo; le chiavi segrete sono rifiutate.
     const keyForm = h('form', 'lib-form');
     const keyIn = h('input', null, null, {
@@ -431,6 +496,12 @@ export function initSettingsView({
           return 'Accesso eseguito. Sincronizzazione avviata.';
         });
       });
+      const forgot = h('button', 'btn btn-secondary', 'Password dimenticata?', { type: 'button' });
+      forgot.dataset.key = 'forgot-password';
+      forgot.addEventListener('click', () => {
+        accountShowReset = !accountShowReset;
+        render('[data-key="forgot-password"]');
+      });
       kids.push(
         h(
           'p',
@@ -438,11 +509,14 @@ export function initSettingsView({
           'Accedi con lo stesso account di Hanzi SRS per avere gli stessi dati su ogni dispositivo. La password non viene salvata.',
         ),
         form,
+        forgot,
       );
+      if (accountShowReset) kids.push(resetForm(email.value.trim()));
     } else {
       kids.push(
         h('p', null, `Connesso come ${st.email || 'utente'}.`, { 'data-testid': 'account-email' }),
       );
+      kids.push(h('h3', null, 'Cambia password'), newPasswordForm('Cambia password'));
       const when = st.lastAt ? new Date(st.lastAt).toLocaleString('it-IT') : 'mai';
       kids.push(
         h(

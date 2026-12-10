@@ -90,3 +90,69 @@ describe('accesso', () => {
     await expect(a.signIn('a@b.c', 'x')).rejects.toThrow('Database non configurato.');
   });
 });
+
+describe('reset della password', () => {
+  it('richiesta del link: usa la chiave pubblica e rimanda alla pagina dell’app', async () => {
+    const calls = [];
+    const a = createAuth({
+      storage: store(),
+      config: cfg,
+      fetchFn: async (u, o) => (calls.push([u, o]), reply(200, {})),
+    });
+    await a.requestReset('x@y.z', 'https://app.example/hanzi/');
+    expect(calls[0][0]).toBe(
+      'https://p.supabase.co/auth/v1/recover?redirect_to=https%3A%2F%2Fapp.example%2Fhanzi%2F',
+    );
+    expect(calls[0][1].headers.apikey).toBe('pub');
+    expect(JSON.parse(calls[0][1].body)).toEqual({ email: 'x@y.z' });
+  });
+  it('richiesta del link: errore del server → messaggio, nessun dato salvato', async () => {
+    const a = createAuth({ storage: store(), config: cfg, fetchFn: async () => reply(500, {}) });
+    await expect(a.requestReset('x@y.z')).rejects.toThrow('Invio del link non riuscito (500).');
+    await expect(a.requestReset('')).rejects.toThrow('Inserisci la tua email.');
+  });
+  it('link di recupero: salva la sessione, segna il recupero e non salva password', async () => {
+    const st = store();
+    const a = createAuth({
+      storage: st,
+      config: cfg,
+      now: () => 1000,
+      fetchFn: async () => reply(200, { id: 'u1', email: 'x@y.z' }),
+    });
+    const hash = '#access_token=RECOVER&refresh_token=RT2&expires_in=3600&type=recovery';
+    expect(await a.acceptRecoveryHash(hash)).toBe(true);
+    expect(a.isRecovering()).toBe(true);
+    expect(a.getSession()).toMatchObject({ accessToken: 'RECOVER', userId: 'u1', email: 'x@y.z' });
+    expect(st.d[SESSION_KEY]).not.toMatch(/password/);
+  });
+  it('un fragment senza recupero non cambia nulla', async () => {
+    const a = createAuth({ storage: store(), config: cfg, fetchFn: async () => reply(200, {}) });
+    expect(await a.acceptRecoveryHash('#settings')).toBe(false);
+    expect(a.isRecovering()).toBe(false);
+  });
+  it('cambio password: serve sessione, minimo 8 caratteri, poi esce dal recupero', async () => {
+    const calls = [];
+    let n = 0;
+    const a = createAuth({
+      storage: store(),
+      config: cfg,
+      now: () => 0,
+      fetchFn: async (u, o) => {
+        calls.push([u, o]);
+        if (u.includes('/auth/v1/user') && !u.includes('?')) n++;
+        return n ? reply(200, { id: 'u1', email: 'x@y.z' }) : reply(200, tok());
+      },
+    });
+    await expect(a.updatePassword('abcdefgh')).rejects.toThrow('Accesso non effettuato.');
+    await a.signIn('x@y.z', 'vecchia');
+    await expect(a.updatePassword('corta')).rejects.toThrow('almeno 8 caratteri');
+    await a.acceptRecoveryHash('#access_token=R&type=recovery');
+    expect(a.isRecovering()).toBe(true);
+    await a.updatePassword('nuovapassword');
+    const put = calls.find((c) => c[1].method === 'PUT');
+    expect(put[0]).toBe('https://p.supabase.co/auth/v1/user');
+    expect(put[1].headers.Authorization).toMatch(/^Bearer /);
+    expect(JSON.parse(put[1].body)).toEqual({ password: 'nuovapassword' });
+    expect(a.isRecovering()).toBe(false);
+  });
+});
