@@ -152,4 +152,9 @@ conflitti, aggiornamenti e deduplicazione.
 - PARTE 9 – Consigli: completata 2026-12-10 (`docs/recommend.md`). «Per te» nel Feed: punteggio = somma di parole studiate (+3),
   interessi (+4), tipologie scelte (+2), siti già salvati (+2/+3); ogni consiglio mostra i motivi con i punti e il riquadro
   spiega la formula. Nessun machine learning, tutto sul dispositivo. Limiti: parole chiave fisse, corrispondenza per sottostringa.
-
+- PARTE 10 – Sincronizzazione con Hanzi SRS: completata lato codice 2026-12-10 (`docs/sync.md`). Accesso email+password (Supabase Auth,
+  solo chiave pubblica), motore di sincronizzazione (scarico → fusione per id o chiave naturale con rimappatura → invio, conflitti
+  «vince l'ultima modifica», eliminazioni logiche), «Importa da Hanzi SRS» (Tappa 1, sola lettura), scheda parola `#parola/<id>` con
+  tutti i contesti, impostazioni sincronizzate dopo l'accesso. Motore provato su Postgres vero (RLS, indici unici). Aperto: provarlo
+  sul progetto reale (chiave pubblica in `src/config.js`, migrazioni 1–5 applicate); Hanzi SRS deve fare la Tappa 2 (leggere
+  `lexical_items`) perché una parola salvata qui compaia lì: il repository `hanzi` è in sola lettura. Feed non sincronizzato.

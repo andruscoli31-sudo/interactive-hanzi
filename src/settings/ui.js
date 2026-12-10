@@ -22,6 +22,7 @@ export function initSettingsView({
   feedStore,
   storage,
   remote,
+  account = null,
   initialStatus = '',
   onFeedChange,
   onRestored,
@@ -201,6 +202,7 @@ export function initSettingsView({
         ),
       ),
       sourcesSection(),
+      ...(account ? [accountSection()] : []),
       dataSection(),
     );
     const live = h('p', 'gloss', status, { role: 'status', 'data-testid': 'settings-status' });
@@ -261,6 +263,137 @@ export function initSettingsView({
       ? ul
       : h('p', 'gloss', 'Nessuna fonte: aggiungine una dal Feed (RSS) o inserisci un link.');
     return section('fonti', 'Fonti', info, add);
+  }
+
+  // ───────── Account e sincronizzazione ─────────
+  function accountSection() {
+    const { auth, sync } = account;
+    const st = sync.status();
+    const kids = [];
+    const busy = async (msg, fn, key) => {
+      status = msg;
+      render(key);
+      try {
+        status = await fn();
+      } catch (e) {
+        status = e.message;
+      }
+      render(key);
+    };
+    if (!st.configured) {
+      kids.push(
+        h(
+          'p',
+          'gloss',
+          'Database non configurato: manca la chiave pubblica in src/config.js (vedi docs/supabase-setup.md). I dati restano su questo dispositivo.',
+          { 'data-testid': 'account-note' },
+        ),
+      );
+    } else if (!st.signedIn) {
+      const form = h('form', 'lib-form');
+      const email = h('input', null, null, {
+        type: 'email',
+        autocomplete: 'username',
+        required: '',
+      });
+      const pw = h('input', null, null, {
+        type: 'password',
+        autocomplete: 'current-password',
+        required: '',
+      });
+      const f1 = h('div', 'lib-field');
+      email.id = 'acc-email';
+      pw.id = 'acc-pw';
+      f1.append(h('label', null, 'Email', { for: 'acc-email' }), email);
+      const f2 = h('div', 'lib-field');
+      f2.append(h('label', null, 'Password', { for: 'acc-pw' }), pw);
+      const go = h('button', 'btn btn-primary', 'Accedi', { type: 'submit' });
+      form.append(f1, f2, go);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        busy('Accesso in corso…', async () => {
+          await auth.signIn(email.value.trim(), pw.value);
+          sync.run();
+          return 'Accesso eseguito. Sincronizzazione avviata.';
+        });
+      });
+      kids.push(
+        h(
+          'p',
+          'gloss',
+          'Accedi con lo stesso account di Hanzi SRS per avere gli stessi dati su ogni dispositivo. La password non viene salvata.',
+        ),
+        form,
+      );
+    } else {
+      kids.push(
+        h('p', null, `Connesso come ${st.email || 'utente'}.`, { 'data-testid': 'account-email' }),
+      );
+      const when = st.lastAt ? new Date(st.lastAt).toLocaleString('it-IT') : 'mai';
+      kids.push(
+        h(
+          'p',
+          'gloss',
+          st.running ? 'Sincronizzazione in corso…' : `Ultima sincronizzazione: ${when}.`,
+          { 'data-testid': 'sync-last' },
+        ),
+      );
+      if (st.lastError)
+        kids.push(
+          h('p', 'gloss', `Errore: ${st.lastError}`, {
+            role: 'alert',
+            'data-testid': 'sync-error',
+          }),
+        );
+      if (st.conflicts)
+        kids.push(
+          h('p', 'gloss', `Conflitti risolti con «vince l’ultima modifica»: ${st.conflicts}.`),
+        );
+      const row = h('div', 'lib-actions');
+      const now = h('button', 'btn btn-primary', 'Sincronizza ora', { type: 'button' });
+      now.dataset.key = 'sync-now';
+      now.addEventListener('click', () =>
+        busy(
+          'Sincronizzazione in corso…',
+          async () => {
+            const r = await sync.run();
+            return r?.errors?.length
+              ? 'Sincronizzazione non riuscita.'
+              : `Sincronizzazione completata (${r?.pushed ?? 0} inviati, ${r?.pulled ?? 0} ricevuti).`;
+          },
+          '[data-key="sync-now"]',
+        ),
+      );
+      const imp = h('button', 'btn btn-secondary', 'Importa da Hanzi SRS', { type: 'button' });
+      imp.dataset.key = 'import-hanzi';
+      imp.addEventListener('click', () =>
+        busy(
+          'Importazione in corso…',
+          async () => {
+            const r = await sync.importFromHanzi();
+            return `Importate ${r.words} parole e ${r.drafts} bozze da Hanzi SRS (${r.linked} già presenti, collegate).`;
+          },
+          '[data-key="import-hanzi"]',
+        ),
+      );
+      const out = h('button', 'btn btn-secondary', 'Esci', { type: 'button' });
+      out.dataset.key = 'sign-out';
+      out.addEventListener('click', () => {
+        auth.signOut();
+        status = 'Disconnesso. I dati restano su questo dispositivo.';
+        render();
+      });
+      row.append(now, imp, out);
+      kids.push(row);
+      kids.push(
+        h(
+          'p',
+          'gloss',
+          'Lo stato di ripasso resta in Hanzi SRS. Qui si sincronizzano parole, frasi, cartelle e bozze.',
+        ),
+      );
+    }
+    return section('account', 'Account e sincronizzazione', ...kids);
   }
 
   function dataSection() {

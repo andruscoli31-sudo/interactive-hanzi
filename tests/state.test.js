@@ -161,3 +161,13 @@ describe('parseRoute', () => {
     expect(parseRoute('#leggi/<script>').contentId).toBeNull();
   });
 });
+
+describe('route #parola', () => {
+  it('apre la scheda di una parola nell’area Raccolte', () => {
+    expect(parseRoute('#parola/8937e331-b1c0-40d6-b0e8-71021c875bca')).toMatchObject({
+      area: 'raccolte',
+      wordId: '8937e331-b1c0-40d6-b0e8-71021c875bca',
+    });
+    expect(parseRoute('#parola/../x').wordId).toBeUndefined();
+  });
+});

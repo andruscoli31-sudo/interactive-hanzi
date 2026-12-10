@@ -130,10 +130,17 @@ const stored = (page, key) =>
   console.log('Struttura');
   {
     const { context, page } = await open(browser, 'desktop');
-    await test('cinque sezioni nell’ordine del brief, titolo «Impostazioni»', async () => {
+    await test('sei sezioni nell’ordine del brief, titolo «Impostazioni»', async () => {
       assert.equal(await page.locator('#h-feed').innerText(), 'Impostazioni');
       const titles = await page.locator('.set-section > .title').allInnerTexts();
-      assert.deepEqual(titles, ['Aspetto', 'Lettura', 'Contenuti', 'Fonti', 'Dati']);
+      assert.deepEqual(titles, [
+        'Aspetto',
+        'Lettura',
+        'Contenuti',
+        'Fonti',
+        'Account e sincronizzazione',
+        'Dati',
+      ]);
       assert.match(await page.title(), /^Impostazioni/);
     });
     await test('si raggiunge dall’icona in alto e si torna al Feed', async () => {

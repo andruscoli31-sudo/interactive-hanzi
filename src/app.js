@@ -15,6 +15,8 @@ import { buildContext, recommend } from './recommend/score.js';
 import { viewItems } from './feed/store.js';
 import { createSettings, applyAppearance, CONTENT_TYPES } from './settings/settings.js';
 import { createRemoteSettings, syncSettings } from './settings/remote.js';
+import { createAuth } from './auth/session.js';
+import { createSyncService } from './sync/service.js';
 import { initSettingsView } from './settings/ui.js';
 
 export function initApp(win = window) {
@@ -52,11 +54,24 @@ export function initApp(win = window) {
   feed.refresh();
   // I consigli seguono salvataggi e impostazioni.
   doc.addEventListener('ih:library-changed', () => feed.renderAll());
-  initLibrary({ doc, host: doc.getElementById('library-app'), repo });
-  const remote = createRemoteSettings({
+  const library = initLibrary({ doc, host: doc.getElementById('library-app'), repo });
+  const fetchFn = (...a) => win.fetch(...a);
+  const auth = createAuth({ storage: win.localStorage, config, fetchFn });
+  const remote = createRemoteSettings({ config, getSession: () => auth.getSession(), fetchFn });
+  let settingsView = null;
+  const sync = createSyncService({
+    repo,
+    auth,
     config,
-    getSession: () => null, // l'accesso all'account non è ancora disponibile: solo dispositivo
-    fetchFn: (...a) => win.fetch(...a),
+    storage: win.localStorage,
+    fetchFn,
+    doc,
+    win,
+    onStatus: () => {
+      // Non si ridisegna mentre l'utente scrive in un campo.
+      if (!settingsHost.hidden && !settingsHost.contains(doc.activeElement?.closest?.('input')))
+        settingsView?.render();
+    },
   });
   const feedHome = doc.getElementById('feed-home');
   const readerHost = doc.getElementById('reader-host');
@@ -71,7 +86,8 @@ export function initApp(win = window) {
       return '';
     }
   })();
-  initSettingsView({
+  settingsView = initSettingsView({
+    account: { auth, sync },
     doc,
     win,
     host: settingsHost,
@@ -114,6 +130,7 @@ export function initApp(win = window) {
 
   function render(route, { moveFocus, deferFocus = false }) {
     const { area, contentId, view } = route;
+    library.showWord(route.wordId ?? null);
     const previous = current;
     current = area;
     currentView = view;
@@ -179,7 +196,12 @@ export function initApp(win = window) {
   // Indietro/avanti del browser o indirizzo modificato a mano.
   const onNavigate = () => {
     const route = parseRoute(win.location.hash);
-    if (route.area !== current || route.contentId !== openId || route.view !== currentView) {
+    if (
+      route.area !== current ||
+      route.contentId !== openId ||
+      route.view !== currentView ||
+      (route.wordId ?? null) !== library.wordId()
+    ) {
       render(route, { moveFocus: true, deferFocus: true });
     }
   };
@@ -264,6 +286,8 @@ export function initApp(win = window) {
       : settings.get().content.types,
   );
   syncSettings(settings, remote).catch(() => {});
+  auth.onChange(() => syncSettings(settings, remote).catch(() => {}));
+  sync.start();
 
   applyPinyin();
   render(parseRoute(win.location.hash), { moveFocus: false });

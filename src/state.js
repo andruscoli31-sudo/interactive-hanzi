@@ -28,6 +28,8 @@ export function parseRoute(hash) {
   const h = String(hash ?? '');
   const m = /^#leggi\/([A-Za-z0-9_-]{1,64})(?:@(\d{1,9}))?$/.exec(h);
   if (m) return { area: 'feed', contentId: m[1], startMs: m[2] ? Number(m[2]) : null, view: null };
+  const w = /^#parola\/([A-Za-z0-9_-]{8,64})$/.exec(h);
+  if (w) return { area: 'raccolte', contentId: null, startMs: null, view: null, wordId: w[1] };
   if (h === '#impostazioni')
     return { area: 'feed', contentId: null, startMs: null, view: 'settings' };
   return { area: resolveArea(hash), contentId: null, startMs: null, view: null };

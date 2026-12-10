@@ -24,6 +24,7 @@ import {
   itemsOf,
   collectionsOf,
 } from './collections.js';
+import { occurrencesOf } from './repo.js';
 import { formatTime } from '../media/subtitles.js';
 
 const TYPE_LABELS = {
@@ -47,6 +48,7 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
     tab: 'saved',
     filters: { text: '', from: '', to: '', source: '', type: '', kind: '' },
     folder: null, // cartella aperta
+    wordId: null, // scheda parola aperta (#parola/<id>)
     editing: null, // id bozza in modifica
     confirming: null, // id (bozza o cartella) in attesa di conferma
     message: '',
@@ -218,7 +220,12 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
     li.dataset.kind = row.kind;
     const head = h('div', 'lib-card-head');
     if (row.kind === 'word') {
-      const zh = h('span', 'hanzi', row.characters, { lang: 'zh-Hans' });
+      const zh = h('a', 'hanzi', row.characters, {
+        lang: 'zh-Hans',
+        href: `#parola/${row.item_id}`,
+        'aria-label': `${row.characters}: apri la scheda della parola`,
+      });
+      zh.dataset.go = `parola/${row.item_id}`;
       head.append(zh, h('span', 'pinyin', row.pinyin));
     } else {
       head.append(h('span', 'pill-static', 'Frase'));
@@ -590,6 +597,67 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
   }
 
   // ───────── Struttura ─────────
+  // ───────── Scheda parola ─────────
+  function wordView(id) {
+    const sec = h('section', 'lib-section lib-word', null, { 'aria-label': 'Scheda della parola' });
+    const back = h('a', 'btn btn-secondary', '‹ Raccolte', { href: '#raccolte' });
+    back.dataset.go = 'raccolte';
+    sec.append(back);
+    const item = repo.data.lexical_items.find((i) => i.id === id && !i.deleted_at);
+    if (!item) {
+      sec.append(
+        emptyState(
+          'Parola non trovata',
+          'Questa parola non è nell’archivio di questo dispositivo: se l’hai salvata altrove, sincronizza dalle Impostazioni.',
+        ),
+      );
+      return sec;
+    }
+    const head = h('div', 'lib-card-head');
+    head.append(
+      h('h2', 'hanzi', item.characters, { lang: 'zh-Hans', tabindex: '-1', 'data-key': 'word' }),
+      h('span', 'pinyin', item.pinyin),
+    );
+    sec.append(head);
+    if (item.meaning) sec.append(h('p', 'gloss', item.meaning));
+    const occ = occurrencesOf(repo, item.id).sort((a, b) => b.created_at - a.created_at);
+    sec.append(h('h3', 'title', occ.length === 1 ? '1 contesto' : `${occ.length} contesti`));
+    const list = h('ol', 'lib-list', null, { 'data-testid': 'word-contexts' });
+    for (const o of occ) {
+      const li = h('li', 'lib-card');
+      li.append(h('p', 'hanzi lib-sentence', o.sentence, { lang: 'zh-Hans' }));
+      if (o.context) li.append(h('p', 'gloss', o.context));
+      const c = repo.data.contents.find((x) => x.id === o.content_id);
+      const src = h('p', 'gloss lib-source');
+      src.append(c?.title ?? 'Fonte sconosciuta');
+      const t = timeBadge(o.timestamp_ms);
+      if (t) src.append(' · ', t);
+      li.append(src);
+      const hash = c?.source_key
+        ? `#leggi/${c.source_key}${o.timestamp_ms != null ? `@${o.timestamp_ms}` : ''}`
+        : null;
+      if (hash && /^#leggi\/[A-Za-z0-9_-]{1,64}(@\d{1,9})?$/.test(hash)) {
+        const a = h('a', 'btn btn-secondary', 'Riapri nel contenuto', { href: hash });
+        a.dataset.go = hash.slice(1);
+        a.setAttribute('aria-label', `Riapri nel contenuto: «${c.title}» al punto salvato`);
+        li.append(a);
+      }
+      list.append(li);
+    }
+    sec.append(list);
+    if (!occ.length) sec.append(h('p', 'gloss', 'Nessun contesto salvato per questa parola.'));
+    const folders = collectionsOf(repo, 'word', item.id);
+    if (folders.length) {
+      sec.append(h('h3', 'title', 'Cartelle'));
+      const ul = h('ul', 'lib-list');
+      for (const c of folders) ul.append(h('li', null, pathOf(repo, c.id).join(' › ')));
+      sec.append(ul);
+    }
+    if (item.legacy_card_id || item.legacy_dict_id)
+      sec.append(h('p', 'gloss', 'Presente anche in Hanzi SRS.'));
+    return sec;
+  }
+
   function render(focusKey) {
     const tabs = h('div', 'lib-tabs', null, {
       role: 'group',
@@ -608,6 +676,10 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
       );
       b.setAttribute('aria-pressed', String(state.tab === id));
       tabs.append(b);
+    }
+    if (state.wordId) {
+      root.replaceChildren(wordView(state.wordId));
+      return;
     }
     const body =
       state.tab === 'saved' ? savedView() : state.tab === 'drafts' ? draftsView() : foldersView();
@@ -641,7 +713,15 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
     render,
     show(tab) {
       state.tab = tab;
+      state.wordId = null;
       render();
+    },
+    wordId: () => state.wordId,
+    /** Apre (id) o chiude (null) la scheda di una parola. */
+    showWord(id) {
+      if (state.wordId === id) return;
+      state.wordId = id;
+      render(id ? 'word' : undefined);
     },
   };
 }
