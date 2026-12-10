@@ -11,6 +11,8 @@ import { findContent, registerLocal, contentFromFiles } from './reader/catalog.j
 import { TABLET_QUERY } from './layout.js';
 import { isNativeApp, openExternal } from './platform.js';
 import { initLibrary } from './library/ui.js';
+import { buildContext, recommend } from './recommend/score.js';
+import { viewItems } from './feed/store.js';
 import { createSettings, applyAppearance, CONTENT_TYPES } from './settings/settings.js';
 import { createRemoteSettings, syncSettings } from './settings/remote.js';
 import { initSettingsView } from './settings/ui.js';
@@ -45,8 +47,11 @@ export function initApp(win = window) {
     host: doc.getElementById('feed-app'),
     store: feedStore,
     api: createFeedApi({ config, fetchFn: (...a) => win.fetch(...a) }),
+    recommendations: () => recommend(viewItems(feedStore), buildContext(repo, settings.get())),
   });
   feed.refresh();
+  // I consigli seguono salvataggi e impostazioni.
+  doc.addEventListener('ih:library-changed', () => feed.renderAll());
   initLibrary({ doc, host: doc.getElementById('library-app'), repo });
   const remote = createRemoteSettings({
     config,

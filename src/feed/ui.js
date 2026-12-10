@@ -1,5 +1,6 @@
 // Vista del Feed: filtri per tipologia e fonte, elenco, aggiunta di fonti RSS (con anteprima), link manuali, gestione delle fonti.
 // La logica (cache, unione, dedup) è in store.js; qui solo DOM. Testi in italiano, nessun testo completo degli articoli.
+import { EXPLANATION } from '../recommend/score.js';
 import {
   TYPES,
   TYPE_LABELS,
@@ -56,6 +57,13 @@ const SKELETON = `
     </div>
   </form>
 
+  <section class="feed-foryou" aria-labelledby="h-foryou" data-foryou hidden>
+    <h3 class="title" id="h-foryou">Per te</h3>
+    <ul class="feed-list" data-foryou-list></ul>
+    <details class="feed-howto"><summary>Come si calcola il punteggio</summary><ul data-howto></ul></details>
+  </section>
+  <p class="gloss" data-foryou-empty hidden>Per ricevere consigli salva qualche parola o scegli i tuoi interessi in Impostazioni.</p>
+
   <div class="feed-filters">
     <div class="feed-pills" role="group" aria-label="Filtra per tipologia" data-filters></div>
     <div class="feed-field feed-field--inline"><label for="feed-source">Fonte</label><select id="feed-source" data-source-filter></select></div>
@@ -76,7 +84,7 @@ const SKELETON = `
   <p class="visually-hidden" role="status" data-live></p>
 `;
 
-export function initFeed({ doc, win, host, store, api }) {
+export function initFeed({ doc, win, host, store, api, recommendations = null }) {
   host.innerHTML = SKELETON;
   const $ = (sel) => host.querySelector(sel);
   const filter = { type: null, sourceId: null };
@@ -217,7 +225,39 @@ export function initFeed({ doc, win, host, store, api }) {
     }
   }
 
+  function renderForYou() {
+    const box = $('[data-foryou]');
+    const empty = $('[data-foryou-empty]');
+    const recs = recommendations ? recommendations() : [];
+    box.hidden = !recs.length;
+    empty.hidden = Boolean(recs.length) || !recommendations || !store.data.items.length;
+    const list = $('[data-foryou-list]');
+    list.replaceChildren();
+    for (const r of recs) {
+      const li = el('li');
+      const card = el('article', 'feed-card');
+      card.dataset.score = String(r.score);
+      const h = el('h4', 'feed-title');
+      const a = el('a', null, r.item.title);
+      a.href = r.item.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.append(el('span', 'visually-hidden', ' (si apre in una nuova scheda)'));
+      if (/^zh/.test(r.item.language ?? '')) a.lang = r.item.language;
+      h.append(a);
+      const why = el('ul', 'feed-reasons');
+      for (const reason of r.reasons)
+        why.append(el('li', null, `${reason.text} (+${reason.points})`));
+      card.append(h, el('p', 'timestamp', `Punteggio ${r.score}`), why);
+      li.append(card);
+      list.append(li);
+    }
+    const how = $('[data-howto]');
+    if (!how.children.length) for (const line of EXPLANATION) how.append(el('li', null, line));
+  }
+
   function renderAll() {
+    renderForYou();
     if (filter.sourceId && !store.data.sources.some((s) => s.id === filter.sourceId))
       filter.sourceId = null;
     renderFilters();

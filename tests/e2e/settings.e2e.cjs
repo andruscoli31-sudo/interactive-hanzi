@@ -41,7 +41,7 @@ const FEED = {
       id: 'i1',
       source_id: 's1',
       type: 'news',
-      title: 'Una notizia',
+      title: '中国历史的一天',
       url: 'https://ex.cn/a',
       canonical_url: 'https://ex.cn/a',
       excerpt: 'x',
@@ -236,11 +236,11 @@ const stored = (page, key) =>
     const { context, page } = await open(browser, 'desktop');
     await test('disattivare una tipologia la toglie dal feed; non si può disattivare l’ultima', async () => {
       await page.goto(PAGE + '');
-      assert.equal(await page.locator('.feed-card').count(), 2);
+      assert.equal(await page.locator('[data-list] .feed-card').count(), 2);
       await page.goto(PAGE + '#impostazioni');
       await pick(page, 'types', 'news');
       await page.getByRole('link', { name: '‹ Torna al Feed' }).click();
-      assert.equal(await page.locator('.feed-card').count(), 1);
+      assert.equal(await page.locator('[data-list] .feed-card').count(), 1);
       assert.equal(await page.getByRole('button', { name: /^Notizie/ }).count(), 0);
       await page.getByRole('link', { name: 'Impostazioni' }).click();
       for (const t of ['video', 'music', 'text', 'other']) await pick(page, 'types', t);
@@ -261,6 +261,24 @@ const stored = (page, key) =>
         'storia',
         'cucina',
       ]);
+    });
+    await test('«Per te»: compare con il motivo e il punteggio spiegato; il motivo sparisce senza l’interesse', async () => {
+      await pick(page, 'types', 'news'); // la tipologia disattivata prima torna visibile
+      await page.getByRole('link', { name: '‹ Torna al Feed' }).click();
+      const box = page.locator('.feed-foryou');
+      assert.equal(await box.isVisible(), true);
+      assert.match(await box.innerText(), /parla di «storia», uno dei tuoi interessi \(\+4\)/);
+      assert.match(await box.innerText(), /Punteggio 6/); // interesse +4, tipologia scelta +2
+      assert.match(await box.innerText(), /tipologia che hai scelto: Notizie \(\+2\)/);
+      await box.locator('summary').click();
+      assert.match(await box.innerText(), /Nessun modello di apprendimento automatico/);
+      assert.deepEqual(await axeScan(page), []);
+      await page.getByRole('link', { name: 'Impostazioni' }).click();
+      await pick(page, 'interests', 'storia');
+      await page.getByRole('link', { name: '‹ Torna al Feed' }).click();
+      assert.doesNotMatch(await page.locator('.feed-foryou').innerText(), /storia/);
+      await page.getByRole('link', { name: 'Impostazioni' }).click();
+      await pick(page, 'interests', 'storia');
     });
     await test('fonti: disattiva (sparisce dal feed), riattiva, rimuovi con conferma', async () => {
       await page.getByRole('button', { name: 'Disattiva la fonte Blog di prova' }).click();
@@ -319,7 +337,7 @@ const stored = (page, key) =>
       assert.equal(await root(fresh.page, 'accent'), 'violet');
       assert.equal((await stored(fresh.page, 'ih.library')).saves.length, 2);
       await fresh.page.getByRole('link', { name: '‹ Torna al Feed' }).click();
-      assert.equal(await fresh.page.locator('.feed-card').count(), 2);
+      assert.equal(await fresh.page.locator('[data-list] .feed-card').count(), 2);
       await fresh.page.goto(PAGE + '#raccolte');
       await fresh.page.waitForSelector('#library-app .lib-tabs');
       assert.equal(await fresh.page.locator('[data-testid=saved-list] .lib-card').count(), 2);

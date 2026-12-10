@@ -149,4 +149,7 @@ conflitti, aggiornamenti e deduplicazione.
   `.github/workflows/apk.yml`. Non provato su un telefono reale (nessun emulatore qui). ATTENZIONE: nel commit `67e237d` era finita
   una chiave `sb_secret_…` in `src/config.js`: è stata tolta dal file ma resta nella cronologia di git → va ruotata subito su
   Supabase; nel frontend va solo la chiave pubblica (anon/publishable).
+- PARTE 9 – Consigli: completata 2026-12-10 (`docs/recommend.md`). «Per te» nel Feed: punteggio = somma di parole studiate (+3),
+  interessi (+4), tipologie scelte (+2), siti già salvati (+2/+3); ogni consiglio mostra i motivi con i punti e il riquadro
+  spiega la formula. Nessun machine learning, tutto sul dispositivo. Limiti: parole chiave fisse, corrispondenza per sottostringa.
 
