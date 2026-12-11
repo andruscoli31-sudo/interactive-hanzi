@@ -500,6 +500,71 @@ export function requestKey(req) {
   );
 }
 
+// ───────── Testo dell'articolo (lettura nell'app, rettifica FASE 2) ─────────
+export const ARTICLE_MAX_CHARS = 8000;
+export const ARTICLE_MAX_PARAGRAPHS = 80;
+const HAN = /[㐀-鿿豈-﫿]/;
+
+/** Il sito vieta archiviazione o anteprime: non si riproduce il testo (si resta su estratto e link). */
+export function robotsForbidsText(html) {
+  const head = String(html).slice(0, 300_000);
+  const rules = ['robots', 'googlebot', 'bingbot']
+    .map((n) => metaContent(head, n))
+    .join(',')
+    .toLowerCase();
+  return /\b(noarchive|nosnippet|none)\b|max-snippet:\s*0\b/.test(rules);
+}
+
+/**
+ * Paragrafi di testo di una pagina: dentro <article> (o <main>, o tutta la pagina), senza menu, piè di pagina,
+ * barre laterali e moduli. Solo paragrafi con caratteri cinesi; al massimo ARTICLE_MAX_CHARS caratteri.
+ * @returns {{paragraphs:string[], truncated:boolean}}
+ */
+export function extractArticleText(html) {
+  let body = String(html).slice(0, 1_500_000);
+  body = body.replace(
+    /<(script|style|noscript|template|svg|form|nav|footer|aside|header)\b[\s\S]*?<\/\1>/gi,
+    ' ',
+  );
+  const region =
+    /<article\b[^>]*>([\s\S]*?)<\/article>/i.exec(body)?.[1] ??
+    /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(body)?.[1] ??
+    body;
+  const paragraphs = [];
+  let total = 0;
+  let truncated = false;
+  for (const m of region.matchAll(/<(p|h2|h3|li|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const text = htmlToText(m[2]);
+    if (!HAN.test(text) || [...text].length < 4) continue;
+    if (
+      paragraphs.length >= ARTICLE_MAX_PARAGRAPHS ||
+      total + [...text].length > ARTICLE_MAX_CHARS
+    ) {
+      truncated = true;
+      break;
+    }
+    paragraphs.push(text);
+    total += [...text].length;
+  }
+  return { paragraphs, truncated };
+}
+
+/** @returns {{article:object|null, reason?:'not_allowed'|'no_text'}} */
+export function extractArticle(html, pageUrl) {
+  const meta = extractPage(html, pageUrl);
+  const base = {
+    title: meta.title,
+    site: meta.site,
+    language: meta.language,
+    url: meta.url,
+    canonical_url: meta.canonical_url,
+  };
+  if (robotsForbidsText(html)) return { article: null, reason: 'not_allowed', ...base };
+  const { paragraphs, truncated } = extractArticleText(html);
+  if (!paragraphs.length) return { article: null, reason: 'no_text', ...base };
+  return { article: { paragraphs, truncated }, ...base };
+}
+
 export function corsHeaders(req, allowed) {
   const origin = req.headers.get('origin');
   if (!origin || !allowed.includes(origin)) return {};
@@ -518,7 +583,7 @@ export const json = (body, status, headers) =>
   });
 
 /**
- * GET ?url=<indirizzo>&mode=feed|page[&type=<tipologia dichiarata>]
+ * GET ?url=<indirizzo>&mode=feed|page|article[&type=<tipologia dichiarata>]
  * @param deps { fetchFn, XMLParser, allowedOrigins:string[], now?, cache?:Map, cacheTtlMs?, requireKey?:string }
  */
 export async function handleRequest(req, deps) {
@@ -534,7 +599,7 @@ export async function handleRequest(req, deps) {
     const mode = params.get('mode') ?? 'feed';
     const declared = params.get('type');
     if (!target) throw new FeedError('bad_request', 'Manca l’indirizzo.', 400);
-    if (!['feed', 'page'].includes(mode))
+    if (!['feed', 'page', 'article'].includes(mode))
       throw new FeedError('bad_request', 'Modalità non valida.', 400);
     if (declared && !TYPES.includes(declared))
       throw new FeedError('bad_request', 'Tipologia non valida.', 400);
@@ -567,6 +632,13 @@ export async function handleRequest(req, deps) {
         kind: 'feed',
         fetched_at: new Date(now).toISOString(),
         ...normalizeFeed(parsed, { feedUrl: finalUrl, declaredType: declared }),
+      };
+    } else if (mode === 'article') {
+      body = {
+        ok: true,
+        kind: 'article',
+        fetched_at: new Date(now).toISOString(),
+        ...extractArticle(text, finalUrl),
       };
     } else {
       body = {

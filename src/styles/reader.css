@@ -22,7 +22,9 @@ a.btn {
   clip-path: inset(50%);
 }
 /* Il pannello della parola ha il proprio comando di chiusura: il suo titolo serve solo ai lettori di schermo. */
-.app[data-view='reader'][data-lex='open'] [data-panel='approfondimento'] > .panel-head {
+.app:is([data-view='reader'], [data-view='detail'])[data-lex='open']
+  [data-panel='approfondimento']
+  > .panel-head {
   position: absolute;
   width: var(--border-width-1);
   height: var(--border-width-1);
@@ -333,10 +335,11 @@ a.btn {
 /* Il pannello della parola esiste solo mentre si legge nella vista Feed e si è toccata una parola. */
 /* ───────── Telefono: il pannello è un foglio dal basso che non copre i comandi principali ───────── */
 @media (max-width: 639px) {
-  .app[data-view='reader'][data-area='feed'][data-lex='open'] .app-main {
+  .app:is([data-view='reader'], [data-view='detail'])[data-area='feed'][data-lex='open'] .app-main {
     padding-bottom: calc(var(--size-nav) + 40dvh + var(--safe-bottom));
   }
-  .app[data-view='reader'][data-area='feed'][data-lex='open'] [data-panel='approfondimento'] {
+  .app:is([data-view='reader'], [data-view='detail'])[data-area='feed'][data-lex='open']
+    [data-panel='approfondimento'] {
     position: fixed;
     right: 0;
     bottom: calc(var(--size-nav) + var(--safe-bottom));
@@ -370,10 +373,11 @@ a.btn {
   .reader {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app[data-view='reader'][data-area='feed'][data-lex='open'] .app-main {
+  .app:is([data-view='reader'], [data-view='detail'])[data-area='feed'][data-lex='open'] .app-main {
     padding-right: var(--size-side);
   }
-  .app[data-view='reader'][data-area='feed'][data-lex='open'] [data-panel='approfondimento'] {
+  .app:is([data-view='reader'], [data-view='detail'])[data-area='feed'][data-lex='open']
+    [data-panel='approfondimento'] {
     position: fixed;
     top: calc(var(--size-header) + var(--safe-top));
     right: 0;
@@ -408,10 +412,11 @@ a.btn {
     max-height: calc(100dvh - var(--size-header) - var(--safe-top) - var(--space-12));
     overflow-y: auto;
   }
-  .app[data-view='reader'][data-area='feed'][data-lex='open'] .app-main {
+  .app:is([data-view='reader'], [data-view='detail'])[data-area='feed'][data-lex='open'] .app-main {
     grid-template-columns: minmax(0, 1fr) var(--size-side);
   }
-  .app[data-view='reader'][data-area='feed'][data-lex='open'] [data-panel='approfondimento'] {
+  .app:is([data-view='reader'], [data-view='detail'])[data-area='feed'][data-lex='open']
+    [data-panel='approfondimento'] {
     display: block;
     grid-column: 2;
     background: var(--bg-surface);

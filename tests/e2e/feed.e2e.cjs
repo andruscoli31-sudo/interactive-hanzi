@@ -233,10 +233,16 @@ async function axeScan(page) {
         await open.getAttribute('href'),
         'https://news.example.cn/a/1?utm_source=rss&id=1#top',
       );
-      assert.match(await page.locator('[data-embed-note]').innerText(), /non si può incorporare/);
-      assert.match(
-        await page.locator('[data-testid=detail] [data-excerpt]').innerText(),
-        /^今天天气很好，我们去 银行。$/,
+      // Il sito simulato non ha questa pagina: si legge l'estratto (parole toccabili) con un messaggio chiaro e «Apri sul sito».
+      await page.waitForSelector('[data-testid=article-fallback]');
+      assert.ok((await page.locator('.article-text .word').count()) > 0);
+      assert.equal(
+        await page.evaluate(() => {
+          const c = document.querySelector('.article-text').cloneNode(true);
+          c.querySelectorAll('.word-py').forEach((n) => n.remove());
+          return c.textContent;
+        }),
+        '今天天气很好，我们去 银行。',
       );
       assert.equal(await page.locator('[data-testid=detail] script').count(), 0);
       await page.click('[data-testid=detail] [data-go=home]');

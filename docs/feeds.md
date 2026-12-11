@@ -36,6 +36,11 @@ disegno in `src/feed/ui.js`, dettaglio in `src/feed/detail.js`, pinyin dei titol
 
 - `mode=feed`: legge RSS 2.0, RDF/RSS 1.0, Atom → `{ feed: {title, language, ...}, items: [...] }` (max 50 elementi).
 - `mode=page`: legge una pagina (link manuale) → titolo, estratto, lingua, categoria e, se presenti, feed scoperti (`<link rel="alternate">`).
+- `mode=article`: testo dell'articolo da leggere nell'app → `{ kind:'article', title, site, language, article:{paragraphs, truncated}|null, reason? }`.
+  Prende i paragrafi con caratteri cinesi di `<article>` (poi `<main>`, poi la pagina), senza menu, piè di pagina, barre laterali, moduli e script;
+  al massimo 8000 caratteri e 80 paragrafi (`truncated` lo segnala). Se il sito vieta archivio o anteprime (`robots`/`googlebot`: `noarchive`,
+  `nosnippet`, `none`, `max-snippet:0`) non si restituisce testo: `article:null, reason:'not_allowed'`; senza testo cinese `reason:'no_text'`.
+  Stessa protezione SSRF, stessi limiti di dimensione e cache di `page`. **Va ripubblicata**: `supabase functions deploy feed`.
 - Elemento normalizzato: `type, title, url, canonical_url, excerpt, language, published_at, media, metadata` (colonne di `contents`).
 - Errori: `{ error: { code, message } }` con stato HTTP: `bad_request` 400, `unsafe_url` 400, `not_a_feed`/`unprocessable` 422,
   `fetch_failed`/`upstream_error` 502, `too_large` 502, `timeout` 504, `internal` 500.
@@ -59,6 +64,20 @@ disegno in `src/feed/ui.js`, dettaglio in `src/feed/detail.js`, pinyin dei titol
 `video, music, news, text, blog, other` (come `sources.category`/`contents.type`), dedotte da dominio, percorso e tipo di media;
 modificabile alla fonte. Il feed generale si filtra per tipologia e fonte.
 
+## Testo dell'articolo nel dettaglio (rettifica FASE 2)
+
+Il dettaglio di un articolo, blog o link manuale (`#contenuto/<id>`) mostra il **testo cinese leggibile e interattivo** (`src/feed/article-view.js`):
+frasi con parole toccabili e pinyin sopra (segue il pulsante «Pinyin», anche nascosto il testo resta selezionabile), pannello della parola del lettore
+(pinyin con toni, significati CC-CEDICT, attribuzione CC BY-SA, «Aggiungi a Hanzi», «Aggiungi alle bozze»; foglio dal basso su telefono e tablet verticale,
+colonna a destra da 1100 px), tastiera (un punto di tabulazione, frecce, Invio) e selezione di una o più frasi → pop-up «Invia alle bozze» e toast che
+sparisce da solo (bozza `sentence` con frase, fonte e link tramite il contenuto collegato; la stessa frase non si duplica).
+
+- Il testo si legge con `mode=article`; si ricorda sul dispositivo per 24 ore (al massimo 20 articoli, `ih.articles`) e non entra nello schema condiviso.
+- Ripiego: se il sito non consente il testo, non c'è testo o la rete manca, si legge l'**estratto** del feed (stesse interazioni) con un messaggio chiaro,
+  «Apri sul sito» e, per gli errori, «Riprova». Non si mostrano pagine intere.
+- Il contenuto per la libreria ha chiave `web:<indirizzo>` (o la chiave del lettore se il contenuto era già salvato): nessuna entità nuova.
+- Test: `tests/feed-article.test.js`, `tests/feed-core.test.js` (estrazione), e2e `npm run e2e:article`.
+
 ## Verifica con feed reali
 
 `NODE_USE_ENV_PROXY=1 npm run check-feeds` (il proxy serve solo in ambienti con proxy). Verificati il 2026-12-09:
@@ -66,5 +85,5 @@ BBC 中文 (38 elementi, zh-Hant) e DW 中文 (RDF, 50 elementi).
 
 ## Limiti noti
 
-Dati locali (la sincronizzazione con Supabase arriva con le PARTI 7/10); gli estratti non sono ancora leggibili con parole selezionabili;
+Dati locali (la sincronizzazione con Supabase arriva con le PARTI 7/10); il testo degli articoli viene dalla pagina originale solo se il sito lo consente (vedi «Testo dell'articolo»); non provato su pagine reali della BBC 中文 (host non raggiungibile dalla sandbox di sviluppo);
 le fonti in cinese tradizionale sono segnalate (l'app legge solo il semplificato); il feed BBC «simp» restituisce tradizionale.

@@ -73,5 +73,7 @@ export function createFeedApi({
     feed: (url, type) => call({ url, mode: 'feed', ...(type ? { type } : {}) }),
     /** Titolo ed estratto di una pagina → { page } */
     page: (url, type) => call({ url, mode: 'page', ...(type ? { type } : {}) }),
+    /** Testo dell'articolo (se il sito lo permette) → { article:{paragraphs,truncated}|null, reason?, title, site } */
+    article: (url) => call({ url, mode: 'article' }),
   };
 }

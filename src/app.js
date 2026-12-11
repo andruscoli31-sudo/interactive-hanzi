@@ -81,12 +81,13 @@ export function initApp(win = window) {
       return '';
     },
   });
+  const feedApi = createFeedApi({ config, fetchFn: (...a) => win.fetch(...a) });
   const feed = initFeed({
     doc,
     win,
     host: doc.getElementById('feed-app'),
     store: feedStore,
-    api: createFeedApi({ config, fetchFn: (...a) => win.fetch(...a) }),
+    api: feedApi,
     // Le card si aprono DENTRO l'app: i video YouTube nel lettore (il titolo si ricorda per l'intestazione), il resto nel dettaglio.
     getSaved: () => savedContents(repo),
     beforeOpen: (card) => {
@@ -174,6 +175,11 @@ export function initApp(win = window) {
   });
   const feedHome = doc.getElementById('feed-home');
   const detailHost = doc.getElementById('detail-host');
+  const detailLive = doc.createElement('p');
+  detailLive.className = 'visually-hidden';
+  detailLive.setAttribute('role', 'status');
+  detailHost.after(detailLive);
+  let detailView = null;
   const readerHost = doc.getElementById('reader-host');
   const settingsHost = doc.getElementById('settings-host');
   const notice = (() => {
@@ -257,9 +263,11 @@ export function initApp(win = window) {
     readerHost.hidden = !reading;
     detailHost.hidden = !detail;
     let detailTitle = null;
+    detailView?.destroy(); // chiude il pannello della parola e toglie gli ascoltatori del testo
+    detailView = null;
     if (detail) {
       const card = feed.cardById(detailId);
-      detailTitle = renderDetail({
+      detailView = renderDetail({
         doc,
         host: detailHost,
         card,
@@ -268,7 +276,18 @@ export function initApp(win = window) {
           doc.dispatchEvent(
             new CustomEvent('ih:add-draft', { detail: { kind: 'note', text, announce } }),
           ),
-      }).title;
+        // Testo selezionabile dell'articolo: stessa funzione `feed` (mode=article), pannello della parola e bozze del lettore.
+        article: {
+          win,
+          api: feedApi,
+          storage: win.localStorage,
+          repo,
+          app,
+          lexHost: doc.getElementById('lex-host'),
+          say: (m) => (detailLive.textContent = m),
+        },
+      });
+      detailTitle = detailView.title;
     }
     app.dataset.area = area;
     doc.title =

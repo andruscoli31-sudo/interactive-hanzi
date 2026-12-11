@@ -2,6 +2,11 @@
 // titolo, pinyin, estratto e «Apri sul sito» (il testo completo di molte fonti non è incorporabile: non lo si salva né lo si mostra).
 // I video YouTube e i contenuti salvati apribili vanno nel lettore (routeFor in view.js), non qui. Test: tests/e2e/feed.e2e.cjs.
 import { TYPE_LABELS } from './store.js';
+import { mountArticle } from './article-view.js';
+
+const TEXT_TYPES = ['news', 'blog', 'text', 'other'];
+/** Articoli e pagine da leggere nell'app (testo selezionabile); video e musica restano con il rimando al sito. */
+export const isReadable = (card) => TEXT_TYPES.includes(card.type) && Boolean(card.url);
 
 const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -14,7 +19,14 @@ export function embedNote(card) {
   return 'Il testo completo di questa fonte non si può incorporare nell’app: leggilo sul sito.';
 }
 
-export function renderDetail({ doc, host, card, titlePinyin = null, onDraft = () => {} }) {
+export function renderDetail({
+  doc,
+  host,
+  card,
+  titlePinyin = null,
+  onDraft = () => {},
+  article = null,
+}) {
   const h = (tag, cls, text, attrs = {}) => {
     const n = doc.createElement(tag);
     if (cls) n.className = cls;
@@ -45,7 +57,7 @@ export function renderDetail({ doc, host, card, titlePinyin = null, onDraft = ()
     );
     root.append(box);
     host.append(root);
-    return { title: 'Contenuto non trovato' };
+    return { title: 'Contenuto non trovato', destroy() {} };
   }
 
   const placeholder = h('div', `feed-detail-band thumb--${card.type}`, null, {
@@ -76,8 +88,9 @@ export function renderDetail({ doc, host, card, titlePinyin = null, onDraft = ()
   const titleLine = h('p', 'pinyin feed-detail-pinyin', '', { 'data-py': '' });
   root.append(titleLine);
 
+  const readable = Boolean(article) && isReadable(card);
   let excerptLine = null;
-  if (card.excerpt) {
+  if (card.excerpt && !readable) {
     const ex = h('p', 'feed-excerpt', card.excerpt, { 'data-excerpt': '' });
     if (lang) ex.lang = lang;
     root.append(ex);
@@ -85,7 +98,17 @@ export function renderDetail({ doc, host, card, titlePinyin = null, onDraft = ()
     root.append(excerptLine);
   }
 
-  root.append(h('p', 'gloss feed-note', embedNote(card), { 'data-embed-note': '' }));
+  let articleHost = null;
+  if (readable) {
+    articleHost = h('div', 'article-host');
+    root.append(articleHost);
+  }
+  root.append(
+    h('p', 'gloss feed-note', embedNote(card), {
+      'data-embed-note': '',
+      ...(readable ? { hidden: '' } : {}),
+    }),
+  );
 
   const live = h('p', 'visually-hidden', '', { role: 'status' });
   const actions = h('div', 'feed-actions-row');
@@ -119,5 +142,17 @@ export function renderDetail({ doc, host, card, titlePinyin = null, onDraft = ()
   };
   fill(titleLine, card.title);
   if (excerptLine) fill(excerptLine, card.excerpt);
-  return { title: card.title };
+
+  let mounted = null;
+  if (articleHost) {
+    const content = {
+      id: card.readerKey ?? `web:${card.url}`,
+      type: card.type,
+      title: card.title,
+      url: card.url,
+      source: card.source,
+    };
+    mounted = mountArticle({ ...article, host: articleHost, card, content });
+  }
+  return { title: card.title, destroy: () => mounted?.destroy() };
 }

@@ -8,6 +8,10 @@ import {
   createXmlParser,
   decodeEntities,
   extractPage,
+  extractArticle,
+  extractArticleText,
+  robotsForbidsText,
+  ARTICLE_MAX_CHARS,
   fetchLimited,
   handleRequest,
   htmlToText,
@@ -443,5 +447,86 @@ describe('gestore HTTP', () => {
     );
     expect(boom.status).toBe(500);
     expect(JSON.stringify(await boom.json())).not.toMatch(/TypeError|stack/i);
+  });
+});
+
+describe('testo dell’articolo', () => {
+  const PAGE = `<html lang="zh-CN"><head><title>今天天气</title><meta property="og:site_name" content="示例报"></head><body>
+    <nav><p>首页 新闻 体育 娱乐</p></nav>
+    <article><h2>天气很好</h2><p>今天天气很好，我们去公园散步。</p><p>Read more here</p>
+    <p>公园里有很多人，孩子们在玩。<b>开心</b>。</p><script>var x = "不要这个文字";</script></article>
+    <aside><p>相关推荐：不要这一段文字</p></aside><footer><p>版权所有 示例报</p></footer></body></html>`;
+  it('prende i paragrafi cinesi di <article>, senza menu, barre laterali, piè di pagina e script', () => {
+    const r = extractArticleText(PAGE);
+    expect(r.paragraphs).toEqual([
+      '天气很好',
+      '今天天气很好，我们去公园散步。',
+      '公园里有很多人，孩子们在玩。开心。',
+    ]);
+    expect(r.truncated).toBe(false);
+  });
+  it('senza <article> usa <main>, poi la pagina intera', () => {
+    expect(
+      extractArticleText('<main><p>这是主要内容的一段文字。</p></main><p>别的文字内容在这里。</p>')
+        .paragraphs,
+    ).toEqual(['这是主要内容的一段文字。']);
+    expect(extractArticleText('<div><p>只有这一段文字内容。</p></div>').paragraphs.length).toBe(1);
+  });
+  it('limiti: oltre il massimo di caratteri si ferma e lo segnala', () => {
+    const p = `<p>${'字'.repeat(1500)}</p>`;
+    const r = extractArticleText(`<article>${p.repeat(10)}</article>`);
+    expect(r.truncated).toBe(true);
+    expect(r.paragraphs.join('').length).toBeLessThanOrEqual(ARTICLE_MAX_CHARS);
+    expect(r.paragraphs.length).toBeGreaterThan(0);
+  });
+  it('il sito vieta archivio o anteprime (robots): nessun testo, solo il motivo', () => {
+    for (const rule of ['noarchive', 'index, nosnippet', 'none', 'max-snippet:0'])
+      expect(robotsForbidsText(`<meta name="robots" content="${rule}">`)).toBe(true);
+    expect(robotsForbidsText('<meta name="robots" content="index, follow">')).toBe(false);
+    const r = extractArticle(
+      `<meta name="robots" content="noarchive"><title>X</title><article><p>今天天气很好，我们去公园散步。</p></article>`,
+      'https://a.example.com/x',
+    );
+    expect(r.article).toBeNull();
+    expect(r.reason).toBe('not_allowed');
+    expect(r.title).toBe('X');
+  });
+  it('pagina senza testo cinese: reason no_text; con testo: titolo, sito e lingua', () => {
+    expect(
+      extractArticle('<p>Only English text here.</p>', 'https://a.example.com/x'),
+    ).toMatchObject({
+      article: null,
+      reason: 'no_text',
+    });
+    const r = extractArticle(PAGE, 'https://www.example.cn/a/1');
+    expect(r).toMatchObject({ title: '今天天气', site: '示例报', language: 'zh-Hans' });
+    expect(r.article.paragraphs.length).toBe(3);
+  });
+});
+
+describe('gestore HTTP: mode=article', () => {
+  const URL_A = 'https://www.example.cn/a/1';
+  const d = (html) => ({
+    fetchFn: async () => respond(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }),
+    XMLParser,
+    allowedOrigins: [],
+    cache: new Map(),
+  });
+  const get = (deps, qs) => handleRequest(new Request(`https://fn.test/feed?${qs}`), deps);
+  it('restituisce kind=article con i paragrafi; la cache è separata da mode=page', async () => {
+    const deps = d('<title>T</title><article><p>今天天气很好，我们去公园散步。</p></article>');
+    const a = await (await get(deps, `url=${encodeURIComponent(URL_A)}&mode=article`)).json();
+    expect(a).toMatchObject({
+      ok: true,
+      kind: 'article',
+      article: { paragraphs: ['今天天气很好，我们去公园散步。'] },
+    });
+    const p = await (await get(deps, `url=${encodeURIComponent(URL_A)}&mode=page`)).json();
+    expect(p.kind).toBe('page');
+    expect(p.article).toBeUndefined();
+  });
+  it('modalità sconosciuta: 400', async () => {
+    const r = await get(d(''), `url=${encodeURIComponent(URL_A)}&mode=full`);
+    expect(r.status).toBe(400);
   });
 });

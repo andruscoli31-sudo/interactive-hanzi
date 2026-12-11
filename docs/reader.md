@@ -47,6 +47,12 @@ Selezionare una parola non chiama mai l'adattatore: la riproduzione continua. Mo
 nuova parola, nuovo contesto per parola già presente, oppure duplicato segnalato senza crearlo. Su telefono e
 tablet il focus passa al pannello e `Esc`/X lo riporta alla parola; su desktop il focus resta sulla trascrizione.
 
+## Articoli (testo senza media)
+
+Gli articoli del Feed usano lo stesso pannello lessicale (`createLexPanel`) e le stesse classi delle parole (`.word`, `.word-py`, `.word-zh`), ma
+senza media né tempi: le frasi sono «cue» con `start:null` (vedi `docs/feeds.md`). Nel pannello «Vai al punto» non compare e le altre frasi si
+raggiungono scorrendo il testo.
+
 ## Incorporamento non consentito
 
 Se YouTube rifiuta l'incorporamento (errori 101/150) o l'API non si carica, compare una scheda con il

@@ -415,3 +415,70 @@
     flex-wrap: wrap;
   }
 }
+
+/* ───────── Testo dell'articolo nel dettaglio: frasi e parole toccabili ───────── */
+.article-text {
+  display: grid;
+  gap: var(--space-4);
+  user-select: text;
+}
+.article-p {
+  margin: 0;
+  font-size: var(--font-size-hanzi);
+  line-height: var(--line-height-hanzi);
+  overflow-wrap: anywhere;
+}
+.article-text .word {
+  cursor: pointer;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.article-text .word-py {
+  user-select: none;
+  -webkit-user-select: none;
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+.article-text .word:focus-visible {
+  outline: var(--border-width-2) solid var(--color-accent);
+  outline-offset: var(--border-width-1);
+}
+.article-fallback {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.article-fallback > * {
+  margin: 0;
+}
+.article-fallback .feed-note {
+  padding: var(--space-3) var(--space-4);
+  border-left: var(--border-width-2) solid var(--color-warning);
+}
+
+/* Pop-up della selezione: sta accanto alla frase scelta, sopra tutto il resto. */
+.sel-pop {
+  position: fixed;
+  z-index: 6;
+}
+.sel-pop[hidden] {
+  display: none;
+}
+/* Toast: sopra la barra in basso (o in basso a destra con il rail), mai sui comandi del lettore. */
+.article-toasts {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--size-nav) + var(--safe-bottom) + var(--space-4));
+  left: var(--space-4);
+  z-index: 7;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+@media (min-width: 1100px) {
+  .article-toasts {
+    bottom: var(--space-6);
+    left: auto;
+    justify-items: end;
+  }
+}

@@ -187,3 +187,11 @@ conflitti, aggiornamenti e deduplicazione.
   con ritorno alla stessa posizione, caso non incorporabile. Palette dei segnaposto PROVVISORIA (decisione finale con il mockup). Verificati: unit,
   lint, prettier ed e2e (nav, reader, feed, board, library, settings, sync, offline, youtube). Da confermare: «Feed» nella barra, se già nel Feed,
   torna all'elenco; da un'altra vista riporta al lettore se aperto.
+- Rettifica FASE 2: testo selezionabile degli articoli (2026-12-11, `docs/feeds.md`). Il tap su una card apre il dettaglio nell'app; per articoli, blog e link
+  manuali il dettaglio mostra il testo cinese letto dalla pagina (nuova modalità `mode=article` della funzione `feed`, ok di Andrea; paragrafi di `<article>`,
+  massimo 8000 caratteri, niente testo se il sito vieta archivio/anteprime con `robots`), con parole toccabili, pinyin secondo il pulsante, pannello della
+  parola del lettore (foglio dal basso su telefono/tablet verticale, colonna a destra da 1100 px), «Aggiungi alle bozze» con frase e fonte, selezione di una
+  frase → «Invia alle bozze» + toast. Ripiego: estratto interattivo + messaggio + «Apri sul sito» (+ «Riprova» per gli errori). Cache locale 24 h (`ih.articles`),
+  nessuna modifica allo schema. Ponte da Hanzi SRS: la scheda della parola ora compare in Ricerca. Aperto: ripubblicare `supabase functions deploy feed`; non provato
+  su pagine reali della BBC 中文 (host non raggiungibile dalla sandbox). Test: 583+ unitari, e2e `npm run e2e:article` (19) e tutte le altre suite verdi.
+

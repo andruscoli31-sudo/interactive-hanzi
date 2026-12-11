@@ -99,11 +99,13 @@ export function createLexPanel(host, ctx) {
         const li = el(doc, 'li');
         const b = el(doc, 'button', 'lex-jump');
         b.type = 'button';
-        b.append(el(doc, 'span', 'timestamp', formatTime(c.start)));
-        const t = el(doc, 'span', 'hanzi-inline', ` ${c.text}`);
+        if (c.start != null) b.append(el(doc, 'span', 'timestamp', formatTime(c.start)));
+        const t = el(doc, 'span', 'hanzi-inline', c.start != null ? ` ${c.text}` : c.text);
         t.lang = 'zh-Hans';
         b.append(t);
-        b.addEventListener('click', () => ctx.seekTo(c.start));
+        b.addEventListener('click', () =>
+          c.start != null ? ctx.seekTo(c.start) : ctx.goToCue?.(c),
+        );
         li.append(b);
         ul.append(li);
       }
@@ -128,8 +130,14 @@ export function createLexPanel(host, ctx) {
     // ───────── Fonte ─────────
     const src = el(doc, 'div', 'lex-section');
     src.append(el(doc, 'span', 'lex-label', 'Fonte'));
-    const srcLine = el(doc, 'p', 'gloss', `${ctx.content.title} · `);
-    srcLine.append(el(doc, 'span', 'timestamp', formatTime(sel.cue.start)));
+    const srcLine = el(
+      doc,
+      'p',
+      'gloss',
+      sel.cue.start != null ? `${ctx.content.title} · ` : ctx.content.title,
+    );
+    if (sel.cue.start != null)
+      srcLine.append(el(doc, 'span', 'timestamp', formatTime(sel.cue.start)));
     src.append(srcLine);
 
     // ───────── Azioni ─────────
@@ -139,6 +147,7 @@ export function createLexPanel(host, ctx) {
     const jump = el(doc, 'button', 'btn btn-secondary', 'Vai al punto');
     jump.type = 'button';
     jump.dataset.jump = '';
+    jump.hidden = sel.cue.start == null; // negli articoli non c'è un punto della riproduzione
     jump.addEventListener('click', () => ctx.seekTo(sel.cue.start));
     const sentenceBtn = el(doc, 'button', 'btn btn-secondary');
     sentenceBtn.type = 'button';
