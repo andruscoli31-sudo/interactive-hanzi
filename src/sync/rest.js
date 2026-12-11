@@ -54,12 +54,22 @@ export function createRestRemote({ baseUrl, anonKey, getToken, fetchFn }) {
     },
     async upsert(table, rows, onConflict) {
       if (!rows.length) return;
-      const res = await fetchFn(`${base}/rest/v1/${table}?on_conflict=${onConflict}`, {
-        method: 'POST',
-        headers: await headers({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
-        body: JSON.stringify(rows),
-      });
-      await check(res, `Invio a ${table}`);
+      // PostgREST vuole le stesse chiavi in ogni riga di una richiesta (PGRST102 «All object keys must match»):
+      // si raggruppa per insieme di campi, senza riempire con null (non si azzera mai ciò che c'è già nel database).
+      const groups = new Map();
+      for (const r of rows) {
+        const sig = Object.keys(r).sort().join(',');
+        if (!groups.has(sig)) groups.set(sig, []);
+        groups.get(sig).push(r);
+      }
+      for (const group of groups.values()) {
+        const res = await fetchFn(`${base}/rest/v1/${table}?on_conflict=${onConflict}`, {
+          method: 'POST',
+          headers: await headers({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify(group),
+        });
+        await check(res, `Invio a ${table}`);
+      }
     },
     async remove(table, match) {
       const q = Object.entries(match)

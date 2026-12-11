@@ -61,4 +61,22 @@ describe('adattatore PostgREST', () => {
     await expect(r.select('lexical_items')).rejects.toThrow(/applicate le migrazioni/);
     await expect(r.upsert('saves', [{ id: 'a' }], 'id')).rejects.toThrow(/applicate le migrazioni/);
   });
+  it('righe con campi diversi vanno in richieste separate (PGRST102), senza null inventati', async () => {
+    const { r, calls } = mk(async () => res(201, null));
+    await r.upsert(
+      'drafts',
+      [
+        { id: 'a', text: 'x' },
+        { id: 'b', text: 'y', legacy_id: 'd2', extra: { hanzi: {} } },
+        { id: 'c', text: 'z' },
+      ],
+      'id',
+    );
+    expect(calls).toHaveLength(2);
+    const bodies = calls.map((c) => JSON.parse(c.o.body));
+    expect(bodies[0].map((x) => x.id)).toEqual(['a', 'c']);
+    expect(bodies[1]).toEqual([{ id: 'b', text: 'y', legacy_id: 'd2', extra: { hanzi: {} } }]);
+    for (const b of bodies)
+      for (const row of b) expect(Object.keys(row)).toEqual(Object.keys(b[0]));
+  });
 });
