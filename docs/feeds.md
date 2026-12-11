@@ -64,6 +64,21 @@ disegno in `src/feed/ui.js`, dettaglio in `src/feed/detail.js`, pinyin dei titol
 `video, music, news, text, blog, other` (come `sources.category`/`contents.type`), dedotte da dominio, percorso e tipo di media;
 modificabile alla fonte. Il feed generale si filtra per tipologia e fonte.
 
+## Miniature (rettifica FASI 1–2)
+
+Ogni card mostra un'immagine di anteprima, **sempre caricata dal sito di origine** (l'app non la scarica né la salva; `referrerpolicy=no-referrer`):
+
+- **Video YouTube**: copertina pubblica dall'ID (`https://i.ytimg.com/vi/<id>/hqdefault.jpg`), nessuna chiave API.
+- **Voci RSS/Atom**: la funzione `feed` sceglie l'immagine della voce (`media:thumbnail`, `media:content` image, `enclosure` image/*, poi la prima
+  `<img>` significativa del testo) e la mette in `media.image`; per la musica con file audio l'immagine sta accanto all'audio (`{url,type,image}`).
+- **Articoli, blog, link manuali senza immagine nel feed**: la funzione prende l'immagine dai metadati della pagina (`og:image`, `og:image:secure_url`,
+  `twitter:image`, `<link rel="image_src">`, poi la prima immagine significativa dell'`<article>`: scartati logo, icone, avatar, pixel, SVG, GIF e immagini
+  minuscole) e la restituisce in `mode=page` e `mode=article` (`image`). L'app la chiede **solo per le card che compaiono sullo schermo**, al massimo 3
+  alla volta, e la ricorda sul dispositivo (`ih.thumbs`: 7 giorni; 1 giorno se la pagina non ne ha; al massimo 300 voci). La cache della funzione è quella di `page`.
+- Nessuna immagine, API non collegata o immagine che non si carica: **segnaposto colorato** per tipologia, senza errori. Le proporzioni della miniatura sono fisse
+  (`ratio--*`): il layout non salta quando l'immagine arriva.
+- Test: `tests/feed-core.test.js` (scelta dell'immagine), `tests/feed-thumbs.test.js`, e2e `npm run e2e:thumbs`.
+
 ## Testo dell'articolo nel dettaglio (rettifica FASE 2)
 
 Il dettaglio di un articolo, blog o link manuale (`#contenuto/<id>`) mostra il **testo cinese leggibile e interattivo** (`src/feed/article-view.js`):

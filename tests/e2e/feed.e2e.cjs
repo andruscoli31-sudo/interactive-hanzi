@@ -364,13 +364,14 @@ async function axeScan(page) {
       await page.click('#form-link [data-cancel]');
     });
     await test('cache: dopo il ricaricamento i dati restano e nessuna fonte fresca viene richiesta di nuovo', async () => {
-      const before = stats.fn.length;
+      const feedCalls = () => stats.fn.filter((u) => /mode=feed/.test(u)).length;
+      const before = feedCalls();
       await page.reload();
       await openTools(page);
       await page.waitForSelector('.feed-card');
       await page.waitForTimeout(500);
       assert.equal(await cards(page).count(), 5);
-      assert.equal(stats.fn.length, before);
+      assert.equal(feedCalls(), before); // le miniature possono chiedere mode=page, mai le fonti
     });
     await test('«Aggiorna» ignora la cache e rilegge le fonti RSS (non i link manuali)', async () => {
       const before = stats.fn.length;

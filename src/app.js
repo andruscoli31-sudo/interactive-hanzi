@@ -9,6 +9,7 @@ import { parseSubtitles } from './media/subtitles.js';
 import { createFeedApi } from './feed/api.js';
 import { initFeed } from './feed/ui.js';
 import { renderDetail } from './feed/detail.js';
+import { createThumbLoader } from './feed/thumbs.js';
 import { savedContents } from './search/saved.js';
 import {
   findContent,
@@ -88,6 +89,7 @@ export function initApp(win = window) {
     host: doc.getElementById('feed-app'),
     store: feedStore,
     api: feedApi,
+    thumbs: createThumbLoader({ api: feedApi, storage: win.localStorage }),
     // Le card si aprono DENTRO l'app: i video YouTube nel lettore (il titolo si ricorda per l'intestazione), il resto nel dettaglio.
     getSaved: () => savedContents(repo),
     beforeOpen: (card) => {

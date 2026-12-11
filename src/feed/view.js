@@ -3,6 +3,7 @@
 // Nessuna entità nuova: usa solo i campi già presenti in `contents` (feed) e nei salvataggi (repo).
 import { TYPES } from './store.js';
 import { videoIdFromUrl, contentIdFor } from '../youtube/content.js';
+import { knownThumb, youtubeThumb } from './thumbs.js';
 
 export const PAGE_SIZE = 12;
 export const COLUMNS_FROM = 1100; // tre colonne dal tablet in orizzontale (come il rail)
@@ -44,7 +45,7 @@ export function cardFromItem(item, source = null) {
     source: source?.title ?? '',
     sourceId: item.source_id ?? null,
     date: Date.parse(item.published_at ?? '') || item.added_at || 0,
-    thumb: item.media?.image ?? item.media?.thumbnail ?? null,
+    thumb: knownThumb(item),
     readerKey: null,
   };
   card.route = routeFor(card);
@@ -66,7 +67,9 @@ export function cardFromSaved(c) {
     source: 'Salvati',
     sourceId: null,
     date: c.last_saved_at ?? 0,
-    thumb: null,
+    thumb:
+      knownThumb({ url: c.url }) ??
+      (c.source_key?.startsWith('yt-') ? youtubeThumb(c.source_key.slice(3)) : null),
     readerKey: c.source_key ?? null,
   };
   card.route = routeFor(card);

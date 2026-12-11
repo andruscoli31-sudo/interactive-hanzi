@@ -194,4 +194,8 @@ conflitti, aggiornamenti e deduplicazione.
   frase → «Invia alle bozze» + toast. Ripiego: estratto interattivo + messaggio + «Apri sul sito» (+ «Riprova» per gli errori). Cache locale 24 h (`ih.articles`),
   nessuna modifica allo schema. Ponte da Hanzi SRS: la scheda della parola ora compare in Ricerca. Aperto: ripubblicare `supabase functions deploy feed`; non provato
   su pagine reali della BBC 中文 (host non raggiungibile dalla sandbox). Test: 583+ unitari, e2e `npm run e2e:article` (19) e tutte le altre suite verdi.
-
+- Rettifica FASI 1–2: miniature delle card (2026-12-11, `docs/feeds.md`). Ogni card ha un'immagine: video YouTube → copertina pubblica dall'ID (`i.ytimg.com`, nessuna chiave);
+  RSS → immagine del feed (`media:thumbnail`/`media:content`/enclosure/primo `<img>`); altrimenti, solo per le card visibili e a gruppi di 3, `mode=page` della funzione `feed`
+  (og:image/twitter:image, poi prima immagine significativa del corpo); se manca, segnaposto per tipologia, mai errori. Immagini caricate dal sito d'origine (mai scaricate),
+  scelta fatta dalla funzione `feed`, cache locale `ih.thumbs` (7 giorni; 1 giorno se assente). Nessuna modifica allo schema. Aperto: ripubblicare `supabase functions deploy feed`.
+  Test: 600 unitari, `npm run e2e:thumbs` (13) e suite feed/board/article/library/settings verdi.

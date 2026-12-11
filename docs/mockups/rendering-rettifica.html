@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rettifica – card e articolo selezionabile</title>
+<style>
+  :root{--bg:#09090B;--surf:#111114;--elev:#19191E;--border:#29292F;--lime:#C6FF00;--cyan:#00D9FF;--violet:#A78BFA;--t1:#F4F4F5;--t2:#A1A1AA;--t3:#71717A}
+  *{box-sizing:border-box}
+  body{margin:0;background:#050506;color:var(--t1);font-family:Inter,system-ui,sans-serif;padding:28px 24px 40px}
+  h1{font-size:22px;margin:0 0 6px}
+  .lede{color:var(--t2);font-size:14px;margin:0 0 24px;max-width:760px}
+  .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  figure{margin:0}
+  figcaption{font-size:12px;color:var(--t3);margin-top:10px;font-family:"IBM Plex Mono",monospace;max-width:390px}
+  .phone{width:390px;height:780px;background:var(--bg);border:1px solid var(--border);border-radius:40px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:5}
+  .top{padding:56px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+  .top .ttl{font-weight:650;font-size:20px}
+  .pbtn{font-size:12px;border:1px solid var(--lime);color:var(--lime);border-radius:9px;padding:6px 10px}
+  .body{flex:1;overflow:hidden;position:relative}
+  .tabbar{height:70px;background:var(--surf);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--t3);padding-bottom:10px}
+  .tabbar .on{color:var(--lime)}
+  .masonry{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
+  .card{background:var(--elev);border:1px solid var(--border);border-radius:13px;overflow:hidden}
+  .thumb{height:110px;background:linear-gradient(160deg,var(--cyan),#0a4a55);position:relative}
+  .thumb .k{position:absolute;top:8px;left:8px;font-size:10px;background:rgba(9,9,11,.75);padding:3px 7px;border-radius:999px}
+  .cb{padding:9px 10px 11px}
+  .zh{font-family:"Noto Sans SC",sans-serif;font-size:14px;line-height:1.35}
+  .py{font-size:11px;color:var(--t2)}
+  .meta{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--t3);margin-top:6px}
+  .art{padding:14px 16px;overflow:hidden}
+  .art .src{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--t3)}
+  .art h2{font-family:"Noto Sans SC",sans-serif;font-size:19px;margin:6px 0 4px;line-height:1.3}
+  .art .pyl{font-size:12px;color:var(--t2);margin-bottom:12px}
+  .txt{font-family:"Noto Sans SC",sans-serif;font-size:19px;line-height:2.05;color:var(--t1);user-select:text}
+  .txt ruby rt{font-family:Inter,sans-serif;font-size:10px;color:var(--t2)}
+  .txt .w{border-radius:4px}
+  .txt .w.tap{background:rgba(198,255,0,.2);color:var(--lime);box-shadow:inset 0 -2px 0 var(--lime)}
+  .txt .sel{background:rgba(0,217,255,.18);border-radius:3px}
+  .actions{display:flex;gap:8px;padding:10px 16px}
+  .btn{flex:1;font-size:12px;padding:10px 6px;border-radius:9px;border:1px solid var(--border);background:var(--elev);text-align:center;font-weight:600}
+  .btn.p{background:var(--lime);color:#09090B;border-color:var(--lime)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--border);border-radius:18px 18px 0 0;padding:12px 16px 16px;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+  .grab{width:38px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 10px}
+  .sheet .big{font-family:"Noto Sans SC",sans-serif;font-size:26px}
+  .sheet .p2{font-size:15px;color:var(--lime);font-weight:600}
+  .sheet .d{font-size:13px;color:var(--t2);margin:6px 0 8px}
+  .sheet .tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(167,139,250,.15);color:var(--violet);margin-right:4px}
+  .sheet .cc{font-size:10px;color:var(--t3);margin:6px 0 10px}
+  .toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--elev);border:1px solid var(--lime);border-radius:9px;padding:10px 12px;font-size:12px}
+  .pop{position:absolute;background:var(--elev);border:1px solid var(--border);border-radius:9px;padding:6px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .pop span{display:inline-block;padding:6px 9px;border-radius:5px}
+  .pop .on{background:var(--lime);color:#09090B;font-weight:600}
+  .note{font-size:12px;color:var(--t3);max-width:760px;margin-top:20px}
+</style>
+</head>
+<body>
+<h1>Rettifica: card e articolo selezionabile</h1>
+<p class="lede">Il tap sulla card apre il testo dentro l'app. Il testo cinese si seleziona, un tap su una parola mostra pinyin e significato con «Aggiungi alle bozze», e una frase selezionata va alle bozze.</p>
+
+<div class="row">
+  <figure>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="top"><span class="ttl">Feed</span><span class="pbtn">拼 Pinyin</span></div>
+      <div class="body">
+        <div class="masonry" style="padding-top:0">
+          <div class="card"><div class="thumb"><span class="k">Notizie</span></div><div class="cb"><div class="zh">今天天气很好</div><div class="py">jīntiān tiānqì hěn hǎo</div><div class="meta">BBC 中文 · 11 dic</div></div></div>
+          <div class="card"><div class="thumb" style="background:linear-gradient(160deg,#FF3DAB,#4a0f2e);height:150px"><span class="k">Video</span></div><div class="cb"><div class="zh">我们去喝茶吧</div><div class="py">wǒmen qù hē chá ba</div><div class="meta">YouTube · 4:12</div></div></div>
+          <div class="card"><div class="thumb" style="background:linear-gradient(160deg,#A78BFA,#2e2459);height:90px"><span class="k">Blog</span></div><div class="cb"><div class="zh">我的一天</div><div class="py">wǒ de yì tiān</div><div class="meta">Blog · 9 dic</div></div></div>
+          <div class="card"><div class="thumb" style="background:linear-gradient(160deg,#FF9F43,#4d2e0e);height:130px"><span class="k">Musica</span></div><div class="cb"><div class="zh">夜空中最亮的星</div><div class="py">yèkōng zhōng zuì liàng de xīng</div><div class="meta">Canzone · 3:48</div></div></div>
+        </div>
+      </div>
+      <div class="tabbar"><span class="on">Feed</span><span>Raccolte</span><span>Ricerca</span><span>Impostazioni</span></div>
+    </div>
+    <figcaption>1 · Feed: tap su una card apre il dettaglio interno, non il link esterno.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="top"><span class="ttl">‹ Feed</span><span class="pbtn">拼 Pinyin</span></div>
+      <div class="body">
+        <div class="art">
+          <div class="src">BBC 中文 · 11 dic · Apri sul sito</div>
+          <h2>今天天气很好</h2>
+          <div class="pyl">jīntiān tiānqì hěn hǎo</div>
+          <div class="txt">
+            <ruby>今天<rt>jīntiān</rt></ruby><ruby>天气<rt>tiānqì</rt></ruby>很好，<ruby>我们<rt>wǒmen</rt></ruby><span class="sel">一起去公园散步</span>。<ruby class="w tap">公园<rt>gōngyuán</rt></ruby>里有很多人，<ruby>孩子们<rt>háizimen</rt></ruby>在玩。
+          </div>
+        </div>
+      </div>
+      <div class="sheet" style="bottom:70px">
+        <div class="grab"></div>
+        <div class="big">公园</div>
+        <div class="p2">gōngyuán</div>
+        <div class="d">park; public garden (CC-CEDICT)</div>
+        <span class="tag">Approfondimento</span>
+        <div class="cc">Dizionario CC-CEDICT, CC BY-SA 4.0</div>
+        <div class="actions" style="padding:0"><span class="btn">Ascolta</span><span class="btn p">Aggiungi alle bozze</span></div>
+      </div>
+    </div>
+    <figcaption>2 · Articolo: testo selezionabile; tap su «公园» apre pinyin e significato con «Aggiungi alle bozze».</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="top"><span class="ttl">‹ Feed</span><span class="pbtn">拼 Pinyin</span></div>
+      <div class="body">
+        <div class="art">
+          <div class="src">BBC 中文 · 11 dic</div>
+          <h2>今天天气很好</h2>
+          <div class="txt" style="font-size:17px">
+            <span class="sel">今天天气很好，我们一起去公园散步</span>。公园里有很多人。
+          </div>
+          <div class="pop" style="left:30px;top:210px"><span class="on">Invia frase alle bozze</span> <span>Copia</span></div>
+        </div>
+      </div>
+      <div class="toast"><b>✓ Frase aggiunta alle bozze</b><br><span style="color:var(--t3)">Fonte e link inclusi</span></div>
+      <div class="tabbar"><span>Feed</span><span class="on">Raccolte</span><span>Ricerca</span><span>Impostazioni</span></div>
+    </div>
+    <figcaption>3 · Selezione di una frase: pop-up «Invia alle bozze» e conferma con toast.</figcaption>
+  </figure>
+</div>
+
+<p class="note">Rendering veloce per verificare la lettura: i colori e i font sono quelli del design system; le miniature sono segnaposto. Il pannello e il pop-up sono bloccati nella posizione del mockup, non animati.</p>
+</body>
+</html>

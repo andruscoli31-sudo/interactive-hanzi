@@ -260,6 +260,7 @@ const ARRAY_TAGS = new Set([
   'category',
   'enclosure',
   'media:content',
+  'media:thumbnail',
   'atom:link',
 ]);
 
@@ -309,6 +310,101 @@ function isoDate(...vals) {
   return null;
 }
 
+// ───────── Immagine di anteprima (solo l'indirizzo: l'immagine non si scarica né si conserva) ─────────
+const IMG_SKIP =
+  /(?:logo|icon|avatar|sprite|pixel|tracking|spacer|blank|placeholder|badge|emoji|\/ads?\/|banner-ad)/i;
+const IMG_EXT_SKIP = /\.(?:svg|gif)(?:[?#]|$)/i;
+
+/** Indirizzo http(s) assoluto di un'immagine, o '' se non valido (data:, javascript:, vuoto…). */
+export function imageUrl(href, base) {
+  const u = resolveUrl(decodeEntities(String(href ?? '').trim()), base);
+  return /^https?:\/\//i.test(u) && u.length <= 2000 ? u : '';
+}
+
+function tagAttr(tag, name) {
+  return (
+    new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')
+      .exec(tag)
+      ?.slice(1)
+      .find((v) => v != null) ?? ''
+  );
+}
+
+/** Prima immagine «significativa» di un frammento HTML: non minuscola, non logo/icona/tracciamento, non SVG/GIF. */
+export function firstBodyImage(html, base) {
+  for (const m of String(html ?? '').matchAll(/<img\b[^>]*>/gi)) {
+    const tag = m[0];
+    const src = tagAttr(tag, 'data-src') || tagAttr(tag, 'data-original') || tagAttr(tag, 'src');
+    const url = imageUrl(src, base);
+    if (!url || IMG_SKIP.test(url) || IMG_EXT_SKIP.test(url)) continue;
+    const w = Number(tagAttr(tag, 'width'));
+    const h = Number(tagAttr(tag, 'height'));
+    if ((w && w < 120) || (h && h < 80)) continue;
+    if (IMG_SKIP.test(`${tagAttr(tag, 'class')} ${tagAttr(tag, 'alt')}`)) continue;
+    return url;
+  }
+  return '';
+}
+
+/**
+ * Immagine di una pagina: og:image (poi secure_url), twitter:image, <link rel="image_src">, e infine la prima immagine
+ * significativa del corpo (dentro <article> se c'è). '' se non c'è: l'app mostra il segnaposto.
+ */
+export function pickImage(html, pageUrl) {
+  const head = String(html).slice(0, 300_000);
+  for (const name of [
+    'og:image',
+    'og:image:secure_url',
+    'og:image:url',
+    'twitter:image',
+    'twitter:image:src',
+  ]) {
+    const url = imageUrl(metaContent(head, name), pageUrl);
+    if (url) return url;
+  }
+  const link = /<link\b[^>]*rel=["']image_src["'][^>]*>/i.exec(head)?.[0];
+  const fromLink = link ? imageUrl(tagAttr(link, 'href'), pageUrl) : '';
+  if (fromLink) return fromLink;
+  const body = String(html)
+    .slice(0, 1_500_000)
+    .replace(/<(script|style|noscript|template|nav|footer|aside|header)\b[\s\S]*?<\/\1>/gi, ' ');
+  const region = /<article\b[^>]*>([\s\S]*?)<\/article>/i.exec(body)?.[1] ?? body;
+  return firstBodyImage(region, pageUrl);
+}
+
+/** Immagine di una voce RSS/Atom: media:thumbnail, media:content (image), enclosure image/*, poi la prima <img> del testo. */
+export function itemImage(raw, base) {
+  const thumbs = [raw['media:thumbnail']].flat().filter(Boolean);
+  for (const t of thumbs) {
+    const url = imageUrl(typeof t === 'string' ? t : t['@_url'], base);
+    if (url) return url;
+  }
+  const media = [...(raw['media:content'] ?? []), ...(raw.enclosure ?? [])];
+  for (const m of media) {
+    const type = m['@_type'] ?? '';
+    const medium = m['@_medium'] ?? '';
+    if (/^image\//i.test(type) || medium === 'image') {
+      const url = imageUrl(m['@_url'], base);
+      if (url) return url;
+    }
+  }
+  const group = raw['media:group'];
+  if (group && typeof group === 'object' && !Array.isArray(group)) {
+    const inner = itemImage(
+      { ...group, 'media:content': [group['media:content']].flat().filter(Boolean) },
+      base,
+    );
+    if (inner) return inner;
+  }
+  for (const field of [raw['content:encoded'], raw.description, raw.summary, raw.content]) {
+    const text = str(field);
+    const html = text.includes('&lt;img') ? decodeEntities(text) : text;
+    const url = html.includes('<img') ? firstBodyImage(html, base) : '';
+    if (url) return url;
+  }
+  return '';
+}
+
 function itemFrom(raw, { base, declared, feedLang, atom }) {
   const title = htmlToText(first(raw.title));
   const link = resolveUrl(
@@ -333,12 +429,18 @@ function itemFrom(raw, { base, declared, feedLang, atom }) {
     author: htmlToText(first(raw['dc:creator'], raw.author?.name, raw.author)) || null,
     language: normalizeLanguage(first(raw['dc:language'], raw['@_xml:lang'])) ?? feedLang,
     type: categorize({ url, declared: declared, enclosureType }),
-    media:
-      enclosureUrl && /^(audio|video)\//i.test(enclosureType)
-        ? { url: enclosureUrl, type: enclosureType }
-        : null,
+    media: mediaFrom({
+      av:
+        enclosureUrl && /^(audio|video)\//i.test(enclosureType)
+          ? { url: enclosureUrl, type: enclosureType }
+          : null,
+      image: itemImage(raw, base),
+    }),
   };
 }
+
+const mediaFrom = ({ av, image }) =>
+  av || image ? { ...(av ?? {}), ...(image ? { image } : {}) } : null;
 
 /** Da XML già letto da fast-xml-parser a { feed, items }. Lancia FeedError('not_a_feed') se non è un feed. */
 export function normalizeFeed(parsed, { feedUrl, declaredType } = {}) {
@@ -460,6 +562,7 @@ export function extractPage(html, pageUrl) {
   return {
     title: title || pageUrl,
     excerpt: toExcerpt(description),
+    image: pickImage(html, pageUrl) || null,
     url: pageUrl,
     canonical_url: canonicalUrl(url) ?? canonicalUrl(pageUrl),
     site: metaContent(head, 'og:site_name') || new URL(pageUrl).hostname.replace(/^www\./, ''),
@@ -556,6 +659,7 @@ export function extractArticle(html, pageUrl) {
     title: meta.title,
     site: meta.site,
     language: meta.language,
+    image: meta.image,
     url: meta.url,
     canonical_url: meta.canonical_url,
   };

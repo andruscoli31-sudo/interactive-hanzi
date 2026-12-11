@@ -9,6 +9,9 @@ import {
   decodeEntities,
   extractPage,
   extractArticle,
+  pickImage,
+  firstBodyImage,
+  imageUrl,
   extractArticleText,
   robotsForbidsText,
   ARTICLE_MAX_CHARS,
@@ -528,5 +531,92 @@ describe('gestore HTTP: mode=article', () => {
   it('modalità sconosciuta: 400', async () => {
     const r = await get(d(''), `url=${encodeURIComponent(URL_A)}&mode=full`);
     expect(r.status).toBe(400);
+  });
+});
+
+describe('immagine di anteprima', () => {
+  const BASE = 'https://www.example.cn/a/1';
+  it('og:image ha la precedenza, poi twitter:image, poi link image_src; indirizzi relativi risolti', () => {
+    expect(
+      pickImage(
+        '<meta property="og:image" content="/img/foto.jpg"><meta name="twitter:image" content="https://cdn.example.cn/t.jpg">',
+        BASE,
+      ),
+    ).toBe('https://www.example.cn/img/foto.jpg');
+    expect(
+      pickImage('<meta content="https://cdn.example.cn/t.jpg" name="twitter:image">', BASE),
+    ).toBe('https://cdn.example.cn/t.jpg');
+    expect(pickImage('<link rel="image_src" href="//cdn.example.cn/l.png">', BASE)).toBe(
+      'https://cdn.example.cn/l.png',
+    );
+    expect(pickImage('<meta property="og:image" content="a&amp;b.jpg">', BASE)).toBe(
+      'https://www.example.cn/a/a&b.jpg',
+    );
+  });
+  it('senza metadati prende la prima immagine significativa del corpo (in <article>), non logo, icone, SVG, GIF o immagini minuscole', () => {
+    const html = `<header><img src="/header.jpg"></header><div><img src="/logo.png"></div>
+      <article><img src="/pixel.gif" width="1" height="1"><img src="/icona.svg"><img src="/x/piccola.jpg" width="40" height="40">
+      <img class="avatar" src="/x/a.jpg"><img data-src="/x/grande.jpg" src="data:image/gif;base64,AAA" width="800"><p>文字</p></article>`;
+    expect(pickImage(html, BASE)).toBe('https://www.example.cn/x/grande.jpg');
+  });
+  it('nessuna immagine utile: stringa vuota (l’app mostra il segnaposto)', () => {
+    expect(pickImage('<p>solo testo</p>', BASE)).toBe('');
+    expect(
+      pickImage(
+        '<meta property="og:image" content="javascript:alert(1)"><img src="data:image/png;base64,AAAA">',
+        BASE,
+      ),
+    ).toBe('');
+    expect(firstBodyImage('<img src="/logo.png"><img src="/sprite.png">', BASE)).toBe('');
+  });
+  it('solo indirizzi http(s)', () => {
+    expect(imageUrl('ftp://x.cn/a.jpg', BASE)).toBe('');
+    expect(imageUrl('', BASE)).toBe('');
+    expect(imageUrl('/a.jpg', BASE)).toBe('https://www.example.cn/a.jpg');
+  });
+  it('pagina e articolo restituiscono l’immagine (o null)', () => {
+    const html =
+      '<title>T</title><meta property="og:image" content="/p.jpg"><article><p>今天天气很好，我们去公园散步。</p></article>';
+    expect(extractPage(html, BASE).image).toBe('https://www.example.cn/p.jpg');
+    expect(extractArticle(html, BASE).image).toBe('https://www.example.cn/p.jpg');
+    expect(extractPage('<title>T</title>', BASE).image).toBeNull();
+  });
+  it('voci RSS: media:thumbnail, media:content image, enclosure image, prima <img> del testo; audio+immagine insieme', () => {
+    const rss = (item) =>
+      `<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>X</title>${item}</channel></rss>`;
+    const items = (xml) =>
+      normalizeFeed(parse(rss(xml)), { feedUrl: 'https://f.example.cn/rss' }).items;
+    expect(
+      items(
+        '<item><title>a</title><link>https://f.example.cn/1</link><media:thumbnail url="https://cdn.example.cn/th.jpg"/></item>',
+      )[0].media,
+    ).toEqual({ image: 'https://cdn.example.cn/th.jpg' });
+    expect(
+      items(
+        '<item><title>a</title><link>https://f.example.cn/1</link><media:content url="https://cdn.example.cn/m.jpg" medium="image"/></item>',
+      )[0].media.image,
+    ).toBe('https://cdn.example.cn/m.jpg');
+    expect(
+      items(
+        '<item><title>a</title><link>https://f.example.cn/1</link><enclosure url="https://cdn.example.cn/e.png" type="image/png"/></item>',
+      )[0].media.image,
+    ).toBe('https://cdn.example.cn/e.png');
+    expect(
+      items(
+        '<item><title>a</title><link>https://f.example.cn/1</link><description>&lt;p&gt;&lt;img src="/in/foto.jpg" width="600"&gt;&lt;/p&gt;</description></item>',
+      )[0].media.image,
+    ).toBe('https://f.example.cn/in/foto.jpg');
+    const both = items(
+      '<item><title>a</title><link>https://f.example.cn/1</link><enclosure url="https://cdn.example.cn/s.mp3" type="audio/mpeg"/><media:thumbnail url="https://cdn.example.cn/c.jpg"/></item>',
+    )[0];
+    expect(both.media).toEqual({
+      url: 'https://cdn.example.cn/s.mp3',
+      type: 'audio/mpeg',
+      image: 'https://cdn.example.cn/c.jpg',
+    });
+    expect(both.type).toBe('music');
+    expect(
+      items('<item><title>a</title><link>https://f.example.cn/1</link></item>')[0].media,
+    ).toBeNull();
   });
 });

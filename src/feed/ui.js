@@ -22,6 +22,7 @@ import {
   columnsFor,
   thumbRatio,
 } from './view.js';
+import { needsImage } from './thumbs.js';
 import { createTitlePinyin } from './pinyin.js';
 
 const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -122,6 +123,7 @@ export function initFeed({
   getSaved = () => [],
   beforeOpen = () => {},
   titlePinyin = createTitlePinyin(),
+  thumbs = null,
 }) {
   host.innerHTML = SKELETON;
   const $ = (sel) => host.querySelector(sel);
@@ -182,23 +184,65 @@ export function initFeed({
 
   const dateText = (c) => (c.date ? DATE.format(new Date(c.date)) : null);
 
+  const placeholderHtml = (c) =>
+    `<svg class="icon icon--stage"><use href="src/design/icons.svg#${KIND_ICON[c.type] ?? 'link'}"/></svg>`;
+  /** Mostra l'immagine (se c'è) altrimenti il segnaposto; se l'immagine non si carica torna al segnaposto. */
+  function showThumb(thumb, c, url) {
+    thumb.querySelector('img, svg')?.remove();
+    if (url) {
+      const img = el('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.addEventListener('error', () => {
+        img.remove();
+        thumb.insertAdjacentHTML('afterbegin', placeholderHtml(c));
+      });
+      img.src = url;
+      thumb.prepend(img);
+    } else {
+      thumb.insertAdjacentHTML('afterbegin', placeholderHtml(c));
+    }
+  }
+  // Card senza immagine: quando compaiono sullo schermo se ne chiede una alla funzione `feed` (poche alla volta, con cache).
+  const pending = new Set();
+  const thumbObserver =
+    thumbs && win.IntersectionObserver
+      ? new win.IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              const art = e.target;
+              thumbObserver.unobserve(art);
+              const card = allCards().find((x) => x.id === art.dataset.id);
+              if (!card) continue;
+              thumbs.load(card.url).then((url) => {
+                if (!url || !art.isConnected) return;
+                card.thumb = url;
+                showThumb(art.querySelector('.feed-thumb'), card, url);
+              });
+            }
+          },
+          { rootMargin: '200px 0px' },
+        )
+      : null;
+  const watchThumbs = () => {
+    for (const art of pending) if (art.isConnected) thumbObserver?.observe(art);
+    pending.clear();
+  };
+
   function cardEl(c) {
     const art = el('article', 'feed-card feed-card--pin');
     art.dataset.id = c.id;
     art.dataset.type = c.type;
     if (c.saved) art.dataset.saved = '';
-    // Miniatura: immagine della fonte se c'è, altrimenti segnaposto colorato per tipologia (nessuna immagine di terzi per ora).
+    // Miniatura: immagine nota (feed, copertina YouTube) o, per le card visibili, quella della pagina; altrimenti il segnaposto.
     const thumb = el('div', `feed-thumb thumb--${c.type} ratio--${thumbRatio(c)}`);
     thumb.setAttribute('aria-hidden', 'true');
-    if (c.thumb) {
-      const img = el('img');
-      img.src = c.thumb;
-      img.alt = '';
-      img.loading = 'lazy';
-      thumb.append(img);
-    } else {
-      thumb.innerHTML = `<svg class="icon icon--stage"><use href="src/design/icons.svg#${KIND_ICON[c.type] ?? 'link'}"/></svg>`;
-    }
+    const wantsPage = thumbs && needsImage(c);
+    const cached = wantsPage ? thumbs.peek(c.url) : undefined; // già chiesta in passato: nessuna rete
+    showThumb(thumb, c, c.thumb ?? cached ?? null);
+    if (wantsPage && cached === undefined) pending.add(art);
     const kind = el('span', 'feed-kind', TYPE_LABELS[c.type] ?? 'Altro');
     thumb.append(kind);
     const body = el('div', 'feed-body');
@@ -279,6 +323,7 @@ export function initFeed({
     if (hasMore) $('[data-more]').textContent = `Mostra altri (${all.length - visible.length})`;
     $('[data-empty]').hidden = all.length > 0 || store.data.items.length + getSaved().length > 0;
     fillPinyin(list);
+    watchThumbs();
   }
 
   function renderSources() {
