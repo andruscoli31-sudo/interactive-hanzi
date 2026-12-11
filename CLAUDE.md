@@ -215,3 +215,6 @@ conflitti, aggiornamenti e deduplicazione.
 - Impostazioni › «Dettagli da affinare» (2026-12-11, `docs/settings.md`): lista di attività a carico dell'utente (A1–A8: ripubblicare `feed`, chiave pubblica nell'app, ruotare la chiave segreta,
   migrazioni, GitHub Pages, funzione `youtube`, reinstallare l'APK, prova su telefono reale), salvata solo sul dispositivo (`ih.todos`), con data, «Dettagli», «Copia comando» ed eliminazione con conferma.
   Test: 640 unitari, `npm run e2e:todos` (6).
+- FASE 6 (bozze visibili in Hanzi, repository `hanzi`): **BLOCCATA** (2026-12-11). Condizione di blocco non soddisfatta: la Tappa 2 (lettura di `lexical_items` da Hanzi) non è fatta né in `docs/sync.md`
+  («non ancora fatta») né nel codice di `hanzi` (`origin/main` @ `1bb1fd8`: nessun riferimento a `lexical_items`). Nessun branch né PR aperti su `hanzi`. Da sbloccare: Tappa 2 (con ok esplicito di Andrea e PR dedicata), poi FASE 6
+  (data, tag, categoria e traduzione italiana vs inglese provvisorio nelle Bozze di Hanzi; i campi sono già in `drafts.extra` e `lexical_items.extra.hanzi`, nessuna migrazione necessaria salvo diversa decisione).
