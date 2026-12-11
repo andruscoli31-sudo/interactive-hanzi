@@ -14,6 +14,8 @@ import { TYPE_LABELS, removeSource, setSourceEnabled } from '../feed/store.js';
 import { createBackup, backupFileName, parseBackup, applyBackup } from './backup.js';
 import { saveStoredConfig, readStoredConfig } from '../config-store.js';
 import { saveTextFile } from '../platform.js';
+import { createTodoStore, formatDay } from './todos.js';
+import { TODO_SEEDS } from './todo-seeds.js';
 
 export function initSettingsView({
   doc,
@@ -203,10 +205,133 @@ export function initSettingsView({
       ...(offline ? [offlineSection()] : []),
       ...(account ? [accountSection()] : []),
       dataSection(),
+      todosSection(),
     );
     const live = h('p', 'gloss', status, { role: 'status', 'data-testid': 'settings-status' });
     host.replaceChildren(root, live);
     if (focusSelector) host.querySelector(focusSelector)?.focus({ preventScroll: true });
+  }
+
+  // ───────── Dettagli da affinare: attività a carico dell'utente, solo sul dispositivo ─────────
+  const todos = createTodoStore(storage, TODO_SEEDS);
+  let todoConfirm = null; // id della voce di cui si chiede conferma di eliminazione
+  let todoMessage = '';
+  function todosSection() {
+    const list = h('ul', 'lib-list', null, { 'data-testid': 'todo-list' });
+    const items = todos.list();
+    for (const t of items) {
+      const open = todos.isOpen(t.id);
+      const li = h('li', 'lib-card todo', null, { 'data-todo': t.id });
+      const head = h('div', 'todo-head');
+      const titles = h('div', 'todo-titles');
+      titles.append(
+        h('strong', null, t.title),
+        h('span', 'timestamp', `Creata il ${formatDay(t.created)}`, { 'data-testid': 'todo-date' }),
+      );
+      const more = h('button', 'btn btn-secondary', 'Dettagli', {
+        type: 'button',
+        'aria-expanded': String(open),
+        'aria-controls': `todo-${t.id}`,
+        'data-todo-toggle': t.id,
+      });
+      more.addEventListener('click', () => {
+        todos.toggle(t.id);
+        render(`[data-todo-toggle="${t.id}"]`);
+      });
+      const trash = h('button', 'btn btn-secondary todo-trash', null, {
+        type: 'button',
+        'aria-label': `Elimina «${t.title}» (da fare solo se è completata)`,
+        'data-todo-delete': t.id,
+      });
+      trash.innerHTML =
+        '<svg class="icon icon--sm" aria-hidden="true"><use href="src/design/icons.svg#trash"/></svg>';
+      trash.addEventListener('click', () => {
+        todoConfirm = t.id;
+        render(`[data-todo-confirm="${t.id}"]`);
+      });
+      head.append(titles, more, trash);
+      li.append(head);
+      if (todoConfirm === t.id) {
+        const box = h('div', 'todo-confirm', null, {
+          role: 'group',
+          'aria-label': 'Conferma eliminazione',
+        });
+        const yes = h('button', 'btn btn-primary', 'Sì, è completata: elimina', {
+          type: 'button',
+          'data-todo-confirm': t.id,
+        });
+        yes.addEventListener('click', () => {
+          todos.remove(t.id);
+          todoConfirm = null;
+          todoMessage = `«${t.title}» eliminata.`;
+          render('[data-testid="todo-list"], [data-testid="todo-empty"]');
+        });
+        const no = h('button', 'btn btn-secondary', 'Annulla', { type: 'button' });
+        no.addEventListener('click', () => {
+          todoConfirm = null;
+          render(`[data-todo-delete="${t.id}"]`);
+        });
+        box.append(
+          h('span', null, `Eliminare «${t.title}»? Fallo solo se l'hai completata.`),
+          yes,
+          no,
+        );
+        li.append(box);
+      }
+      const body = h('div', 'todo-body', null, { id: `todo-${t.id}`, 'data-testid': 'todo-body' });
+      body.hidden = !open;
+      const steps = h('ol', 'todo-steps');
+      for (const st of t.steps) {
+        const step = h('li');
+        step.append(h('span', null, st.text));
+        if (st.cmd) {
+          const pre = h('pre', 'todo-cmd', null, {
+            tabindex: '0',
+            'aria-label': 'Comando da copiare',
+          });
+          pre.append(h('code', null, st.cmd));
+          const copy = h('button', 'btn btn-secondary', 'Copia comando', {
+            type: 'button',
+            'aria-label': `Copia comando: ${st.cmd.slice(0, 40)}`,
+            'data-todo-copy': '',
+          });
+          copy.addEventListener('click', async () => {
+            let ok = false;
+            try {
+              await win.navigator.clipboard.writeText(st.cmd);
+              ok = true;
+            } catch {
+              // senza permesso degli appunti: il comando resta selezionabile nel riquadro
+            }
+            todoMessage = ok
+              ? 'Comando copiato.'
+              : 'Non riesco a copiare: seleziona il comando e copialo a mano.';
+            live.textContent = todoMessage;
+          });
+          step.append(pre, copy);
+        }
+        steps.append(step);
+      }
+      body.append(steps);
+      li.append(body);
+      list.append(li);
+    }
+    const live = h('p', 'visually-hidden', todoMessage, { role: 'status' });
+    todoMessage = '';
+    const sec = section(
+      'dettagli',
+      'Dettagli da affinare',
+      h(
+        'p',
+        'gloss',
+        'Cose da fare a mano, fuori dall’app. Restano solo su questo dispositivo. Elimina una voce quando l’hai completata.',
+      ),
+      items.length
+        ? list
+        : h('p', 'gloss', 'Nessuna attività in sospeso.', { 'data-testid': 'todo-empty' }),
+      live,
+    );
+    return sec;
   }
 
   function sourcesSection() {

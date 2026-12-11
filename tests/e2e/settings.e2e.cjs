@@ -130,7 +130,7 @@ const stored = (page, key) =>
   console.log('Struttura');
   {
     const { context, page } = await open(browser, 'desktop');
-    await test('sette sezioni nell’ordine del brief, titolo «Impostazioni»', async () => {
+    await test('otto sezioni nell’ordine del brief, titolo «Impostazioni»', async () => {
       assert.equal(await page.locator('#h-impostazioni').innerText(), 'Impostazioni');
       const titles = await page.locator('.set-section > .title').allInnerTexts();
       assert.deepEqual(titles, [
@@ -141,6 +141,7 @@ const stored = (page, key) =>
         'Uso offline',
         'Account e sincronizzazione',
         'Dati',
+        'Dettagli da affinare',
       ]);
       assert.match(await page.title(), /^Impostazioni/);
     });

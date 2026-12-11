@@ -31,3 +31,11 @@ con il pannello di condivisione (`src/platform.js`).
 Conflitti: vince l'ultima modifica. **Senza sessione resta tutto sul dispositivo e l'interfaccia lo dice**: l'accesso
 all'account non è ancora nell'app (non previsto nelle parti 0–8), quindi la copia nel database è pronta e testata con
 `fetch` simulato ma non ancora attiva. `src/config.js` ha il nuovo campo `supabaseUrl`.
+
+## Dettagli da affinare
+
+Sezione separata in fondo a Impostazioni (`src/settings/todos.js`, voci iniziali in `src/settings/todo-seeds.js`): attività a carico dell'utente, **solo sul
+dispositivo** (`ih.todos`, come `config-store.js`; non nel database condiviso, non si sincronizzano con Hanzi, non nel backup). Ogni voce: titolo, data di
+creazione (giorno/mese/anno), «Dettagli» che apre/chiude i passi in ordine (comandi in un blocco con «Copia comando») e un cestino che elimina la voce dopo conferma
+(«Sì, è completata: elimina»). Ordine: dalla più recente; nessun contatore né notifica. Le voci iniziali si aggiungono una sola volta (una voce eliminata non ricompare).
+Test: `tests/todos.test.js`, e2e `npm run e2e:todos` (390×844).

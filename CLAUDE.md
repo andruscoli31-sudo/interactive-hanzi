@@ -212,3 +212,6 @@ conflitti, aggiornamenti e deduplicazione.
   (carattere, pinyin con toni, inglese provvisorio da CC-CEDICT, frase d'esempio dal contesto), «Copia per IA» + «Incolla risposta» (formato fisso, errori chiari, nessun salvataggio parziale), campi
   in `drafts.extra.fields` → `lexical_items.extra.hanzi` riempiendo solo i vuoti, `drafts.extra.sent_at`, invio idempotente col motore di sincronizzazione esistente, nessuna entità nuova né migrazione.
   Test: 632 unitari (`tests/send-hanzi.test.js`), `npm run e2e:send` (14).
+- Impostazioni › «Dettagli da affinare» (2026-12-11, `docs/settings.md`): lista di attività a carico dell'utente (A1–A8: ripubblicare `feed`, chiave pubblica nell'app, ruotare la chiave segreta,
+  migrazioni, GitHub Pages, funzione `youtube`, reinstallare l'APK, prova su telefono reale), salvata solo sul dispositivo (`ih.todos`), con data, «Dettagli», «Copia comando» ed eliminazione con conferma.
+  Test: 640 unitari, `npm run e2e:todos` (6).
