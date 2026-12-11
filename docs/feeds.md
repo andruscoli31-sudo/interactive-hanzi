@@ -23,6 +23,17 @@ disegno in `src/feed/ui.js`, dettaglio in `src/feed/detail.js`, pinyin dei titol
 - Test: `tests/feed-view.test.js`, `tests/feed-pinyin.test.js`; e2e `npm run e2e:board` (2/2/3 colonne a 390×844, 834×1112 e 1180×820,
   apertura e ritorno con scorrimento, video, caso non incorporabile, axe-core).
 
+## Aggiungere una fonte dal «+» (2026-12-11)
+
+- Nell'intestazione del Feed, accanto a «Aggiorna», c'è il tasto «+» (`aria-label` «Aggiungi una fonte»). Apre il pannello «Nuova fonte RSS»: indirizzo, tipologia, «Anteprima»,
+  poi «Aggiungi questa fonte». Il modulo è lo stesso di prima (un solo modulo, `#form-source`): «Aggiungi fonte RSS» in «Fonti e link» resta e apre lo stesso pannello.
+- Su telefono (< 640 px) il pannello scorre dal basso sopra la barra di navigazione; da 640 px compare sopra il feed, nel flusso della pagina.
+- Si chiude con «Annulla», con Esc (da qualsiasi punto del Feed) o quando la fonte è aggiunta; il focus torna al tasto che l'ha aperto (di norma il «+»). Logica in `src/feed/sheet.js`.
+- Errori (messaggi in `src/feed/api.js`): `not_deployed` (404 del gateway → «non ancora pubblicata», voce A1 di «Dettagli da affinare»), `unauthorized` (401/403 → chiave non valida, voce A2),
+  `not_configured`, `network`, `not_a_feed`. Ogni errore della richiesta lascia il pannello aperto e mostra «Riprova», che ripete l'anteprima. Gli errori di compilazione (indirizzo vuoto o
+  senza `http(s)://`) non mostrano «Riprova».
+- Gli indirizzi `http://` non sono bloccati dal modulo: se la funzione li rifiuta (`unsafe_url`: indirizzo privato, porta non ammessa) il messaggio aggiunge il motivo dato dalla funzione.
+
 ## Architettura
 
 - **Funzione serverless** `supabase/functions/feed` (Supabase Edge Function, Deno). Il codice è in

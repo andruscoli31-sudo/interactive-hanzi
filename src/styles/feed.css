@@ -508,3 +508,52 @@
   outline: var(--border-width-2) solid var(--color-focus);
   outline-offset: var(--border-width-2);
 }
+
+/* ───────── Intestazione del Feed: «+» e Aggiorna ───────── */
+.feed-head {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: flex-end;
+}
+.feed-add {
+  min-width: var(--size-target);
+}
+.feed-error-box {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.feed-error-box [hidden] {
+  display: none;
+}
+
+/* ───────── Pannello «Nuova fonte RSS» ───────── */
+.feed-sheet[hidden] {
+  display: none;
+}
+.feed-sheet .feed-form {
+  margin-top: var(--space-4);
+}
+/* Telefono: foglio dal basso, sopra la barra di navigazione */
+@media (max-width: 639px) {
+  .feed-sheet {
+    position: fixed;
+    right: 0;
+    bottom: calc(var(--size-nav) + var(--safe-bottom));
+    left: 0;
+    z-index: 3;
+    max-height: 80dvh;
+    overflow-y: auto;
+    padding: var(--space-4);
+    background: var(--bg-surface);
+    border-top: var(--border-width-2) solid var(--border-strong);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    animation: sheet-in var(--motion-small) var(--ease-out);
+  }
+  .feed-sheet .feed-form {
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+  }
+}

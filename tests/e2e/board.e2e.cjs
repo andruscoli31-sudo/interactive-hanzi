@@ -350,8 +350,13 @@ async function axeScan(page) {
       const link = await page.evaluate(() => {
         // la card più vicina al centro dello schermo che sia un articolo (non video/salvato)
         const mid = innerHeight / 2;
+        // il titolo deve stare tutto in vista, lontano dalla barra in basso: Playwright non deve scorrere per cliccarlo
+        const visible = (c) => {
+          const r = c.querySelector('.feed-title a').getBoundingClientRect();
+          return r.top > 120 && r.bottom < innerHeight - 120;
+        };
         const cs = [...document.querySelectorAll('.feed-card--pin:not([data-saved])')].filter(
-          (c) => c.dataset.type !== 'video',
+          (c) => c.dataset.type !== 'video' && visible(c),
         );
         cs.sort(
           (a, b) =>

@@ -219,3 +219,8 @@ conflitti, aggiornamenti e deduplicazione.
   lettura e porta nelle Bozze le parole inviate (data e ora di creazione, categoria, tag, traduzione italiana distinta dall'inglese provvisorio), chiave naturale caratteri + pinyin senza toni, nessun doppione, lapidi rispettate.
   Nessuna modifica allo schema condiviso; `schemaVersion` di Hanzi 13 (campi facoltativi) con backup e test di migrazione. Test in Hanzi: 131 unitari, 151 verifiche e2e. Aperto: provare con il progetto Supabase reale (RLS), telefono reale;
   `legacy_card_id` non riscritto (un solo scrittore per dato).
+- Feed: tasto «+» e messaggi di errore (2026-12-11, `docs/feeds.md`): «+» nell'intestazione del Feed (`aria-label` «Aggiungi una fonte») apre il pannello «Nuova fonte RSS» (foglio dal basso su telefono, sopra il feed da 640 px;
+  Annulla/Esc/aggiunta lo chiudono e il focus torna sul «+»; `src/feed/sheet.js`). «Aggiungi fonte RSS» in «Fonti e link» resta e apre lo stesso pannello. Messaggi per `not_deployed` (voce A1), `unauthorized` (voce A2),
+  `not_configured`, `network`, `not_a_feed`, ciascuno con «Riprova» e pannello aperto; gli indirizzi http non sono bloccati dal modulo, se la funzione li rifiuta il messaggio spiega il motivo. «Aggiorna» ora è nell'intestazione.
+  Test: 650 unitari (`tests/feed-sheet.test.js`), `npm run e2e:feed` (34, con flusso a 390×844, 404, tastiera, tablet e axe). Aperto: ripubblicare `feed` (A1); non provato con la funzione reale né su telefono.
+  Nota: in `npm run e2e:board` due verifiche («alla fine tutti gli elementi», axe «light tablet orizzontale») falliscono a volte anche senza queste modifiche (miniature YouTube bloccate dalla rete della sandbox, tempi di scorrimento); ripetendo la suite passano.

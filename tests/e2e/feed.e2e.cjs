@@ -87,7 +87,9 @@ async function open(browser, vp, { configured = true, theme } = {}) {
   page.on('console', (m) => {
     if (
       m.type() === 'error' &&
-      !/Failed to load resource: the server responded with a status of (400|422|502)/.test(m.text())
+      !/Failed to load resource: the server responded with a status of (400|404|422|502)/.test(
+        m.text(),
+      )
     ) {
       problems.push(`console: ${m.text()}`);
     }
@@ -169,7 +171,7 @@ async function axeScan(page) {
       await page.waitForSelector('[data-step2]', { state: 'visible' });
       assert.match(
         await page.locator('#form-link [data-error]').innerText(),
-        /manca la chiave pubblica.*scrivendo tu il titolo/i,
+        /Inserisci la chiave pubblica.*scrivendo tu il titolo/i,
       );
       await page.fill('#fl-title', 'Il mio articolo');
       await page.selectOption('#fl-type', 'news');
@@ -303,7 +305,7 @@ async function axeScan(page) {
       await page.waitForSelector('[data-use-feed]');
       assert.match(
         await page.locator('#form-source [data-error]').innerText(),
-        /non è un feed RSS o Atom/,
+        /non sembra un feed RSS o Atom/,
       );
       await page.click('[data-use-feed]');
       await page.waitForSelector('[data-confirm-source]');
@@ -451,6 +453,136 @@ async function axeScan(page) {
     await context.close();
   }
 
+  console.log('Tasto «+» e pannello «Nuova fonte RSS»');
+  {
+    const { context, page } = await open(browser, { width: 390, height: 844 });
+    const focusedIsPlus = () =>
+      page.evaluate(() => document.activeElement?.matches('[data-act=add-source]'));
+    await test('«+» con aria-label, visibile senza aprire altri menu, apre il pannello con i quattro comandi', async () => {
+      await page.evaluate(() => (document.querySelector('[data-tools]').open = false));
+      const plus = page.locator('[data-act=add-source]');
+      assert.equal(await plus.getAttribute('aria-label'), 'Aggiungi una fonte');
+      assert.equal(await plus.isVisible(), true);
+      await plus.click();
+      const sheet = page.locator('[data-sheet]');
+      assert.equal(await sheet.isVisible(), true);
+      assert.equal(await plus.getAttribute('aria-expanded'), 'true');
+      assert.equal(
+        await page.locator('#fs-url').evaluate((e) => e === document.activeElement),
+        true,
+      );
+      for (const sel of ['#fs-url', '#fs-type'])
+        assert.equal(await sheet.locator(sel).isVisible(), true);
+      assert.equal(await sheet.getByRole('button', { name: 'Anteprima' }).isVisible(), true);
+      assert.equal(await sheet.getByRole('button', { name: 'Annulla' }).isVisible(), true);
+      const pos = await sheet.evaluate((e) => getComputedStyle(e).position);
+      assert.equal(pos, 'fixed'); // telefono: foglio dal basso
+    });
+    await test('Annulla e Esc chiudono il pannello e il focus torna sul «+»', async () => {
+      await page.click('#form-source [data-cancel]');
+      assert.equal(await page.locator('[data-sheet]').isVisible(), false);
+      assert.equal(await focusedIsPlus(), true);
+      await page.click('[data-act=add-source]');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('[data-sheet]').isVisible(), false);
+      assert.equal(await focusedIsPlus(), true);
+      assert.equal(
+        await page.locator('[data-act=add-source]').getAttribute('aria-expanded'),
+        'false',
+      );
+    });
+    await test('da tastiera: Tab raggiunge Anteprima e Annulla con il focus visibile', async () => {
+      await page.click('[data-act=add-source]');
+      const seen = [];
+      for (let i = 0; i < 3; i++) {
+        await page.keyboard.press('Tab');
+        seen.push(
+          await page.evaluate(() => {
+            const e = document.activeElement;
+            const cs = getComputedStyle(e);
+            return {
+              t: e.textContent.trim() || e.id,
+              visible: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0,
+            };
+          }),
+        );
+      }
+      const names = seen.map((x) => x.t);
+      assert.ok(names.includes('Anteprima') && names.includes('Annulla'), names.join('|'));
+      assert.ok(
+        seen.every((x) => x.visible),
+        JSON.stringify(seen),
+      );
+      await page.keyboard.press('Escape');
+    });
+    await test('flusso: «+» → indirizzo → Anteprima → Aggiungi questa fonte → la fonte compare nel feed', async () => {
+      assert.equal(await cards(page).count(), 0);
+      await page.click('[data-act=add-source]');
+      await page.fill('#fs-url', 'https://news.example.cn/rss');
+      await page.click('#form-source [type=submit]');
+      await page.waitForSelector('[data-confirm-source]');
+      await page.getByRole('button', { name: 'Aggiungi questa fonte' }).click();
+      assert.equal(await page.locator('[data-sheet]').isVisible(), false);
+      assert.ok((await cards(page).count()) > 0);
+      assert.ok((await titles(page)).length > 0);
+      assert.equal(await focusedIsPlus(), true);
+    });
+    await test('funzione non pubblicata (404): messaggio chiaro, «Riprova», pannello aperto', async () => {
+      let notDeployedCalls = 0;
+      await context.route(`${FN}**`, (route) => {
+        notDeployedCalls += 1;
+        return route.fulfill({
+          status: 404,
+          headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+          body: JSON.stringify({ code: 'NOT_FOUND', message: 'Requested function was not found' }),
+        });
+      });
+      await page.click('[data-act=add-source]');
+      await page.fill('#fs-url', 'https://blog.example.tw/feed.xml');
+      await page.click('#form-source [type=submit]');
+      await page.waitForFunction(
+        () => document.querySelector('#form-source [data-error]').textContent,
+      );
+      assert.equal(
+        await page.locator('#form-source [data-error]').innerText(),
+        'La funzione dei feed non è ancora pubblicata su Supabase. Vedi Impostazioni › Dettagli da affinare, voce A1.',
+      );
+      assert.equal(await page.locator('[data-sheet]').isVisible(), true);
+      const retry = page.getByRole('button', { name: 'Riprova' });
+      assert.equal(await retry.isVisible(), true);
+      assert.equal(notDeployedCalls, 1);
+      await retry.click();
+      await page.waitForFunction(
+        () => document.querySelector('#form-source [type=submit]').textContent === 'Anteprima',
+      );
+      await page.waitForTimeout(100);
+      assert.equal(notDeployedCalls, 2, '«Riprova» rifà la richiesta');
+      assert.equal(await page.locator('[data-sheet]').isVisible(), true);
+      assert.equal(await page.getByRole('button', { name: 'Riprova' }).isVisible(), true);
+      assert.deepEqual(await axeScan(page), []);
+      await page.keyboard.press('Escape');
+    });
+    await context.close();
+  }
+  {
+    const { context, page } = await open(browser, { width: 768, height: 1024 });
+    await test('tablet: il pannello appare sopra il feed (non è un foglio fisso)', async () => {
+      await page.click('[data-act=add-source]');
+      const r = await page.evaluate(() => {
+        const sh = document.querySelector('[data-sheet]');
+        return {
+          pos: getComputedStyle(sh).position,
+          above:
+            sh.getBoundingClientRect().top <
+            document.querySelector('.feed-filters').getBoundingClientRect().top,
+        };
+      });
+      assert.deepEqual(r, { pos: 'static', above: true });
+      await page.keyboard.press('Escape');
+    });
+    await context.close();
+  }
+
   console.log('Accessibilità WCAG 2.2 AA (axe-core, controllo automatico)');
   for (const theme of ['dark', 'light']) {
     for (const [name, vp] of [
@@ -469,6 +601,8 @@ async function axeScan(page) {
         await page.fill('#fs-url', 'https://www.example.cn/world/42/');
         await page.click('#form-source [type=submit]');
         await page.waitForSelector('[data-use-feed]');
+        assert.deepEqual(await axeScan(page), []); // pannello della fonte aperto, con errore e feed trovati
+        await page.click('#form-source [data-cancel]');
         await page.click('[data-act=link]');
         await page.fill('#fl-url', 'https://www.example.cn/world/42/');
         await page.click('#form-link [type=submit]');

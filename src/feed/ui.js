@@ -24,6 +24,7 @@ import {
 } from './view.js';
 import { needsImage } from './thumbs.js';
 import { createTitlePinyin } from './pinyin.js';
+import { createSheet } from './sheet.js';
 
 const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 const TIME = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' });
@@ -36,6 +37,32 @@ const SUGGESTED = [
 ];
 
 const SKELETON = `
+  <div class="feed-head">
+    <button class="btn btn-primary feed-add" type="button" data-act="add-source" aria-label="Aggiungi una fonte" aria-expanded="false" aria-controls="sheet-source">
+      <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#plus" /></svg>
+    </button>
+    <button class="btn btn-secondary" type="button" data-act="refresh">Aggiorna</button>
+  </div>
+
+  <div class="feed-sheet" id="sheet-source" data-sheet role="dialog" aria-labelledby="fs-title" hidden>
+    <form class="feed-form" id="form-source" data-form="source" novalidate>
+      <h3 class="title" id="fs-title">Nuova fonte RSS</h3>
+      <div class="feed-field"><label for="fs-url">Indirizzo del feed</label>
+        <input id="fs-url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://esempio.cn/rss.xml" required /></div>
+      <div class="feed-field"><label for="fs-type">Tipologia</label>
+        <select id="fs-type" name="type"></select></div>
+      <div class="feed-actions-row">
+        <button class="btn btn-primary" type="submit">Anteprima</button>
+        <button class="btn btn-secondary" type="button" data-cancel>Annulla</button>
+      </div>
+      <div class="feed-error-box">
+        <p class="feed-error" role="alert" data-error></p>
+        <button class="btn btn-secondary" type="button" data-source-retry hidden>Riprova</button>
+      </div>
+      <div class="feed-preview" data-preview aria-live="polite" hidden></div>
+    </form>
+  </div>
+
   <p class="gloss feed-note" data-note hidden></p>
   <div class="feed-filters">
     <div class="feed-pills" role="group" aria-label="Filtra per tipologia" data-filters></div>
@@ -45,24 +72,9 @@ const SKELETON = `
   <details class="feed-tools" data-tools>
     <summary>Fonti e link</summary>
   <div class="feed-toolbar">
-    <button class="btn btn-secondary" type="button" data-act="source" aria-expanded="false" aria-controls="form-source">Aggiungi fonte RSS</button>
+    <button class="btn btn-secondary" type="button" data-act="source" aria-expanded="false" aria-controls="sheet-source">Aggiungi fonte RSS</button>
     <button class="btn btn-secondary" type="button" data-act="link" aria-expanded="false" aria-controls="form-link">Aggiungi un link</button>
-    <button class="btn btn-secondary" type="button" data-act="refresh">Aggiorna</button>
   </div>
-
-  <form class="feed-form" id="form-source" data-form="source" hidden novalidate>
-    <h3 class="title">Nuova fonte RSS</h3>
-    <div class="feed-field"><label for="fs-url">Indirizzo del feed</label>
-      <input id="fs-url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://esempio.cn/rss.xml" required /></div>
-    <div class="feed-field"><label for="fs-type">Tipologia</label>
-      <select id="fs-type" name="type"></select></div>
-    <div class="feed-actions-row">
-      <button class="btn btn-primary" type="submit">Anteprima</button>
-      <button class="btn btn-secondary" type="button" data-cancel>Annulla</button>
-    </div>
-    <p class="feed-error" role="alert" data-error></p>
-    <div class="feed-preview" data-preview aria-live="polite" hidden></div>
-  </form>
 
   <form class="feed-form" id="form-link" data-form="link" hidden novalidate>
     <h3 class="title">Nuovo link</h3>
@@ -438,17 +450,34 @@ export function initFeed({
 
   // ───────── Moduli ─────────
   const forms = { source: $('[data-form=source]'), link: $('[data-form=link]') };
-  function toggleForm(name, open) {
-    for (const [k, f] of Object.entries(forms)) {
-      const show = k === name && open;
-      f.hidden = !show;
-      $(`[data-act=${k}]`).setAttribute('aria-expanded', String(show));
+  // Il modulo della fonte sta in un pannello (foglio dal basso su telefono, sopra il feed su tablet): lo apre il «+» o «Aggiungi fonte RSS».
+  const sourceSheet = createSheet({
+    panel: $('[data-sheet]'),
+    primary: $('[data-act=add-source]'),
+    triggers: [$('[data-act=add-source]'), $('[data-act=source]')],
+    focusFirst: () => forms.source.elements.url.focus(),
+  });
+  host.addEventListener('keydown', (e) => sourceSheet.onKey(e)); // Esc chiude il pannello da qualsiasi punto del Feed
+  function toggleForm(name, open, from) {
+    if (name === 'source') {
+      if (open) sourceSheet.open(from);
+      else sourceSheet.close();
+      return;
     }
-    if (open) $('[data-tools]').open = true;
-    if (open) forms[name].querySelector('input').focus();
-    else if (name) $(`[data-act=${name}]`)?.focus();
+    if (open) sourceSheet.close(); // su telefono il pannello della fonte coprirebbe il modulo del link
+    forms.link.hidden = !open;
+    $('[data-act=link]').setAttribute('aria-expanded', String(open));
+    if (open) {
+      $('[data-tools]').open = true;
+      forms.link.querySelector('input').focus();
+    } else $('[data-act=link]').focus();
   }
-  const setError = (form, msg) => (form.querySelector('[data-error]').textContent = msg ?? '');
+  // Un errore della richiesta (retry = true) lascia il pannello aperto e offre «Riprova».
+  const setError = (form, msg, retry = false) => {
+    form.querySelector('[data-error]').textContent = msg ?? '';
+    const r = form.querySelector('[data-source-retry]');
+    if (r) r.hidden = !(retry && msg);
+  };
   const validUrl = (v) => {
     try {
       return ['http:', 'https:'].includes(new URL(v.trim()).protocol);
@@ -502,7 +531,7 @@ export function initFeed({
       prev.hidden = false;
       live(`Anteprima pronta: ${res.items.length} elementi.`);
     } catch (err) {
-      setError(f, err.message);
+      setError(f, err.message, Boolean(err.code));
       if (err.feeds?.length) {
         prev.replaceChildren(el('p', 'gloss', 'Ho trovato questi feed nella pagina:'));
         for (const found of err.feeds.slice(0, 4)) {
@@ -519,6 +548,7 @@ export function initFeed({
     }
   });
   forms.source.addEventListener('click', (e) => {
+    if (e.target.closest('[data-source-retry]')) forms.source.requestSubmit();
     const use = e.target.closest('[data-use-feed]');
     if (use) {
       forms.source.elements.url.value = use.dataset.useFeed;
@@ -542,6 +572,7 @@ export function initFeed({
       $('#fs-type').value = 'news';
       forms.source.querySelector('[data-preview]').hidden = true;
       sourcePreview = null;
+      setError(forms.source, '');
       toggleForm('source', false);
       renderAll();
       live(`Fonte aggiunta: ${feed.title}, ${items.length} elementi.`);
@@ -612,7 +643,12 @@ export function initFeed({
   // ───────── Comandi ─────────
   host.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'source' || act === 'link') toggleForm(act, forms[act].hidden);
+    if (act === 'add-source') sourceSheet.toggle($('[data-act=add-source]'));
+    if (act === 'source') {
+      $('[data-tools]').open = true;
+      sourceSheet.toggle($('[data-act=source]'));
+    }
+    if (act === 'link') toggleForm('link', forms.link.hidden);
     if (act === 'refresh') {
       const btn = $('[data-act=refresh]');
       btn.disabled = true;

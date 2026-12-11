@@ -10,16 +10,15 @@ export class FeedApiError extends Error {
 }
 
 const MESSAGES = {
-  not_configured:
-    'Manca la chiave pubblica del progetto: inseriscila in Impostazioni › Account e sincronizzazione (vedi docs/supabase-setup.md).',
-  network:
-    'Non riesco a raggiungere il servizio dei feed. Se la connessione funziona, la funzione `feed` su Supabase potrebbe non essere pubblicata o rifiutare questa app: vedi docs/supabase-setup.md §7.',
+  not_configured: 'Inserisci la chiave pubblica in Impostazioni › Account e sincronizzazione.',
+  network: 'Non riesco a raggiungere il servizio. Controlla la connessione e riprova.',
   offline: 'Sei offline: le fonti si aggiungono quando torna la connessione.',
   not_deployed:
-    'Il servizio dei feed non è pubblicato su Supabase: serve `supabase functions deploy feed` (docs/supabase-setup.md §7).',
+    'La funzione dei feed non è ancora pubblicata su Supabase. Vedi Impostazioni › Dettagli da affinare, voce A1.',
   unauthorized:
-    'Il servizio dei feed ha rifiutato la chiave pubblica. Controllala in Impostazioni › Account e sincronizzazione; con una chiave «sb_publishable_…» la funzione va pubblicata senza verifica JWT (docs/supabase-setup.md §7).',
-  not_a_feed: 'L’indirizzo non è un feed RSS o Atom.',
+    'La chiave pubblica non è valida. Controllala in Impostazioni › Account e sincronizzazione, poi salva. Vedi Dettagli da affinare, voce A2.',
+  not_a_feed:
+    'Questo indirizzo non sembra un feed RSS o Atom. Prova a incollare l’indirizzo del feed, non della pagina.',
   unsafe_url: 'Questo indirizzo non è ammesso.',
   bad_request: 'Indirizzo non valido.',
   timeout: 'Il sito non ha risposto in tempo.',
@@ -58,11 +57,12 @@ export function createFeedApi({
       throw new FeedApiError('not_deployed', MESSAGES.not_deployed); // il gateway: funzione inesistente
     if (!res.ok || !body?.ok) {
       const code = body?.error ?? 'fetch_failed';
-      throw new FeedApiError(
-        code,
-        MESSAGES[code] ?? body?.message ?? MESSAGES.fetch_failed,
-        body?.feeds ?? [],
-      );
+      // Indirizzo rifiutato (anche http, se privato o su una porta non ammessa): il motivo dato dalla funzione si aggiunge al messaggio.
+      const message =
+        code === 'unsafe_url' && body?.message
+          ? `${MESSAGES.unsafe_url} ${body.message}`
+          : (MESSAGES[code] ?? body?.message ?? MESSAGES.fetch_failed);
+      throw new FeedApiError(code, message, body?.feeds ?? []);
     }
     return body;
   }
