@@ -1,4 +1,5 @@
 // Client della funzione `feed`. Nessun segreto: usa l'indirizzo e la chiave pubblica «anon» di src/config.js.
+import { functionHeaders } from '../config-store.js';
 
 export class FeedApiError extends Error {
   constructor(code, message, feeds = []) {
@@ -11,8 +12,13 @@ export class FeedApiError extends Error {
 const MESSAGES = {
   not_configured:
     'Manca la chiave pubblica del progetto: inseriscila in Impostazioni › Account e sincronizzazione (vedi docs/supabase-setup.md).',
-  network: 'Non riesco a raggiungere il servizio dei feed. Controlla la connessione e riprova.',
-  unauthorized: 'Il servizio ha rifiutato la richiesta: controlla la chiave nella configurazione.',
+  network:
+    'Non riesco a raggiungere il servizio dei feed. Se la connessione funziona, la funzione `feed` su Supabase potrebbe non essere pubblicata o rifiutare questa app: vedi docs/supabase-setup.md §7.',
+  offline: 'Sei offline: le fonti si aggiungono quando torna la connessione.',
+  not_deployed:
+    'Il servizio dei feed non è pubblicato su Supabase: serve `supabase functions deploy feed` (docs/supabase-setup.md §7).',
+  unauthorized:
+    'Il servizio dei feed ha rifiutato la chiave pubblica. Controllala in Impostazioni › Account e sincronizzazione; con una chiave «sb_publishable_…» la funzione va pubblicata senza verifica JWT (docs/supabase-setup.md §7).',
   not_a_feed: 'L’indirizzo non è un feed RSS o Atom.',
   unsafe_url: 'Questo indirizzo non è ammesso.',
   bad_request: 'Indirizzo non valido.',
@@ -22,7 +28,11 @@ const MESSAGES = {
   upstream_status: 'Il sito ha risposto con un errore.',
 };
 
-export function createFeedApi({ config, fetchFn = (...a) => fetch(...a) }) {
+export function createFeedApi({
+  config,
+  fetchFn = (...a) => fetch(...a),
+  isOnline = () => globalThis.navigator?.onLine !== false,
+}) {
   const configured = Boolean(config.feedUrl && config.anonKey);
 
   async function call(params) {
@@ -30,13 +40,11 @@ export function createFeedApi({ config, fetchFn = (...a) => fetch(...a) }) {
     const url = `${config.feedUrl}?${new URLSearchParams(params)}`;
     let res;
     try {
-      res = await fetchFn(url, {
-        headers: config.anonKey
-          ? { authorization: `Bearer ${config.anonKey}`, apikey: config.anonKey }
-          : {},
-      });
+      res = await fetchFn(url, { headers: functionHeaders(config.anonKey) });
     } catch {
-      throw new FeedApiError('network', MESSAGES.network);
+      throw isOnline()
+        ? new FeedApiError('network', MESSAGES.network)
+        : new FeedApiError('offline', MESSAGES.offline);
     }
     let body = null;
     try {
@@ -46,6 +54,8 @@ export function createFeedApi({ config, fetchFn = (...a) => fetch(...a) }) {
     }
     if (res.status === 401 || res.status === 403)
       throw new FeedApiError('unauthorized', MESSAGES.unauthorized);
+    if (res.status === 404 && !body?.error)
+      throw new FeedApiError('not_deployed', MESSAGES.not_deployed); // il gateway: funzione inesistente
     if (!res.ok || !body?.ok) {
       const code = body?.error ?? 'fetch_failed';
       throw new FeedApiError(

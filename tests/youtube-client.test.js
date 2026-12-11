@@ -100,7 +100,7 @@ describe('client di ricerca', () => {
     expect(calls[0][0]).toBe(
       'https://p.supabase.co/functions/v1/youtube?q=%E4%BD%A0%E5%A5%BD&duration=short',
     );
-    expect(calls[0][1].headers).toEqual({ authorization: 'Bearer pub', apikey: 'pub' });
+    expect(calls[0][1].headers).toEqual({ apikey: 'pub' }); // chiave non JWT: niente Bearer
   });
   it('errori chiari: senza chiave, offline, rete, quota, rifiuto', async () => {
     const msg = async (config, fetchFn, isOnline) =>

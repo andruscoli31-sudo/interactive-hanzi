@@ -173,3 +173,8 @@ conflitti, aggiornamenti e deduplicazione.
   `hanzi-bridge` {v:1, focus, ts}; qui `src/bridge.js` mette la parola in primo piano nell'Approfondimento (pinyin e significati
   CC-CEDICT), toglie la chiave e `?q=`. Solo la parola passa tra le app. 8 test unitari, 7 verifiche e2e (`npm run e2e:bridge`).
   Aperto: prova su telefono reale; nell'app Android la chiave non è condivisa (vale solo `?q=`).
+- Correzione «non riesco ad aggiungere fonti RSS» (2026-12-11): la funzione `feed` era pubblicata con la verifica JWT del gateway,
+  che rifiuta le chiavi `sb_publishable_…` (non JWT) con 401 senza CORS → l'app vedeva «Non riesco a raggiungere il servizio dei feed».
+  Ora `supabase/config.toml` ha `verify_jwt = false` per `feed` e `youtube`, la funzione controlla da sé `APP_PUBLIC_KEY`, le origini
+  GitHub Pages e Android (`https://localhost`) sono sempre ammesse, l'app manda `Bearer` solo con chiavi JWT e distingue
+  funzione non pubblicata (404), chiave rifiutata e offline. Aperto: ripubblicare `supabase functions deploy feed` (e `youtube`).

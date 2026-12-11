@@ -257,9 +257,44 @@ describe('client della funzione', () => {
     expect(url.searchParams.get('url')).toBe('https://x.cn/rss?a=1');
     expect(url.searchParams.get('mode')).toBe('feed');
     expect(url.searchParams.get('type')).toBe('news');
-    expect(seen.init.headers.authorization).toBe('Bearer anon-pubblica');
+    expect(seen.init.headers).toEqual({ apikey: 'anon-pubblica' }); // chiave non JWT: niente Bearer
     await api.page('https://x.cn/a');
     expect(new URL(seen.u).searchParams.get('mode')).toBe('page');
+  });
+  it('chiave publishable: solo apikey; chiave anon JWT: anche Bearer', async () => {
+    let seen;
+    const fetchFn = async (u, init) => (
+      (seen = init.headers),
+      new Response(JSON.stringify({ ok: true, items: [] }))
+    );
+    await createFeedApi({
+      config: { ...cfg, anonKey: 'sb_publishable_abcdefghijklmnopqrstuv' },
+      fetchFn,
+    }).feed('https://x.cn/rss');
+    expect(seen).toEqual({ apikey: 'sb_publishable_abcdefghijklmnopqrstuv' });
+    await createFeedApi({ config: { ...cfg, anonKey: 'aaa.bbb.ccc' }, fetchFn }).feed('u');
+    expect(seen).toEqual({ apikey: 'aaa.bbb.ccc', authorization: 'Bearer aaa.bbb.ccc' });
+  });
+  it('funzione non pubblicata (404 del gateway) e rete assente: messaggi distinti', async () => {
+    const api404 = createFeedApi({
+      config: cfg,
+      fetchFn: async () =>
+        new Response(
+          JSON.stringify({ code: 'NOT_FOUND', message: 'Requested function was not found' }),
+          {
+            status: 404,
+          },
+        ),
+    });
+    await expect(api404.feed('u')).rejects.toMatchObject({ code: 'not_deployed' });
+    const offline = createFeedApi({
+      config: cfg,
+      isOnline: () => false,
+      fetchFn: async () => {
+        throw new TypeError('Failed to fetch');
+      },
+    });
+    await expect(offline.feed('u')).rejects.toMatchObject({ code: 'offline' });
   });
   it('errori: rete, autorizzazione, non è un feed (con i feed scoperti), risposta non JSON', async () => {
     const e = (fetchFn) => createFeedApi({ config: cfg, fetchFn });

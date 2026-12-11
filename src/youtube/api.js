@@ -1,4 +1,5 @@
 // Client della funzione `youtube` (ricerca). Nessuna chiave di YouTube qui: sta solo sul server.
+import { functionHeaders } from '../config-store.js';
 const MESSAGES = {
   not_configured:
     'La ricerca YouTube non è ancora attivata sul server (vedi docs/supabase-setup.md §8).',
@@ -43,7 +44,7 @@ export function createYouTubeApi({
         res = await fetchFn(
           `${url}?${new URLSearchParams({ q: query, ...(duration ? { duration } : {}) })}`,
           {
-            headers: { authorization: `Bearer ${config.anonKey}`, apikey: config.anonKey },
+            headers: functionHeaders(config.anonKey),
           },
         );
       } catch {

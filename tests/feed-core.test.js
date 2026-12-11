@@ -16,6 +16,8 @@ import {
   normalizeLanguage,
   toExcerpt,
   FeedError,
+  parseAllowedOrigins,
+  DEFAULT_ORIGINS,
 } from '../supabase/functions/_shared/feed-core.js';
 
 const fixture = (n) => readFileSync(`tests/fixtures/${n}`, 'utf8');
@@ -380,6 +382,44 @@ describe('gestore HTTP', () => {
       405,
     );
     expect((await call(d, 'url=https%3A%2F%2Fa.example.com%2F')).status).toBe(502); // 404 a monte
+  });
+  it('origini predefinite: GitHub Pages e app Android ammesse anche senza ALLOWED_ORIGINS', async () => {
+    const list = parseAllowedOrigins('');
+    expect(list).toEqual(DEFAULT_ORIGINS);
+    expect(parseAllowedOrigins(' https://a.example.org/ , https://localhost')).toEqual([
+      ...DEFAULT_ORIGINS,
+      'https://a.example.org',
+    ]);
+    const d = deps({}, { allowedOrigins: parseAllowedOrigins(undefined) });
+    for (const origin of ['https://andruscoli31-sudo.github.io', 'https://localhost']) {
+      const pre = await handleRequest(
+        new Request('https://fn.test/feed', { method: 'OPTIONS', headers: { origin } }),
+        d,
+      );
+      expect(pre.headers.get('access-control-allow-origin')).toBe(origin);
+      expect(pre.headers.get('access-control-allow-headers')).toContain('apikey');
+    }
+    const evil = await handleRequest(
+      new Request('https://fn.test/feed', {
+        method: 'OPTIONS',
+        headers: { origin: 'https://evil.example' },
+      }),
+      d,
+    );
+    expect(evil.headers.get('access-control-allow-origin')).toBeNull();
+  });
+  it('chiave pubblica richiesta (APP_PUBLIC_KEY): apikey o Bearer, 401 con CORS se manca', async () => {
+    const d = deps({ [FEED]: { body: fixture('news.rss') } }, { requireKey: 'sb_publishable_x' });
+    const qs = `url=${encodeURIComponent(FEED)}`;
+    const origin = 'https://app.example.org';
+    const no = await call(d, qs, { headers: { origin } });
+    expect(no.status).toBe(401);
+    expect(no.headers.get('access-control-allow-origin')).toBe(origin);
+    expect((await no.json()).error).toBe('unauthorized');
+    expect((await call(d, qs, { headers: { apikey: 'sb_publishable_x' } })).status).toBe(200);
+    expect(
+      (await call(d, qs, { headers: { authorization: 'Bearer sb_publishable_x' } })).status,
+    ).toBe(200);
   });
   it('preflight CORS e errore interno senza dettagli', async () => {
     const d = deps({});
