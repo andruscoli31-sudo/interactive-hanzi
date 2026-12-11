@@ -215,6 +215,7 @@ conflitti, aggiornamenti e deduplicazione.
 - Impostazioni › «Dettagli da affinare» (2026-12-11, `docs/settings.md`): lista di attività a carico dell'utente (A1–A8: ripubblicare `feed`, chiave pubblica nell'app, ruotare la chiave segreta,
   migrazioni, GitHub Pages, funzione `youtube`, reinstallare l'APK, prova su telefono reale), salvata solo sul dispositivo (`ih.todos`), con data, «Dettagli», «Copia comando» ed eliminazione con conferma.
   Test: 640 unitari, `npm run e2e:todos` (6).
-- FASE 6 (bozze visibili in Hanzi, repository `hanzi`): **BLOCCATA** (2026-12-11). Condizione di blocco non soddisfatta: la Tappa 2 (lettura di `lexical_items` da Hanzi) non è fatta né in `docs/sync.md`
-  («non ancora fatta») né nel codice di `hanzi` (`origin/main` @ `1bb1fd8`: nessun riferimento a `lexical_items`). Nessun branch né PR aperti su `hanzi`. Da sbloccare: Tappa 2 (con ok esplicito di Andrea e PR dedicata), poi FASE 6
-  (data, tag, categoria e traduzione italiana vs inglese provvisorio nelle Bozze di Hanzi; i campi sono già in `drafts.extra` e `lexical_items.extra.hanzi`, nessuna migrazione necessaria salvo diversa decisione).
+- FASE 6 + Tappa 2 (2026-12-11, `docs/sync.md`): sbloccata da Andrea. Lavoro nel repository `hanzi`, PR #2 (branch `feature/tappa-2-lexical-items`), **non unita**: il merge lo decide Andrea. Hanzi legge `lexical_items` e `drafts` in sola
+  lettura e porta nelle Bozze le parole inviate (data e ora di creazione, categoria, tag, traduzione italiana distinta dall'inglese provvisorio), chiave naturale caratteri + pinyin senza toni, nessun doppione, lapidi rispettate.
+  Nessuna modifica allo schema condiviso; `schemaVersion` di Hanzi 13 (campi facoltativi) con backup e test di migrazione. Test in Hanzi: 131 unitari, 151 verifiche e2e. Aperto: provare con il progetto Supabase reale (RLS), telefono reale;
+  `legacy_card_id` non riscritto (un solo scrittore per dato).

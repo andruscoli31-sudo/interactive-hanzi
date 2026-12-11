@@ -33,7 +33,9 @@ di dizionario → `lexical_items` (una sola parola per zh + lettura, `legacy_car
 colonna in `extra.hanzi`); voci senza lettura o significato → bozze (`legacy_id`). Le voci cancellate in Hanzi (`D.del`)
 sono escluse. Idempotente. Hanzi non viene modificato.
 
-## Cosa deve fare Hanzi SRS (Tappa 2, non ancora fatta: il repository `hanzi` è in sola lettura)
+## Cosa deve fare Hanzi SRS (Tappa 2: fatta in una PR aperta su `hanzi` (#2, branch `feature/tappa-2-lexical-items`), non ancora unita a `main`)
+
+> Stato 2026-12-11: la PR fa leggere a Hanzi `lexical_items` e `drafts` in sola lettura (`ihImport`) e porta nelle Bozze le parole inviate (`extra.hanzi`), con chiave naturale caratteri + pinyin senza toni, senza doppioni. Hanzi non scrive nulla nel database condiviso, quindi `legacy_card_id` non viene riscritto. `schemaVersion` di Hanzi 12 → 13 (campi facoltativi, backup e test di migrazione). Il merge lo decide Andrea.
 
 Per vedere nelle sue liste le parole salvate qui, Hanzi deve leggere `lexical_items` (non eliminate), collegare lo
 stato di ripasso con `legacy_card_id` (o creare la carta e scrivere `legacy_card_id`), e può mostrare il contesto da
