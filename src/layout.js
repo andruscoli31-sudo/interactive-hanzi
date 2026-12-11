@@ -3,16 +3,17 @@
 
 export const BREAKPOINTS = { tablet: 640, desktop: 1100 };
 
-/** phone: una schermata alla volta · tablet: Feed + pannelli laterali · desktop: tre colonne. */
+/** phone: < 640 · tablet: 640–1099 (anche verticale) · desktop: ≥ 1100 (tablet orizzontale e desktop). */
 export function layoutFor(width) {
   if (width >= BREAKPOINTS.desktop) return 'desktop';
   if (width >= BREAKPOINTS.tablet) return 'tablet';
   return 'phone';
 }
 
-export const TABLET_QUERY = `(min-width: ${BREAKPOINTS.tablet}px) and (max-width: ${BREAKPOINTS.desktop - 1}px)`;
+export const DESKTOP_QUERY = `(min-width: ${BREAKPOINTS.desktop}px)`;
 
-/** Su tablet Raccolte e Approfondimento sono pannelli laterali sopra il Feed. */
-export function isSidePanel(layout, area) {
-  return layout === 'tablet' && area !== 'feed';
-}
+/** Il rail a sinistra compare solo da 1100 px; sotto c'è la barra in basso (telefono e tablet verticale). */
+export const navStyleFor = (width) => (layoutFor(width) === 'desktop' ? 'rail' : 'bar');
+
+/** Dal tablet in orizzontale la trascrizione sta a destra del player; sotto sta sotto il player. */
+export const transcriptSideFor = (width) => (layoutFor(width) === 'desktop' ? 'right' : 'below');

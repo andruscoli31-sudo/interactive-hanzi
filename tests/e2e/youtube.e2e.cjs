@@ -85,11 +85,10 @@ async function test(name, fn) {
       problems.push(`console: ${m.text()}`),
   );
   page.on('pageerror', (e) => problems.push(`pageerror: ${e}`));
-  await page.goto(PAGE + '#feed');
+  await page.goto(PAGE + '#ricerca');
 
-  console.log('Ricerca YouTube');
+  console.log('Ricerca YouTube (scheda «YouTube» di Ricerca)');
   await test('la ricerca mostra titolo, canale, data e durata; chiamata con la sola chiave pubblica', async () => {
-    await page.click('[data-yt] summary');
     await page.getByLabel('Cosa vuoi guardare?').fill('中文 新闻');
     await page.getByRole('button', { name: 'Cerca', exact: true }).click();
     await page.waitForSelector('[data-yt-list] .feed-card');
@@ -141,8 +140,7 @@ async function test(name, fn) {
   });
   await test('quota esaurita: messaggio in italiano, nessun risultato', async () => {
     mode = 'quota';
-    await page.goto(PAGE + '#feed');
-    await page.click('[data-yt] summary');
+    await page.goto(PAGE + '#ricerca');
     await page.getByLabel('Cosa vuoi guardare?').fill('altro');
     await page.getByRole('button', { name: 'Cerca', exact: true }).click();
     await page.waitForFunction(() =>

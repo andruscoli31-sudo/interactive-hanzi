@@ -131,7 +131,7 @@ const stored = (page, key) =>
   {
     const { context, page } = await open(browser, 'desktop');
     await test('sette sezioni nell’ordine del brief, titolo «Impostazioni»', async () => {
-      assert.equal(await page.locator('#h-feed').innerText(), 'Impostazioni');
+      assert.equal(await page.locator('#h-impostazioni').innerText(), 'Impostazioni');
       const titles = await page.locator('.set-section > .title').allInnerTexts();
       assert.deepEqual(titles, [
         'Aspetto',
@@ -144,10 +144,10 @@ const stored = (page, key) =>
       ]);
       assert.match(await page.title(), /^Impostazioni/);
     });
-    await test('si raggiunge dall’icona in alto e si torna al Feed', async () => {
-      await page.getByRole('link', { name: '‹ Torna al Feed' }).click();
+    await test('si raggiunge dalla barra di navigazione e si torna al Feed', async () => {
+      await page.click('[data-nav=feed]');
       assert.equal(await page.locator('#h-feed').innerText(), 'Feed');
-      await page.getByRole('link', { name: 'Impostazioni' }).click();
+      await page.click('[data-nav=impostazioni]');
       assert.match(page.url(), /#impostazioni$/);
       assert.equal(await page.locator('#settings-host').isVisible(), true);
     });
@@ -247,10 +247,10 @@ const stored = (page, key) =>
       assert.equal(await page.locator('[data-list] .feed-card').count(), 2);
       await page.goto(PAGE + '#impostazioni');
       await pick(page, 'types', 'news');
-      await page.getByRole('link', { name: '‹ Torna al Feed' }).click();
+      await page.click('[data-nav=feed]');
       assert.equal(await page.locator('[data-list] .feed-card').count(), 1);
       assert.equal(await page.getByRole('button', { name: /^Notizie/ }).count(), 0);
-      await page.getByRole('link', { name: 'Impostazioni' }).click();
+      await page.click('[data-nav=impostazioni]');
       for (const t of ['video', 'music', 'text', 'other']) await pick(page, 'types', t);
       await pick(page, 'types', 'blog');
       assert.match(
@@ -272,7 +272,7 @@ const stored = (page, key) =>
     });
     await test('«Per te»: compare con il motivo e il punteggio spiegato; il motivo sparisce senza l’interesse', async () => {
       await pick(page, 'types', 'news'); // la tipologia disattivata prima torna visibile
-      await page.getByRole('link', { name: '‹ Torna al Feed' }).click();
+      await page.click('[data-nav=feed]');
       const box = page.locator('.feed-foryou');
       assert.equal(await box.isVisible(), true);
       assert.match(await box.innerText(), /parla di «storia», uno dei tuoi interessi \(\+4\)/);
@@ -281,11 +281,11 @@ const stored = (page, key) =>
       await box.locator('summary').click();
       assert.match(await box.innerText(), /Nessun modello di apprendimento automatico/);
       assert.deepEqual(await axeScan(page), []);
-      await page.getByRole('link', { name: 'Impostazioni' }).click();
+      await page.click('[data-nav=impostazioni]');
       await pick(page, 'interests', 'storia');
-      await page.getByRole('link', { name: '‹ Torna al Feed' }).click();
+      await page.click('[data-nav=feed]');
       assert.doesNotMatch(await page.locator('.feed-foryou').innerText(), /storia/);
-      await page.getByRole('link', { name: 'Impostazioni' }).click();
+      await page.click('[data-nav=impostazioni]');
       await pick(page, 'interests', 'storia');
     });
     await test('fonti: disattiva (sparisce dal feed), riattiva, rimuovi con conferma', async () => {
@@ -344,7 +344,7 @@ const stored = (page, key) =>
       );
       assert.equal(await root(fresh.page, 'accent'), 'violet');
       assert.equal((await stored(fresh.page, 'ih.library')).saves.length, 2);
-      await fresh.page.getByRole('link', { name: '‹ Torna al Feed' }).click();
+      await fresh.page.click('[data-nav=feed]');
       assert.equal(await fresh.page.locator('[data-list] .feed-card').count(), 2);
       await fresh.page.goto(PAGE + '#raccolte');
       await fresh.page.waitForSelector('#library-app .lib-tabs');

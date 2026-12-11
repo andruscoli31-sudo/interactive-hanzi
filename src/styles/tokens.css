@@ -85,7 +85,9 @@
   --size-panel: 420px;
   --size-header: 56px; /* barra superiore */
   --size-nav: 64px; /* barra di navigazione in basso */
-  --size-rail: 280px; /* colonna Raccolte (desktop) */
+  --size-rail: 192px; /* rail di navigazione a sinistra (da 1100 px) */
+  --safe-top: env(safe-area-inset-top, 0px); /* sotto la Dynamic Island / notch */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --size-side: 360px; /* colonna/pannello Approfondimento e pannelli laterali */
 
   /* Movimento */

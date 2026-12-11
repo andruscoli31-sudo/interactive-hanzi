@@ -34,7 +34,8 @@ html[data-pinyin='off'] .pinyin {
   display: none;
 }
 
-/* ───────── Struttura ───────── */
+/* ───────── Struttura ─────────
+   Tutto ciò che si tocca sta sotto --safe-top (Dynamic Island/notch) e sopra --safe-bottom. */
 .app {
   min-height: 100dvh;
   display: grid;
@@ -44,12 +45,13 @@ html[data-pinyin='off'] .pinyin {
   position: sticky;
   top: 0;
   z-index: 3;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: var(--size-header);
-  padding: var(--space-2) var(--space-4);
+  min-height: calc(var(--size-header) + var(--safe-top));
+  padding: calc(var(--space-2) + var(--safe-top)) var(--space-4) var(--space-2);
   background: var(--bg-surface);
   border-bottom: var(--border-width-1) solid var(--border-default);
 }
@@ -66,10 +68,10 @@ html[data-pinyin='off'] .pinyin {
 }
 .app-main {
   min-width: 0;
-  padding-bottom: calc(var(--size-nav) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--size-nav) + var(--safe-bottom));
 }
 
-/* ───────── Telefono: una schermata alla volta ───────── */
+/* ───────── Telefono e tablet verticale: una vista alla volta, barra in basso ───────── */
 .panel {
   display: none;
   box-sizing: border-box;
@@ -85,15 +87,16 @@ html[data-pinyin='off'] .pinyin {
 .panel-head .title {
   margin: 0;
 }
-.panel-close {
-  display: none;
-  text-decoration: none;
-}
-.app[data-area='raccolte'] [data-panel='raccolte'],
 .app[data-area='feed'] [data-panel='feed'],
-.app[data-area='approfondimento'] [data-panel='approfondimento'] {
+.app[data-area='raccolte'] [data-panel='raccolte'],
+.app[data-area='ricerca'] [data-panel='ricerca'],
+.app[data-area='impostazioni'] [data-panel='impostazioni'] {
   display: block;
   animation: view-in var(--motion-view) var(--ease-out);
+}
+/* Approfondimento: solo mentre si legge e si è toccata una parola (le regole di posizione sono in reader.css). */
+.panel[data-panel='approfondimento'] {
+  display: none;
 }
 @keyframes view-in {
   from {
@@ -109,105 +112,55 @@ html[data-pinyin='off'] .pinyin {
   left: 0;
   z-index: 4;
   display: flex;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom);
   background: var(--bg-surface);
   border-top: var(--border-width-1) solid var(--border-default);
 }
-.scrim {
-  display: none;
-}
 
-/* ───────── Tablet: il Feed resta, Raccolte e Approfondimento sono pannelli laterali ───────── */
+/* Tablet (640–1099 px, anche verticale): stessa barra in basso e stesse viste; contenuto più largo. */
 @media (min-width: 640px) {
   .panel {
-    display: block;
     padding: var(--space-6);
-    animation: none;
   }
-  /* L'animazione di ingresso è solo per le schermate del telefono: qui anche il Feed la perde. */
   .app[data-area] [data-panel] {
     animation: none;
   }
-  .panel:not([data-panel='feed']) {
-    position: fixed;
-    top: var(--size-header);
-    bottom: calc(var(--size-nav) + env(safe-area-inset-bottom));
-    z-index: 2;
-    width: min(var(--size-side), 90vw);
-    overflow-y: auto;
-    visibility: hidden;
-    background: var(--bg-surface);
-    transition:
-      transform var(--motion-side) var(--ease-out),
-      visibility 0s linear var(--motion-side);
-  }
-  .panel[data-panel='raccolte'] {
-    left: 0;
-    border-right: var(--border-width-1) solid var(--border-default);
-    transform: translateX(-100%);
-  }
-  .panel[data-panel='approfondimento'] {
-    right: 0;
-    border-left: var(--border-width-1) solid var(--border-default);
-    transform: translateX(100%);
-  }
-  .app[data-area='raccolte'] [data-panel='raccolte'],
-  .app[data-area='approfondimento'] [data-panel='approfondimento'] {
-    visibility: visible;
-    transform: none;
-    transition-delay: 0s;
-  }
-  .panel-close {
-    display: inline-flex;
-  }
-  .scrim {
-    position: fixed;
-    inset: var(--size-header) 0 calc(var(--size-nav) + env(safe-area-inset-bottom));
-    z-index: 1;
-    display: block;
-    background: var(--bg-scrim);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--motion-small) var(--ease-out);
-  }
-  .app:is([data-area='raccolte'], [data-area='approfondimento']) .scrim {
-    opacity: 1;
-    pointer-events: auto;
-  }
 }
 
-/* ───────── Desktop: tre colonne affiancate, senza barra in basso ───────── */
+/* ───────── Da 1100 px (tablet in orizzontale, desktop): rail a sinistra, contenuto al centro ───────── */
 @media (min-width: 1100px) {
   .app {
     height: 100dvh;
+    grid-template-columns: var(--size-rail) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .app-header {
+    grid-column: 1 / -1;
+  }
+  .app-nav {
+    position: static;
+    grid-row: 2;
+    grid-column: 1;
+    flex-direction: column;
+    align-content: start;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-2);
+    overflow-y: auto;
+    border-top: 0;
+    border-right: var(--border-width-1) solid var(--border-default);
   }
   .app-main {
+    grid-row: 2;
+    grid-column: 2;
     display: grid;
-    grid-template-columns: var(--size-rail) minmax(0, 1fr) var(--size-side);
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
     padding-bottom: 0;
+    overflow: hidden;
   }
-  .panel,
-  .panel:not([data-panel='feed']),
-  .panel[data-panel='raccolte'],
-  .panel[data-panel='approfondimento'] {
-    position: static;
-    width: auto;
+  .panel {
+    min-height: 0;
     overflow-y: auto;
-    visibility: visible;
-    transform: none;
-    transition: none;
-  }
-  .panel[data-panel='raccolte'] {
-    background: var(--bg-surface);
-  }
-  .panel[data-panel='approfondimento'] {
-    background: var(--bg-surface);
-  }
-  .panel-close,
-  .app-nav,
-  .scrim {
-    display: none;
   }
 }
 

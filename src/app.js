@@ -1,5 +1,5 @@
-// Collegamento al DOM: navigazione tra le tre aree, gestione del focus, pulsante pinyin.
-import { AREAS, APP_NAME, createPrefs, parseRoute, titleFor } from './state.js';
+// Collegamento al DOM: navigazione tra le quattro viste (Feed, Raccolte, Ricerca, Impostazioni), focus, pulsante pinyin.
+import { AREAS, createPrefs, parseRoute, titleFor } from './state.js';
 import { createReader } from './reader/reader.js';
 import { createReaderPrefs } from './media/modes.js';
 import { createRepo } from './library/repo.js';
@@ -14,7 +14,7 @@ import {
   contentFromFiles,
   setYouTubeResolver,
 } from './reader/catalog.js';
-import { TABLET_QUERY } from './layout.js';
+import { initSearch } from './search/ui.js';
 import { isNativeApp, openExternal } from './platform.js';
 import { initLibrary } from './library/ui.js';
 import { buildContext, recommend } from './recommend/score.js';
@@ -42,12 +42,16 @@ export function initApp(win = window) {
   const root = doc.documentElement;
   const app = doc.querySelector('.app');
   const prefs = createPrefs(win.localStorage);
+  try {
+    win.history.scrollRestoration = 'manual'; // lo scorrimento di ogni vista lo gestisce l'app (render)
+  } catch {
+    /* non supportato: nessun danno */
+  }
   const pinyinBtn = doc.getElementById('pinyin-toggle');
   const navLinks = [...doc.querySelectorAll('[data-nav]')];
   const panels = Object.fromEntries(
     AREAS.map((a) => [a, doc.querySelector(`[data-panel="${a}"]`)]),
   );
-  const isSide = () => win.matchMedia(TABLET_QUERY).matches;
 
   const settings = createSettings(win.localStorage);
   const readerPrefs = createReaderPrefs(win.localStorage);
@@ -99,32 +103,34 @@ export function initApp(win = window) {
     fetchFn: (...a) => win.fetch(...a),
     isOnline: () => win.navigator.onLine !== false,
   });
-  initYouTube({
-    doc,
-    host: doc.getElementById('youtube-app'),
-    api: ytApi,
-    isInFeed: (r) => feedStore.data.items.some((i) => videoIdFromUrl(i.url) === r.id),
-    onOpen: (r) => {
-      ytStore.remember(r.id, { title: r.title, channel: r.channel });
-      go(`leggi/${contentIdFor(r.id)}`);
-    },
-    onAddToFeed: (r) => {
-      ytStore.remember(r.id, { title: r.title, channel: r.channel });
-      addManualItem(feedStore, {
-        title: r.title,
-        url: `https://www.youtube.com/watch?v=${r.id}`,
-        canonical_url: `https://www.youtube.com/watch?v=${r.id}`,
-        excerpt: r.excerpt,
-        type: 'video',
-        language: 'zh-Hans',
-        published_at: r.published_at,
-      });
-      feed.renderAll();
-    },
-  });
+  const mountYouTube = (host) =>
+    initYouTube({
+      doc,
+      host,
+      api: ytApi,
+      isInFeed: (r) => feedStore.data.items.some((i) => videoIdFromUrl(i.url) === r.id),
+      onOpen: (r) => {
+        ytStore.remember(r.id, { title: r.title, channel: r.channel });
+        go(`leggi/${contentIdFor(r.id)}`);
+      },
+      onAddToFeed: (r) => {
+        ytStore.remember(r.id, { title: r.title, channel: r.channel });
+        addManualItem(feedStore, {
+          title: r.title,
+          url: `https://www.youtube.com/watch?v=${r.id}`,
+          canonical_url: `https://www.youtube.com/watch?v=${r.id}`,
+          excerpt: r.excerpt,
+          type: 'video',
+          language: 'zh-Hans',
+          published_at: r.published_at,
+        });
+        feed.renderAll();
+      },
+    });
   // I consigli seguono salvataggi e impostazioni.
   doc.addEventListener('ih:library-changed', () => feed.renderAll());
   const library = initLibrary({ doc, host: doc.getElementById('library-app'), repo });
+  initSearch({ doc, host: doc.getElementById('search-app'), repo, mountYouTube });
   const offline = createOffline({ win, native: isNativeApp(win) });
   const offlineBadge = doc.querySelector('[data-offline]');
   const updateBtn = doc.querySelector('[data-update]');
@@ -140,7 +146,10 @@ export function initApp(win = window) {
   if (!offline.state().online) offlineBadge.textContent = 'Offline';
   updateBtn.addEventListener('click', () => offline.applyUpdate());
   offline.subscribe(() => {
-    if (!settingsHost.hidden && !settingsHost.contains(doc.activeElement?.closest?.('input')))
+    if (
+      app.dataset.area === 'impostazioni' &&
+      !settingsHost.contains(doc.activeElement?.closest?.('input'))
+    )
       settingsView?.render();
   });
   offline.start();
@@ -158,14 +167,16 @@ export function initApp(win = window) {
     win,
     onStatus: () => {
       // Non si ridisegna mentre l'utente scrive in un campo.
-      if (!settingsHost.hidden && !settingsHost.contains(doc.activeElement?.closest?.('input')))
+      if (
+        app.dataset.area === 'impostazioni' &&
+        !settingsHost.contains(doc.activeElement?.closest?.('input'))
+      )
         settingsView?.render();
     },
   });
   const feedHome = doc.getElementById('feed-home');
   const readerHost = doc.getElementById('reader-host');
   const settingsHost = doc.getElementById('settings-host');
-  const feedTitle = doc.getElementById('h-feed');
   const notice = (() => {
     try {
       const n = win.sessionStorage.getItem('ih.notice');
@@ -197,8 +208,17 @@ export function initApp(win = window) {
     },
   });
   let current = null;
-  let currentView = null;
-  let openId = null; // contenuto aperto nel lettore (resta aperto se si visitano le altre aree)
+  let openId = null; // contenuto aperto nel lettore (resta aperto se si visitano le altre viste)
+
+  // Scorrimento per vista: si salva uscendo e si ripristina rientrando (Feed compreso, anche dal lettore).
+  const scroll = new Map();
+  const scroller = () =>
+    win.matchMedia('(min-width: 1100px)').matches ? panels[current] : win.document.scrollingElement;
+  const scrollKey = (area, reading) => `${area}${reading ? '/lettore' : ''}`;
+  let shownKey = null;
+  const saveScroll = () => {
+    if (shownKey && current) scroll.set(shownKey, scroller()?.scrollTop ?? 0);
+  };
 
   // deferFocus: per indietro/avanti e hash digitato il browser azzera il focus dopo i nostri gestori.
   function showReader(contentId, startMs = null) {
@@ -219,31 +239,22 @@ export function initApp(win = window) {
   }
 
   function render(route, { moveFocus, deferFocus = false }) {
-    const { area, contentId, view } = route;
+    const { area, contentId } = route;
+    saveScroll();
     library.showWord(route.wordId ?? null);
-    const previous = current;
     current = area;
-    currentView = view;
     if (contentId) showReader(contentId, route.startMs);
-    else if (area === 'feed' && openId && view !== 'settings') {
-      reader.close();
-      openId = null;
-    } else if (view === 'settings' && openId) {
+    else if (area === 'feed' && openId) {
       reader.close();
       openId = null;
     }
     const reading = openId !== null;
-    const inSettings = view === 'settings';
-    app.dataset.view = inSettings ? 'settings' : reading ? 'reader' : 'home';
-    feedHome.hidden = reading || inSettings;
+    app.dataset.view = reading ? 'reader' : 'home';
+    feedHome.hidden = reading;
     readerHost.hidden = !reading;
-    settingsHost.hidden = !inSettings;
-    if (inSettings) settingsHost.querySelector('[data-focus-settings]');
-    feedTitle.textContent = inSettings ? 'Impostazioni' : 'Feed';
     app.dataset.area = area;
-    doc.title = inSettings
-      ? `Impostazioni · ${APP_NAME}`
-      : reading && area === 'feed'
+    doc.title =
+      reading && area === 'feed'
         ? `${findContent(openId)?.title ?? 'Lettore'} · Interactive Hanzi`
         : titleFor(area);
     for (const link of navLinks) {
@@ -252,25 +263,26 @@ export function initApp(win = window) {
     }
     // Il lettore sposta da sé il focus sul titolo quando ha caricato il contenuto.
     if (moveFocus && !(contentId && area === 'feed')) {
-      // Chiusura di un pannello laterale: il focus torna al comando che lo aveva aperto.
-      const closing = previous && previous !== 'feed' && area === 'feed' && isSide();
-      const target = closing
-        ? navLinks.find((l) => l.dataset.nav === previous)
-        : panels[area].querySelector('[data-focus]');
+      const target = panels[area].querySelector('[data-focus]');
       const focus = () => target?.focus({ preventScroll: true });
       if (deferFocus) win.setTimeout(focus, 0);
       else focus();
     }
+    shownKey = scrollKey(area, reading);
+    const y = scroll.get(shownKey) ?? 0;
+    const el = scroller();
+    if (el) el.scrollTop = y;
   }
 
-  // Navigazione da comando (voce, link, velo, Escape): aggiorna subito indirizzo e stato.
+  // Navigazione da comando (voce, link): aggiorna subito indirizzo e stato.
   // pushState e non location.hash: la navigazione verso il frammento sposterebbe o azzererebbe il focus.
-  // 'home' = torna all'elenco (chiude il lettore); 'feed' = torna al Feed, e al lettore se è aperto.
+  // 'home' = torna all'elenco del Feed (chiude il lettore). 'feed' dalla barra: se si è già nel Feed torna all'elenco,
+  // da un'altra vista riporta al lettore se è aperto.
   function go(target) {
     const hash =
       target === 'home'
         ? '#feed'
-        : target === 'feed' && openId
+        : target === 'feed' && openId && current !== 'feed'
           ? `#leggi/${openId}`
           : `#${target.replace(/^#/, '')}`;
     if (win.location.hash !== hash) win.history.pushState(null, '', hash);
@@ -289,7 +301,6 @@ export function initApp(win = window) {
     if (
       route.area !== current ||
       route.contentId !== openId ||
-      route.view !== currentView ||
       (route.wordId ?? null) !== library.wordId()
     ) {
       render(route, { moveFocus: true, deferFocus: true });
@@ -311,20 +322,14 @@ export function initApp(win = window) {
     const link = e.target.closest('a[data-go]');
     if (link) {
       e.preventDefault();
-      // Il pannello Approfondimento aperto sul lettore si chiude senza lasciare il lettore.
-      if (link.closest('[data-panel="approfondimento"]') && app.dataset.lex === 'open') {
-        reader.closeLex(true);
-        return;
-      }
       go(link.dataset.go);
     }
-    if (e.target.closest('[data-scrim]')) go('feed');
   });
 
   doc.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && app.dataset.lex === 'open' && current === 'feed') {
       reader.closeLex(true);
-    } else if (e.key === 'Escape' && isSide() && current !== 'feed') go('feed');
+    }
   });
 
   pinyinBtn.addEventListener('click', () => {

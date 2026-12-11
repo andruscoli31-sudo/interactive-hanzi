@@ -95,10 +95,6 @@ export function initSettingsView({
   function render(focusSelector) {
     const s = settings.get();
     const root = h('div', 'set');
-    const back = h('a', 'btn btn-secondary', '‹ Torna al Feed', { href: '#feed' });
-    back.dataset.go = 'home';
-    root.append(back);
-
     root.append(
       section(
         'aspetto',

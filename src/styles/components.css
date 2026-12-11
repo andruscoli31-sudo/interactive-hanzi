@@ -619,6 +619,27 @@
   outline-offset: calc(var(--border-width-2) * -1);
 }
 
+/* Rail a sinistra (da 1100 px): stessa voce, in riga; l'indicatore di selezione passa dal bordo alto a quello sinistro. */
+@media (min-width: 1100px) {
+  .nav-item {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: var(--size-target);
+    padding: var(--space-2) var(--space-4);
+    border-top: 0;
+    border-left: var(--border-width-2) solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-ui);
+  }
+  .nav-item:is([aria-current='page'], .is-selected) {
+    border-top-color: transparent;
+    border-left-color: var(--color-accent-ink);
+    background: var(--bg-hover);
+  }
+}
+
 /* ───────── Schermata vuota ───────── */
 .empty-state {
   display: grid;

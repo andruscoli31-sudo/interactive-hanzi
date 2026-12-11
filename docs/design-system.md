@@ -59,7 +59,11 @@ Le dimensioni sono in `rem`: la dimensione del testo regolabile dall'utente scal
 - Raggi: `--radius-sm/md/lg/xl` = 5, 9, 13, 18 px.
 - Spaziatura (multipli di 4): `--space-1/2/3/4/6/8/12` = 4, 8, 12, 16, 24, 32, 48 px.
 - Icone lineari 18 / 20 px (`--icon-sm/md`), tratto 1,75; sprite in `src/design/icons.svg`.
-- Area di tocco minima dei controlli: 44 px (`--size-target`); filter pill 36 px.
+- Area di tocco minima dei controlli: 44 px (`--size-target`); filter pill 36 px (nel Feed 44 px).
+- Safe area: `--safe-top` / `--safe-bottom` (= `env(safe-area-inset-*)`, 0 dove non esiste). La barra superiore aggiunge `--safe-top`, la barra
+  in basso `--safe-bottom`; ogni elemento `position: fixed` in alto deve usare `--safe-top` (lo verifica `tests/state.test.js`).
+- Misure di struttura: `--size-header` 56 px, `--size-nav` 64 px (barra in basso), `--size-rail` 192 px (rail a sinistra da 1100 px),
+  `--size-side` 360 px (colonna/cassetto della parola e trascrizione a destra).
 
 ## 4. Movimento
 

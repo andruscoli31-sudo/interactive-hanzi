@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Hanzi – mockup major update</title>
+<style>
+  :root{
+    --bg:#09090B; --surface:#111114; --elev:#19191E; --border:#29292F;
+    --lime:#C6FF00; --cyan:#00D9FF; --magenta:#FF3DAB; --violet:#A78BFA; --orange:#FF9F43;
+    --t1:#F4F4F5; --t2:#A1A1AA; --t3:#71717A;
+    --r5:5px; --r9:9px; --r13:13px; --r18:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#050506;color:var(--t1);font-family:Inter,"Geist",system-ui,sans-serif;padding:32px 24px 48px}
+  h1{font-family:Geist,Inter,sans-serif;font-size:26px;margin:0 0 4px}
+  .lede{color:var(--t2);margin:0 0 28px;font-size:14px;max-width:720px}
+  h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);margin:40px 0 14px;font-weight:600}
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+  figure{margin:0}
+  figcaption{font-size:12px;color:var(--t3);margin-top:10px;font-family:"IBM Plex Mono",monospace}
+
+  /* Telefono 390x844 */
+  .phone{width:390px;height:844px;background:var(--bg);border:1px solid var(--border);border-radius:44px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:5}
+  .status{height:54px;flex:none}
+  .topbar{padding:6px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .topbar .ttl{font-family:Geist,Inter,sans-serif;font-weight:650;font-size:20px}
+  .pinyin-btn{font-size:12px;border:1px solid var(--lime);color:var(--lime);border-radius:var(--r9);padding:6px 10px;background:transparent;font-weight:600}
+  .body{flex:1;overflow:hidden;position:relative}
+  .tabbar{height:72px;flex:none;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding-bottom:12px}
+  .tab{font-size:11px;color:var(--t3);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .tab i{display:block;width:22px;height:22px;border-radius:7px;border:1.5px solid currentColor}
+  .tab.on{color:var(--lime)}
+  .tab.on i{background:var(--lime);border-color:var(--lime)}
+
+  .pills{display:flex;gap:8px;padding:0 16px 12px;overflow:hidden;white-space:nowrap}
+  .pill{font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--border);color:var(--t2);background:var(--surface)}
+  .pill.on{background:var(--lime);color:#09090B;border-color:var(--lime);font-weight:600}
+
+  /* Feed Pinterest a colonne */
+  .masonry{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px;align-items:start}
+  .card{background:var(--elev);border:1px solid var(--border);border-radius:var(--r13);overflow:hidden;margin-bottom:0}
+  .thumb{position:relative;display:flex;align-items:flex-end;padding:10px;color:#09090B;font-weight:600;font-size:12px}
+  .thumb .kind{position:absolute;top:8px;left:8px;background:rgba(9,9,11,.75);color:var(--t1);font-size:10px;padding:3px 7px;border-radius:999px}
+  .thumb .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:rgba(9,9,11,.7);display:flex;align-items:center;justify-content:center;color:var(--t1);font-size:14px}
+  .thumb .zh{font-family:"Noto Sans SC",sans-serif;font-size:22px;color:#09090B;line-height:1.1}
+  .cbody{padding:9px 10px 11px}
+  .cbody .zhs{font-family:"Noto Sans SC",sans-serif;font-size:14px;line-height:1.35;color:var(--t1)}
+  .cbody .py{font-family:Inter,sans-serif;font-size:11px;color:var(--t2);margin-top:2px}
+  .cbody .meta{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--t3);margin-top:6px}
+  .c-news .thumb{background:linear-gradient(160deg,var(--cyan),#0a4a55)}
+  .c-video .thumb{background:linear-gradient(160deg,var(--magenta),#4a0f2e)}
+  .c-blog .thumb{background:linear-gradient(160deg,var(--violet),#2e2459)}
+  .c-music .thumb{background:linear-gradient(160deg,var(--orange),#4d2e0e)}
+  .c-news .thumb .zh,.c-blog .thumb .zh,.c-music .thumb .zh,.c-video .thumb .zh{color:#09090B}
+  .c-news .thumb{color:#09090B}
+  .pinterest-hint{font-size:11px;color:var(--t3);text-align:center;padding:12px 16px 0}
+
+  /* Dettaglio contenuto (schermata in-app) */
+  .detail-player{height:200px;background:#000;position:relative;display:flex;align-items:center;justify-content:center}
+  .detail-player .bar{position:absolute;left:12px;right:12px;bottom:10px;height:3px;background:var(--border);border-radius:3px}
+  .detail-player .bar b{display:block;height:3px;width:38%;background:var(--magenta);border-radius:3px}
+  .detail-player .ctl{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:18px}
+  .back{position:absolute;top:10px;left:12px;background:rgba(9,9,11,.75);border-radius:999px;padding:6px 11px;font-size:12px;color:var(--t1);border:1px solid var(--border)}
+  .dmeta{padding:14px 16px 6px}
+  .dmeta .src{font-size:11px;color:var(--t3);font-family:"IBM Plex Mono",monospace}
+  .dmeta h3{font-family:"Noto Sans SC",sans-serif;font-size:18px;margin:4px 0 2px;line-height:1.3}
+  .dmeta .py{font-size:13px;color:var(--t2)}
+  .seg{margin:0 16px 14px;display:flex;gap:6px}
+  .seg span{flex:1;text-align:center;font-size:12px;padding:8px 0;border-radius:var(--r9);border:1px solid var(--border);color:var(--t2)}
+  .seg span.on{border-color:var(--lime);color:var(--lime)}
+  .tx{padding:0 16px;font-family:"Noto Sans SC",sans-serif;font-size:18px;line-height:2.1;color:var(--t1)}
+  .tx .w{padding:2px 1px;border-radius:5px}
+  .tx .w.sel{background:rgba(198,255,0,.18);color:var(--lime);box-shadow:inset 0 -2px 0 var(--lime)}
+  .tx ruby rt{font-family:Inter,sans-serif;font-size:10px;color:var(--t2)}
+  .actions{display:flex;gap:8px;padding:12px 16px}
+  .btn{flex:1;font-size:13px;padding:11px 8px;border-radius:var(--r9);border:1px solid var(--border);background:var(--elev);color:var(--t1);text-align:center;font-weight:600}
+  .btn.primary{background:var(--lime);color:#09090B;border-color:var(--lime)}
+
+  /* Pannello lessicale (bottom sheet) */
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);border-radius:var(--r18) var(--r18) 0 0;padding:12px 16px 18px;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+  .sheet .grab{width:38px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 10px}
+  .sheet .big{font-family:"Noto Sans SC",sans-serif;font-size:28px}
+  .sheet .py{font-size:15px;color:var(--lime);font-weight:600}
+  .sheet .def{font-size:14px;color:var(--t2);margin:6px 0 10px}
+  .sheet .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .sheet .tag{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(167,139,250,.15);color:var(--violet)}
+  .sheet .tag.c{background:rgba(0,217,255,.14);color:var(--cyan)}
+  .sheet .ex{font-size:12px;color:var(--t3);margin-bottom:12px}
+
+  /* Raccolte */
+  .coll{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+  .crow{display:flex;align-items:center;gap:12px;background:var(--elev);border:1px solid var(--border);border-radius:var(--r13);padding:10px}
+  .cover{width:52px;height:52px;border-radius:var(--r9);flex:none}
+  .crow b{font-size:14px;display:block}
+  .crow small{font-size:11px;color:var(--t3);font-family:"IBM Plex Mono",monospace}
+  .seg2{display:flex;gap:6px;padding:0 16px 12px}
+  .seg2 span{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);color:var(--t2)}
+  .seg2 span.on{background:var(--elev);color:var(--t1);border-color:var(--t3)}
+
+  /* Tablet orizzontale 1180x820 con trascrizione a destra */
+  .tablet{width:1180px;height:820px;background:var(--bg);border:1px solid var(--border);border-radius:28px;overflow:hidden;display:grid;grid-template-columns:190px 1fr 340px;position:relative}
+  .tside{background:var(--surface);border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;gap:14px}
+  .tside .ttl{font-family:Geist,Inter,sans-serif;font-weight:650;font-size:16px}
+  .tside .nav{font-size:13px;color:var(--t2);padding:8px 10px;border-radius:var(--r9)}
+  .tside .nav.on{background:rgba(198,255,0,.12);color:var(--lime)}
+  .tmain{display:flex;flex-direction:column;min-width:0}
+  .tplayer{height:430px;background:#000;position:relative;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border)}
+  .tplayer .ctl{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .tplayer .barw{position:absolute;left:18px;right:18px;bottom:16px;height:4px;background:rgba(255,255,255,.2);border-radius:4px}
+  .tplayer .barw b{display:block;width:42%;height:4px;background:var(--magenta);border-radius:4px}
+  .tplayer .sub{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-family:"Noto Sans SC",sans-serif;font-size:22px;color:#fff;text-shadow:0 1px 3px #000}
+  .tinfo{padding:18px 22px;flex:1}
+  .tinfo h3{font-family:"Noto Sans SC",sans-serif;font-size:22px;margin:0 0 4px}
+  .tinfo .src{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--t3)}
+  .tinfo p{font-size:14px;color:var(--t2);line-height:1.5;max-width:620px}
+  .tright{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+  .tright .hd{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .tright .hd b{font-size:14px}
+  .tright .lst{padding:10px 12px;overflow:hidden;flex:1}
+  .line{border-radius:var(--r9);padding:10px 10px;margin-bottom:6px;border:1px solid transparent}
+  .line .zhl{font-family:"Noto Sans SC",sans-serif;font-size:17px;line-height:1.7}
+  .line .pyl{font-size:12px;color:var(--t3)}
+  .line.active{border-color:var(--lime);background:rgba(198,255,0,.07)}
+  .line.active::before{content:"▶ ";color:var(--lime);font-size:11px}
+  .line .zhl .w.sel{background:rgba(198,255,0,.2);color:var(--lime);border-radius:4px}
+  .tfoot{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px}
+  .tfoot .btn{padding:9px 6px;font-size:12px}
+  .toast{position:absolute;right:360px;top:70px;background:var(--elev);border:1px solid var(--lime);color:var(--t1);border-radius:var(--r9);padding:10px 12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .selpop{position:absolute;background:var(--elev);border:1px solid var(--border);border-radius:var(--r9);padding:6px;display:flex;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .selpop span{font-size:12px;padding:6px 9px;border-radius:var(--r5);color:var(--t1)}
+  .selpop span.on{background:var(--lime);color:#09090B;font-weight:600}
+
+  .note{font-size:12px;color:var(--t3);max-width:820px;margin-top:10px;line-height:1.5}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 0}
+  .legend span{font-size:11px;padding:4px 9px;border-radius:999px;color:#09090B;font-weight:600}
+</style>
+</head>
+<body>
+
+<h1>Interactive Hanzi – mockup del major update</h1>
+<p class="lede">Rendering di verifica della nuova struttura: feed in-app a colonne stile Pinterest, apertura del contenuto dentro l'app, lettore con trascrizione a destra (tablet), pannello lessicale, raccolte. Colori dal design system: lime come accento dominante, funzioni semantiche (audio, musica, approfondimento, avvisi) solo dove servono. Le miniature sono segnaposto colorati: nell'app reali verranno dalle fonti.</p>
+
+<h2>1 · Feed in-app (telefono)</h2>
+<div class="row">
+  <figure>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="status"></div>
+      <div class="topbar"><span class="ttl">Feed</span><button class="pinyin-btn">拼 Pinyin</button></div>
+      <div class="pills">
+        <span class="pill on">Tutto (48)</span><span class="pill">Video (12)</span><span class="pill">Notizie (15)</span><span class="pill">Blog (9)</span><span class="pill">Musica (7)</span>
+      </div>
+      <div class="body">
+        <div class="masonry">
+          <div class="card c-news"><div class="thumb" style="height:150px"><span class="kind">Notizie</span><span class="zh">中文<br>新闻</span></div><div class="cbody"><div class="zhs">今天天气很好</div><div class="py">jīntiān tiānqì hěn hǎo</div><div class="meta">BBC 中文 · 11 dic</div></div></div>
+          <div class="card c-video"><div class="thumb" style="height:200px"><span class="kind">Video</span><span class="play">▶</span></div><div class="cbody"><div class="zhs">我们去喝茶吧</div><div class="py">wǒmen qù hē chá ba</div><div class="meta">YouTube · 4:12</div></div></div>
+          <div class="card c-blog"><div class="thumb" style="height:120px"><span class="kind">Blog</span><span class="zh">日记</span></div><div class="cbody"><div class="zhs">我的一天</div><div class="py">wǒ de yì tiān</div><div class="meta">Blog · 9 dic</div></div></div>
+          <div class="card c-music"><div class="thumb" style="height:170px"><span class="kind">Musica</span><span class="play">♪</span></div><div class="cbody"><div class="zhs">夜空中最亮的星</div><div class="py">yèkōng zhōng zuì liàng de xīng</div><div class="meta">Canzone · 3:48</div></div></div>
+          <div class="card c-news"><div class="thumb" style="height:135px"><span class="kind">Notizie</span><span class="zh">天气</span></div><div class="cbody"><div class="zhs">周末的计划</div><div class="py">zhōumò de jìhuà</div><div class="meta">DW 中文 · 10 dic</div></div></div>
+          <div class="card c-video"><div class="thumb" style="height:145px"><span class="kind">Video</span><span class="play">▶</span></div><div class="cbody"><div class="zhs">学习汉字的方法</div><div class="py">xuéxí Hànzì de fāngfǎ</div><div class="meta">YouTube · 7:30</div></div></div>
+        </div>
+        <p class="pinterest-hint">Scorri per vedere altro · tocca una card per aprire il contenuto</p>
+      </div>
+      <div class="tabbar">
+        <div class="tab on"><i></i>Feed</div><div class="tab"><i></i>Raccolte</div><div class="tab"><i></i>Ricerca</div><div class="tab"><i></i>Impostazioni</div>
+      </div>
+    </div>
+    <figcaption>Feed a colonne: anteprima di titolo, pinyin, fonte e tipologia. Barra in basso, lontana dalla Dynamic Island.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="status"></div>
+      <div class="topbar"><span class="back" style="position:static">‹ Feed</span><button class="pinyin-btn">拼 Pinyin</button></div>
+      <div class="body" style="overflow:hidden">
+        <div class="detail-player" style="height:190px"><span class="ctl">❚❚</span><div class="bar"><b></b></div></div>
+        <div class="dmeta">
+          <div class="src">YouTube · 7:30 · Interactive Hanzi</div>
+          <h3>学习汉字的方法</h3>
+          <div class="py">xuéxí Hànzì de fāngfǎ</div>
+        </div>
+        <div class="seg"><span class="on">Trascrizione</span><span>Ripetizione</span><span>Note</span></div>
+        <div class="tx">
+          <ruby>学习<rt>xuéxí</rt></ruby><ruby>汉字<rt>Hànzì</rt></ruby>的<ruby class="w sel">方法<rt>fāngfǎ</rt></ruby>，<ruby>我们<rt>wǒmen</rt></ruby>先看<ruby>例子<rt>lìzi</rt></ruby>。<br>
+          <ruby>每天<rt>měitiān</rt></ruby>写<ruby>十个<rt>shí gè</rt></ruby>字，<ruby>慢慢<rt>mànmàn</rt></ruby>就<ruby>会<rt>huì</rt></ruby>了。
+        </div>
+        <div class="actions"><span class="btn">Apri su YouTube</span><span class="btn primary">Aggiungi alle bozze</span></div>
+      </div>
+      <div class="sheet" style="bottom:72px;border-radius:var(--r18) var(--r18) 0 0">
+        <div class="grab"></div>
+        <div class="big">方法</div>
+        <div class="py">fāngfǎ</div>
+        <div class="def">method; way; approach (CC-CEDICT)</div>
+        <div class="tags"><span class="tag">Approfondimento</span><span class="tag c">Audio sincronizzato</span></div>
+        <div class="ex">Frase: 学习汉字的方法 · Aggiungi come parola con contesto</div>
+      </div>
+      <div class="tabbar">
+        <div class="tab on"><i></i>Feed</div><div class="tab"><i></i>Raccolte</div><div class="tab"><i></i>Ricerca</div><div class="tab"><i></i>Impostazioni</div>
+      </div>
+    </div>
+    <figcaption>Apertura in-app: player in alto, trascrizione sotto, tocco su una parola apre il pannello lessicale.</figcaption>
+  </figure>
+</div>
+
+<h2>2 · Lettore con trascrizione a destra (tablet orizzontale)</h2>
+<div class="tablet">
+  <div class="tside">
+    <div class="ttl">Interactive Hanzi</div>
+    <div class="nav on">Feed</div>
+    <div class="nav">Raccolte</div>
+    <div class="nav">Ricerca</div>
+    <div class="nav">Impostazioni</div>
+  </div>
+  <div class="tmain">
+    <div class="tplayer">
+      <span class="ctl">❚❚</span>
+      <div class="sub">学习汉字的方法</div>
+      <div class="barw"><b></b></div>
+    </div>
+    <div class="tinfo">
+      <div class="src">YouTube · 7:30 · Canale: Hanzi Diary</div>
+      <h3>学习汉字的方法</h3>
+      <p>Il video è in pausa al secondo 1:42. Clicca una frase nella trascrizione per riprodurla da lì, oppure seleziona parti di frase per inviarle alle bozze.</p>
+    </div>
+  </div>
+  <div class="tright">
+    <div class="hd"><b>Trascrizione</b><span class="pill" style="font-size:11px">拼 Pinyin</span></div>
+    <div class="lst">
+      <div class="line"><div class="zhl">每天写十个字，慢慢就会了。</div><div class="pyl">měitiān xiě shí gè zì, mànmàn jiù huì le</div></div>
+      <div class="line active"><div class="zhl"><span class="w">学习</span><span class="w sel">汉字</span>的<span class="w">方法</span>，我们先看例子。</div><div class="pyl">xuéxí Hànzì de fāngfǎ, wǒmen xiān kàn lìzi.</div></div>
+      <div class="line"><div class="zhl">这个词是什么意思？</div><div class="pyl">zhège cí shì shénme yìsi?</div></div>
+      <div class="line"><div class="zhl">我们一起练习发音。</div><div class="pyl">wǒmen yìqǐ liànxí fāyīn.</div></div>
+      <div class="line"><div class="zhl">下一课我们学习声调。</div><div class="pyl">xià yí kè wǒmen xuéxí shēngdiào.</div></div>
+    </div>
+    <div class="tfoot"><span class="btn">Riproduci frase</span><span class="btn primary">Invia alle bozze</span></div>
+  </div>
+  <div class="selpop" style="left:770px;top:520px"><span class="on">Invia frase alle bozze</span><span>Cerca parola</span></div>
+  <div class="toast">✓ Frase aggiunta alle bozze</div>
+</div>
+<p class="note">Su tablet orizzontale: colonna di navigazione, player, trascrizione a destra come su YouTube. Selezione di una frase con il pop-up «Invia alle bozze»; conferma discreta con il toast.</p>
+
+<h2>3 · Raccolte stile Pinterest (telefono)</h2>
+<div class="row">
+  <figure>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="status"></div>
+      <div class="topbar"><span class="ttl">Raccolte</span><button class="pinyin-btn">拼 Pinyin</button></div>
+      <div class="seg2"><span class="on">Salvati</span><span>Bozze</span><span>Cartelle</span></div>
+      <div class="body">
+        <div class="coll">
+          <div class="crow"><div class="cover" style="background:linear-gradient(135deg,var(--cyan),#0a4a55)"></div><div><b>Notizie di dicembre</b><small>12 elementi · BBC 中文</small></div></div>
+          <div class="crow"><div class="cover" style="background:linear-gradient(135deg,var(--magenta),#4a0f2e)"></div><div><b>Video da rivedere</b><small>7 elementi · YouTube</small></div></div>
+          <div class="crow"><div class="cover" style="background:linear-gradient(135deg,var(--orange),#4d2e0e)"></div><div><b>Canzoni</b><small>4 elementi · musica</small></div></div>
+          <div class="crow"><div class="cover" style="background:var(--lime)"></div><div><b>Parole della settimana</b><small>23 parole · Hanzi SRS</small></div></div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab"><i></i>Feed</div><div class="tab on"><i></i>Raccolte</div><div class="tab"><i></i>Ricerca</div><div class="tab"><i></i>Impostazioni</div>
+      </div>
+    </div>
+    <figcaption>Raccolte come card con copertine, filtri e schede: Salvati, Bozze, Cartelle.</figcaption>
+  </figure>
+</div>
+
+<h2>Legenda colori</h2>
+<div class="legend">
+  <span style="background:var(--lime)">Lime: azioni e selezioni</span>
+  <span style="background:var(--cyan)">Ciano: audio e sincronizzazione</span>
+  <span style="background:var(--magenta)">Magenta: musica e video</span>
+  <span style="background:var(--violet)">Viola: approfondimento</span>
+  <span style="background:var(--orange)">Arancio: avvisi e musica</span>
+</div>
+<p class="note">Da confermare: palette scelta alla fine con i mockup; i colori mostrati sono quelli esistenti del design system. Nella visualizzazione reale le card useranno miniature delle fonti quando disponibili.</p>
+
+</body>
+</html>

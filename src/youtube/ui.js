@@ -5,6 +5,7 @@ import { formatDuration } from './api.js';
 const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function initYouTube({ doc, host, api, onOpen, onAddToFeed, isInFeed = () => false }) {
+  // Scheda «YouTube» di Ricerca: lo stato (chiave o funzione non pubblicata) è sempre scritto in chiaro.
   const h = (tag, cls, text, attrs = {}) => {
     const n = doc.createElement(tag);
     if (cls) n.className = cls;
@@ -12,8 +13,7 @@ export function initYouTube({ doc, host, api, onOpen, onAddToFeed, isInFeed = ()
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
     return n;
   };
-  const box = h('details', 'feed-sources yt-search', null, { 'data-yt': '' });
-  box.append(h('summary', null, 'Cerca su YouTube'));
+  const box = h('div', 'yt-search', null, { 'data-yt': '' });
   const form = h('form', 'feed-form yt-form', null, { novalidate: '' });
   const q = h('input', null, null, {
     id: 'yt-q',
@@ -37,7 +37,7 @@ export function initYouTube({ doc, host, api, onOpen, onAddToFeed, isInFeed = ()
   f2.append(h('label', null, 'Durata', { for: 'yt-dur' }), dur);
   const go = h('button', 'btn btn-primary', 'Cerca', { type: 'submit' });
   form.append(f1, f2, go);
-  const note = h('p', 'gloss', '', { 'data-yt-note': '' });
+  const note = h('p', 'gloss feed-note', '', { 'data-yt-note': '', role: 'status' });
   const live = h('p', 'gloss', '', { role: 'status', 'data-yt-status': '' });
   const error = h('p', 'feed-error', '', { role: 'alert', 'data-yt-error': '' });
   const list = h('ul', 'feed-list', null, {
@@ -60,7 +60,10 @@ export function initYouTube({ doc, host, api, onOpen, onAddToFeed, isInFeed = ()
 
   const refreshNote = () => {
     note.textContent = api.available ? '' : api.reason();
+    note.hidden = api.available;
     go.disabled = !api.available;
+    q.disabled = !api.available;
+    dur.disabled = !api.available;
   };
   refreshNote();
 
@@ -139,5 +142,5 @@ export function initYouTube({ doc, host, api, onOpen, onAddToFeed, isInFeed = ()
     }
   });
 
-  return { refreshNote, open: () => (box.open = true) };
+  return { refreshNote };
 }

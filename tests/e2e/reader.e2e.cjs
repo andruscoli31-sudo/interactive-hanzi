@@ -18,6 +18,7 @@ const VIEWPORTS = {
   phone: { width: 390, height: 844 },
   tablet: { width: 834, height: 1112 },
   desktop: { width: 1280, height: 800 },
+  landscape: { width: 1180, height: 820 }, // tablet orizzontale: rail + trascrizione a destra
 };
 
 async function open(browser, vp, hash = '#leggi/demo', { theme } = {}) {
@@ -427,10 +428,11 @@ async function axeScan(page) {
         true,
       );
     });
-    await test('voce Approfondimento: riproduzione continua; Feed riporta al lettore', async () => {
-      await page.click('[data-nav=approfondimento]');
+    await test('visitare un’altra vista (Ricerca): riproduzione continua; Feed riporta al lettore', async () => {
+      await page.click('[data-nav=ricerca]');
       await page.waitForTimeout(300);
       assert.equal((await media(page)).paused, false);
+      assert.equal(await visible(page, '[data-panel=approfondimento]'), false);
       await page.click('[data-nav=feed]');
       assert.match(page.url(), /#leggi\/demo$/);
       assert.equal(await visible(page, '.reader'), true);
@@ -457,11 +459,55 @@ async function axeScan(page) {
         text.x + text.width <= side.x + 1,
         `testo fino a ${text.x + text.width}, cassetto da ${side.x}`,
       );
-      assert.equal(
-        await page.evaluate(() => getComputedStyle(document.querySelector('.scrim')).opacity),
-        '0',
-      );
       assert.equal((await media(page)).paused, false);
+    });
+    await context.close();
+  }
+
+  console.log('Tablet verticale 834×1112: trascrizione sotto il player');
+  {
+    const { context, page } = await open(browser, 'tablet');
+    await test('player in alto, trascrizione sotto, a tutta larghezza (non a lato)', async () => {
+      const m = await page.locator('.reader-media').boundingBox();
+      const t = await page.locator('.reader-text').boundingBox();
+      assert.ok(t.y >= m.y + m.height - 2, `media fino a ${m.y + m.height}, testo da ${t.y}`);
+      assert.ok(Math.abs(m.x - t.x) < 2 && Math.abs(m.width - t.width) < 2);
+    });
+    await test('senza una parola toccata il pannello della parola non c’è', async () => {
+      assert.equal(await visible(page, '[data-panel=approfondimento]'), false);
+    });
+    await context.close();
+  }
+
+  console.log('Tablet orizzontale 1180×820: rail, player a sinistra, trascrizione a destra');
+  {
+    const { context, page } = await open(browser, 'landscape');
+    await test('rail a sinistra, player e trascrizione affiancati (trascrizione a destra)', async () => {
+      const rail = await page.locator('.app-nav').boundingBox();
+      const m = await page.locator('.reader-media').boundingBox();
+      const t = await page.locator('.reader-text').boundingBox();
+      assert.equal(Math.round(rail.width), 192);
+      assert.ok(m.x >= rail.x + rail.width, 'player dopo il rail');
+      assert.ok(t.x >= m.x + m.width - 2, `player fino a ${m.x + m.width}, trascrizione da ${t.x}`);
+      assert.equal(Math.round(t.width), 360);
+      assert.ok(Math.abs(t.y - m.y) < 80, `stessa altezza: ${m.y} / ${t.y}`);
+    });
+    await test('toccare una parola apre una colonna a destra; il lettore resta leggibile', async () => {
+      await page.locator('.word').first().click();
+      await page.waitForTimeout(500);
+      const side = await page.locator('[data-panel=approfondimento]').boundingBox();
+      const m = await page.locator('.reader-media').boundingBox();
+      assert.equal(Math.round(side.x + side.width), 1180);
+      assert.equal(Math.round(side.width), 360);
+      assert.ok(m.x + m.width <= side.x + 1);
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        true,
+      );
+    });
+    await test('Escape chiude il pannello e la colonna sparisce', async () => {
+      await page.keyboard.press('Escape');
+      assert.equal(await visible(page, '[data-panel=approfondimento]'), false);
     });
     await context.close();
   }

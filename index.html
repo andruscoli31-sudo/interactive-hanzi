@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="src/styles/feed.css" />
     <link rel="stylesheet" href="src/styles/library.css" />
     <link rel="stylesheet" href="src/styles/settings.css" />
+    <link rel="stylesheet" href="src/styles/search.css" />
     <script>
       /* Evita il lampo del pinyin prima che l'app si avvii. Stessa chiave di src/state.js. */
       try {
@@ -39,6 +40,7 @@
     <a class="skip-link" href="#feed" data-go="feed">Vai al contenuto</a>
 
     <div class="app" data-area="feed">
+      <!-- In alto solo titolo e Pinyin, sotto la safe area (--safe-top): nessun comando vicino alla Dynamic Island. -->
       <header class="app-header">
         <p class="app-brand">
           <span class="app-brand-mark" lang="zh-Hans" aria-hidden="true">字</span>Interactive Hanzi
@@ -49,30 +51,16 @@
           <button class="btn btn-secondary" id="pinyin-toggle" type="button" aria-pressed="true">
             Pinyin
           </button>
-          <a class="ctrl" href="#impostazioni" data-go="impostazioni" aria-label="Impostazioni">
-            <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#settings" /></svg>
-          </a>
         </div>
       </header>
 
       <div class="app-main">
-        <aside class="panel" id="raccolte" data-panel="raccolte" aria-labelledby="h-raccolte">
-          <div class="panel-head">
-            <h2 class="title" id="h-raccolte" tabindex="-1" data-focus>Raccolte</h2>
-            <a class="ctrl panel-close" href="#feed" data-go="feed" aria-label="Chiudi Raccolte">
-              <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#close" /></svg>
-            </a>
-          </div>
-          <div id="library-app"></div>
-        </aside>
-
         <main class="panel" id="feed" data-panel="feed" aria-labelledby="h-feed">
           <div class="panel-head">
             <h2 class="title" id="h-feed" tabindex="-1" data-focus>Feed</h2>
           </div>
           <div id="feed-home">
             <div id="feed-app"></div>
-            <div id="youtube-app"></div>
             <section class="feed-demo" aria-labelledby="h-demo">
               <h3 class="title" id="h-demo">Prova il lettore</h3>
               <div class="feed-actions">
@@ -104,10 +92,37 @@
               </div>
             </section>
           </div>
+          <div id="detail-host" hidden></div>
           <div id="reader-host" hidden></div>
-          <div id="settings-host" hidden></div>
         </main>
 
+        <section class="panel" id="raccolte" data-panel="raccolte" aria-labelledby="h-raccolte">
+          <div class="panel-head">
+            <h2 class="title" id="h-raccolte" tabindex="-1" data-focus>Raccolte</h2>
+          </div>
+          <div id="library-app"></div>
+        </section>
+
+        <section class="panel" id="ricerca" data-panel="ricerca" aria-labelledby="h-ricerca">
+          <div class="panel-head">
+            <h2 class="title" id="h-ricerca" tabindex="-1" data-focus>Ricerca</h2>
+          </div>
+          <div id="search-app"></div>
+        </section>
+
+        <section
+          class="panel"
+          id="impostazioni"
+          data-panel="impostazioni"
+          aria-labelledby="h-impostazioni"
+        >
+          <div class="panel-head">
+            <h2 class="title" id="h-impostazioni" tabindex="-1" data-focus>Impostazioni</h2>
+          </div>
+          <div id="settings-host"></div>
+        </section>
+
+        <!-- Approfondimento: non è una vista né sta nella barra. Compare solo toccando una parola nel lettore. -->
         <aside
           class="panel"
           id="approfondimento"
@@ -116,25 +131,6 @@
         >
           <div class="panel-head">
             <h2 class="title" id="h-approfondimento" tabindex="-1" data-focus>Approfondimento</h2>
-            <a
-              class="ctrl panel-close"
-              href="#feed"
-              data-go="feed"
-              aria-label="Chiudi Approfondimento"
-            >
-              <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#close" /></svg>
-            </a>
-          </div>
-          <div id="lex-empty">
-            <div class="empty-state">
-              <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#book" /></svg>
-              <h3>Nessuna parola selezionata</h3>
-              <p>
-                Tocca una parola in un testo o in una trascrizione per vedere pinyin, significato ed
-                esempi. Per esempio:
-              </p>
-              <p class="hanzi" lang="zh-Hans">你好 <span class="pinyin">nǐ hǎo</span></p>
-            </div>
           </div>
           <div id="lex-host"></div>
           <p class="gloss attribution">
@@ -152,25 +148,23 @@
         </aside>
       </div>
 
-      <div class="scrim" data-scrim aria-hidden="true"></div>
-
+      <!-- Barra in basso (< 1100 px) oppure rail a sinistra (≥ 1100 px): stesse quattro voci. -->
       <nav class="app-nav" aria-label="Sezioni">
-        <a class="nav-item" href="#raccolte" data-go="raccolte" data-nav="raccolte">
-          <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#folder" /></svg>
-          Raccolte
-        </a>
         <a class="nav-item" href="#feed" data-go="feed" data-nav="feed" aria-current="page">
           <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#feed" /></svg>
           Feed
         </a>
-        <a
-          class="nav-item"
-          href="#approfondimento"
-          data-go="approfondimento"
-          data-nav="approfondimento"
-        >
-          <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#book" /></svg>
-          Approfondimento
+        <a class="nav-item" href="#raccolte" data-go="raccolte" data-nav="raccolte">
+          <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#folder" /></svg>
+          Raccolte
+        </a>
+        <a class="nav-item" href="#ricerca" data-go="ricerca" data-nav="ricerca">
+          <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#search" /></svg>
+          Ricerca
+        </a>
+        <a class="nav-item" href="#impostazioni" data-go="impostazioni" data-nav="impostazioni">
+          <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#settings" /></svg>
+          Impostazioni
         </a>
       </nav>
     </div>

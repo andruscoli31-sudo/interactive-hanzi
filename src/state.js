@@ -1,11 +1,14 @@
 // Stato di navigazione e preferenze dell'app: logica pura, senza DOM (testata in tests/state.test.js).
 
-export const AREAS = ['raccolte', 'feed', 'approfondimento'];
+// Quattro viste, nell'ordine della barra/rail. Approfondimento NON è una vista: è il pannello della parola
+// (compare solo toccando una parola nel lettore, vedi src/reader/reader.js).
+export const AREAS = ['feed', 'raccolte', 'ricerca', 'impostazioni'];
 export const DEFAULT_AREA = 'feed';
 export const LABELS = {
-  raccolte: 'Raccolte',
   feed: 'Feed',
-  approfondimento: 'Approfondimento',
+  raccolte: 'Raccolte',
+  ricerca: 'Ricerca',
+  impostazioni: 'Impostazioni',
 };
 export const APP_NAME = 'Interactive Hanzi';
 
@@ -22,7 +25,7 @@ export function areaFromHash(hash) {
 
 /**
  * '#leggi/demo' → { area:'feed', contentId:'demo' }; '#leggi/demo@19000' aggiunge startMs (riapre al punto salvato);
- * '#impostazioni' → { area:'feed', view:'settings' }; altrimenti { area, contentId:null }.
+ * altrimenti { area, contentId:null }.
  */
 export function parseRoute(hash) {
   const h = String(hash ?? '');
@@ -30,8 +33,6 @@ export function parseRoute(hash) {
   if (m) return { area: 'feed', contentId: m[1], startMs: m[2] ? Number(m[2]) : null, view: null };
   const w = /^#parola\/([A-Za-z0-9_-]{8,64})$/.exec(h);
   if (w) return { area: 'raccolte', contentId: null, startMs: null, view: null, wordId: w[1] };
-  if (h === '#impostazioni')
-    return { area: 'feed', contentId: null, startMs: null, view: 'settings' };
   return { area: resolveArea(hash), contentId: null, startMs: null, view: null };
 }
 

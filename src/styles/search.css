@@ -1,0 +1,63 @@
+/* Ricerca: schede «YouTube» e «Salvati». Solo token. */
+.search-view {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.search-tabs {
+  display: flex;
+  gap: var(--space-2);
+  border-bottom: var(--border-width-1) solid var(--border-default);
+}
+.search-tab {
+  min-height: var(--size-target);
+  padding: 0 var(--space-4);
+  background: transparent;
+  border: 0;
+  border-bottom: var(--border-width-2) solid transparent;
+  color: var(--text-secondary);
+  font: var(--font-weight-medium) var(--font-size-ui) / 1 var(--font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+.search-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.search-tab:active {
+  background: var(--bg-active);
+}
+/* Selezionata: bordo spesso + grassetto, non solo il colore. */
+.search-tab[aria-selected='true'] {
+  border-bottom-color: var(--color-accent-ink);
+  color: var(--color-accent-ink);
+  font-weight: var(--font-weight-bold);
+}
+.search-tab:focus-visible {
+  outline: var(--border-width-2) solid var(--color-focus);
+  outline-offset: calc(var(--border-width-2) * -1);
+}
+.search-panel[hidden] {
+  display: none;
+}
+.search-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+.search-results,
+.search-group {
+  display: grid;
+  gap: var(--space-3);
+}
+.search-group .title {
+  margin: 0;
+}
+.yt-search {
+  display: grid;
+  gap: var(--space-3);
+}
+.yt-search p {
+  margin: 0;
+}
