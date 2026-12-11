@@ -80,13 +80,20 @@ La funzione `feed` legge i feed RSS/Atom e le pagine dei link manuali (dettagli 
 
 ```
 supabase functions deploy feed
-supabase secrets set ALLOWED_ORIGINS=https://<tuo-utente>.github.io,http://localhost:8080
+supabase secrets set APP_PUBLIC_KEY=<la chiave pubblica anon/publishable dell'app>   # facoltativo, consigliato
+supabase secrets set ALLOWED_ORIGINS=https://<altro-dominio>                         # facoltativo
 ```
 
-- Lascia attiva la verifica JWT (`verify_jwt`, predefinita): la funzione accetta solo richieste con la chiave **anon**.
-- Compila `src/config.js`: `feedUrl` = `https://<progetto>.supabase.co/functions/v1/feed`, `anonKey` = chiave **anon pubblica**.
-  Mai la chiave `service_role` né la password del database.
-- Verifica: `curl -H "Authorization: Bearer <anon>" "<feedUrl>?mode=feed&url=https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"`.
+- `supabase/config.toml` pubblica `feed` e `youtube` **senza verifica JWT** (`verify_jwt = false`): le chiavi
+  publishable (`sb_publishable_…`) non sono JWT e con la verifica attiva il gateway risponderebbe 401 «Invalid JWT»
+  senza intestazioni CORS, e l'app mostrerebbe solo «Non riesco a raggiungere il servizio dei feed». Al suo posto la
+  funzione controlla da sé la chiave (`APP_PUBLIC_KEY`, intestazione `apikey` o `Bearer`) e le origini.
+- Origini sempre ammesse: `https://andruscoli31-sudo.github.io` (GitHub Pages), `https://localhost` e
+  `capacitor://localhost` (app Android), `http://localhost[:8080]` (sviluppo). `ALLOWED_ORIGINS` aggiunge le altre.
+- L'app manda `apikey` sempre e `Authorization: Bearer` solo con la chiave anon classica (JWT).
+- La chiave pubblica si inserisce nell'app in Impostazioni › Account e sincronizzazione. Mai la chiave `service_role`/`sb_secret_…`.
+- Verifica: `curl -H "apikey: <chiave pubblica>" "https://<progetto>.supabase.co/functions/v1/feed?mode=feed&url=https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"`
+  deve dare `{"ok":true,…}`; 404 `NOT_FOUND` = funzione non pubblicata; 401 = chiave diversa da `APP_PUBLIC_KEY`.
 
 ## 8. Funzione youtube (PARTE 12)
 
@@ -99,14 +106,13 @@ Ricerca video su YouTube (`docs/youtube.md`). La chiave dell'API di YouTube rest
 ```
 supabase secrets set YOUTUBE_API_KEY=<la tua chiave Google>
 supabase secrets set APP_PUBLIC_KEY=<la chiave pubblica anon/publishable dell'app>
-supabase functions deploy youtube --no-verify-jwt
+supabase functions deploy youtube   # verify_jwt = false già in supabase/config.toml
 ```
 
 - `--no-verify-jwt` serve se usi le nuove chiavi **publishable** (`sb_publishable_…`), che non sono JWT: la verifica
   automatica le rifiuterebbe. In questo caso la funzione controlla da sé l'intestazione `apikey` (`APP_PUBLIC_KEY`),
   consente solo le origini di `ALLOWED_ORIGINS` e limita a 20 ricerche ogni 10 minuti per indirizzo.
   Se usi la chiave **anon** classica (JWT) puoi omettere `--no-verify-jwt`.
-- Lo stesso vale per la funzione `feed` se la chiave è publishable: `supabase functions deploy feed --no-verify-jwt`.
 - Verifica: `curl -H "apikey: <chiave pubblica>" "https://<progetto>.supabase.co/functions/v1/youtube?q=中文新闻"`.
 
 ## Poi

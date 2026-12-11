@@ -51,3 +51,12 @@ export function saveStoredConfig(storage, raw) {
   if (v.ok) storage.setItem(CONFIG_KEY, JSON.stringify({ anonKey: v.key }));
   return v;
 }
+
+/** Intestazioni per le funzioni Edge: `apikey` sempre; `Authorization: Bearer` solo se la chiave è un JWT
+ *  (la chiave anon classica). Una chiave publishable `sb_publishable_…` come Bearer viene scambiata per un JWT non valido. */
+export function functionHeaders(key) {
+  if (!key) return {};
+  return String(key).split('.').length === 3
+    ? { apikey: key, authorization: `Bearer ${key}` }
+    : { apikey: key };
+}

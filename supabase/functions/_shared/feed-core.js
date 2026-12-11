@@ -472,6 +472,34 @@ export function extractPage(html, pageUrl) {
 }
 
 // ───────── Gestore HTTP (usato da Deno.serve e dai test) ─────────
+// Origini sempre ammesse, anche se il segreto ALLOWED_ORIGINS manca o è incompleto: l'app pubblicata su GitHub Pages,
+// l'app Android (Capacitor serve la WebView da https://localhost) e il server di sviluppo locale.
+export const DEFAULT_ORIGINS = [
+  'https://andruscoli31-sudo.github.io',
+  'https://localhost',
+  'capacitor://localhost',
+  'http://localhost',
+  'http://localhost:8080',
+];
+
+/** Valore di ALLOWED_ORIGINS ("a, b/") → elenco senza doppioni, con le origini predefinite. */
+export function parseAllowedOrigins(raw) {
+  const extra = String(raw ?? '')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return [...new Set([...DEFAULT_ORIGINS, ...extra])];
+}
+
+/** Chiave pubblica della richiesta: intestazione `apikey` o `Authorization: Bearer`. */
+export function requestKey(req) {
+  return (
+    req.headers.get('apikey') ??
+    /^Bearer\s+(.+)$/i.exec(req.headers.get('authorization') ?? '')?.[1] ??
+    null
+  );
+}
+
 export function corsHeaders(req, allowed) {
   const origin = req.headers.get('origin');
   if (!origin || !allowed.includes(origin)) return {};
@@ -491,7 +519,7 @@ export const json = (body, status, headers) =>
 
 /**
  * GET ?url=<indirizzo>&mode=feed|page[&type=<tipologia dichiarata>]
- * @param deps { fetchFn, XMLParser, allowedOrigins:string[], now?, cache?:Map, cacheTtlMs? }
+ * @param deps { fetchFn, XMLParser, allowedOrigins:string[], now?, cache?:Map, cacheTtlMs?, requireKey?:string }
  */
 export async function handleRequest(req, deps) {
   const cors = corsHeaders(req, deps.allowedOrigins ?? []);
@@ -499,6 +527,8 @@ export async function handleRequest(req, deps) {
   if (req.method !== 'GET')
     return json({ ok: false, error: 'method', message: 'Metodo non ammesso.' }, 405, cors);
   try {
+    if (deps.requireKey && requestKey(req) !== deps.requireKey)
+      throw new FeedError('unauthorized', 'Richiesta non autorizzata.', 401);
     const params = new URL(req.url).searchParams;
     const target = params.get('url');
     const mode = params.get('mode') ?? 'feed';

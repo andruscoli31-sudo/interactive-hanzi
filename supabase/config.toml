@@ -1,0 +1,12 @@
+# Configurazione usata da `supabase functions deploy` (e da `supabase start` in locale).
+project_id = "interactive-hanzi"
+
+# Le chiavi pubbliche nuove (`sb_publishable_…`) non sono JWT: con la verifica JWT del gateway attiva le funzioni
+# risponderebbero 401 «Invalid JWT» prima ancora di partire, senza intestazioni CORS, e l'app vedrebbe solo
+# «Non riesco a raggiungere il servizio dei feed». Le funzioni controllano da sé la chiave pubblica (APP_PUBLIC_KEY)
+# e le origini ammesse (ALLOWED_ORIGINS + origini predefinite in _shared/feed-core.js).
+[functions.feed]
+verify_jwt = false
+
+[functions.youtube]
+verify_jwt = false

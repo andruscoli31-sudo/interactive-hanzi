@@ -2,13 +2,11 @@
 // La chiave YOUTUBE_API_KEY è un segreto della funzione, mai nel frontend. Logica e test in ../_shared/youtube-core.js.
 // @ts-nocheck – script Deno; la logica è JavaScript puro testato con Vitest.
 import { handleYouTubeRequest } from '../_shared/youtube-core.js';
+import { parseAllowedOrigins } from '../_shared/feed-core.js';
 
 const cache = new Map();
 const rate = { max: 20, windowMs: 600_000, hits: new Map() }; // 20 ricerche ogni 10 minuti per indirizzo
-const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
+const allowedOrigins = parseAllowedOrigins(Deno.env.get('ALLOWED_ORIGINS')); // + GitHub Pages, Android, sviluppo
 
 Deno.serve((req) =>
   handleYouTubeRequest(req, {
