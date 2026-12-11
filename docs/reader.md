@@ -7,11 +7,11 @@ insieme a un SRT o VTT (restano sul dispositivo; l'indirizzo `#leggi/locale-…`
 
 ## Layout
 
-| Schermo         | Disposizione                                                                                                                                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Telefono < 640  | Comandi/video in alto (fissi mentre si scorre), trascrizione sotto. Pannello parola = foglio dal basso ≤ 40% dell'altezza, sopra la barra.                                                                      |
-| Tablet 640–1099 | Video a sinistra, trascrizione a destra. Pannello parola = cassetto laterale esistente, senza velo; con il cassetto aperto il lettore passa a una colonna accanto al cassetto, così il testo non viene coperto. |
-| Desktop ≥ 1100  | Video a sinistra, trascrizione a destra, colonna Approfondimento a destra. La colonna Raccolte si nasconde mentre si legge.                                                                                     |
+| Schermo                   | Disposizione                                                                                                                                                                                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Telefono < 640            | Player (se c'è) in alto, trascrizione sotto. Pannello parola = foglio dal basso ≤ 40% dell'altezza, sopra la barra.                                                                                                                                                               |
+| Tablet verticale 640–1099 | Come il telefono: player sopra, trascrizione sotto a tutta larghezza; pannello parola = foglio dal basso sopra la barra (non sposta il player).                                                                                                                                   |
+| Da 1100 px (rail)         | Player al centro, trascrizione a destra (colonna `--size-side`, 360 px: nel prompt «~340 px», il token esistente è 360). Il pannello della parola **copre la colonna della trascrizione** senza spostare player né layout; `Esc`/X lo chiude. Senza media il testo sta al centro. |
 
 ## Moduli (logica pura, testata senza DOM)
 
@@ -71,3 +71,18 @@ parole; Invio apre la parola; Esc chiude il pannello. Nessuna scorciatoia a tast
 pannello senza interruzioni, salvataggio/duplicato, ripetizioni, velocità, importazione, scheda esterna,
 tre dimensioni di schermo) · scansione **axe-core** WCAG 2.2 AA in tema scuro e chiaro, telefono e desktop, anche con
 pannello aperto. Axe è un controllo automatico: **non** sostituisce prove con lettori di schermo e dispositivi reali (PARTE 13).
+
+## Trascrizione elastica e modello unico (FASI 3–4, rettifica)
+
+Un solo componente, `src/transcript/transcript.js`, disegna la trascrizione di video, canzoni e articoli a partire da un elenco di **segmenti**
+`{id, text, start|null, end, translation, paragraph}` (`src/content/model.js`, `buildModel`):
+
+- **Con orari** (sottotitoli SRT/VTT): righe `li.cue` con orario toccabile (porta lì la riproduzione), riga attiva con bordo spesso + segno + `aria-current`
+  (non solo colore), scorrimento automatico che si ferma se si scorre a mano («Torna alla frase attuale»).
+- **Senza orari** (testo incollato di una canzone, articolo, estratto): testo statico selezionabile, nessuna riga attiva, nessuna riproduzione per riga;
+  un eventuale audio è un controllo separato che non sincronizza le righe.
+- In entrambi i casi: parole `span.word[role=button]` con pinyin (pulsante globale), un solo punto di tabulazione con frecce, pannello della parola
+  (`onWord`), selezione di una o più righe → pop-up «Invia alle bozze» + toast (la bozza `sentence` ha frase, fonte e indirizzo; orari, pinyin e
+  traduzioni non vengono copiati).
+- Il lettore (`reader.js`) e l'articolo (`article-view.js`) usano lo stesso componente. Il lettore aggiunge le azioni «Apri su YouTube / sul sito» e «Aggiungi alle bozze».
+- Test: `tests/content-model.test.js` (modello, riga attiva, tocco con/senza orario, selezione → bozza, parola salvata una volta), e2e `npm run e2e:content`.

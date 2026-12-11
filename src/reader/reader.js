@@ -23,9 +23,10 @@ import {
 } from '../media/adapters.js';
 import { createSession } from './session.js';
 import { openExternal } from '../platform.js';
-import { nextPosition, NAV_KEYS } from './roving.js';
 import { loadLexicon } from '../lexicon/service.js';
 import { createLexPanel } from './lexpanel.js';
+import { mountTranscript } from '../transcript/transcript.js';
+import { segmentsFromCues } from '../content/model.js';
 
 const ICONS = 'src/design/icons.svg';
 const icon = (name, cls = 'icon') =>
@@ -131,6 +132,38 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo, onSub
       </div>
       <p class="timestamp" data-segment-status role="status"></p>`;
     media.append(controls);
+
+    // ───────── Azioni (stesso modello del dettaglio: «Aggiungi alle bozze» e rimando alla fonte) ─────────
+    const actions = mk('div', 'feed-actions-row');
+    actions.dataset.testid = 'reader-actions';
+    const siteUrl = externalLinkAt(content, 0);
+    if (siteUrl && content.provider !== 'external') {
+      const isYt = content.provider === 'youtube';
+      const site = mk('a', 'btn btn-secondary', isYt ? 'Apri su YouTube' : 'Apri sul sito');
+      site.href = siteUrl;
+      site.target = '_blank';
+      site.rel = 'noopener noreferrer';
+      site.dataset.readerSite = '';
+      site.append(mk('span', 'visually-hidden', ' (si apre in una nuova scheda)'));
+      actions.append(site);
+    }
+    const draftBtn = mk('button', 'btn btn-secondary', 'Aggiungi alle bozze');
+    draftBtn.type = 'button';
+    draftBtn.setAttribute('aria-label', `Aggiungi alle bozze: ${content.title}`);
+    draftBtn.dataset.draftContent = '';
+    draftBtn.addEventListener('click', () =>
+      doc.dispatchEvent(
+        new CustomEvent('ih:add-draft', {
+          detail: {
+            kind: 'note',
+            text: `${content.title}\n${siteUrl ?? ''}`.trim(),
+            announce: (m) => announce(m),
+          },
+        }),
+      ),
+    );
+    actions.append(draftBtn);
+    media.append(actions);
 
     // ───────── Trascrizione ─────────
     const text = mk('section', 'reader-text');
@@ -319,39 +352,28 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo, onSub
       if (opts.startMs != null) session.seekMs(opts.startMs);
     }
 
-    // ───────── Trascrizione: costruzione ─────────
-    const rows = []; // elementi navigabili per riga: [timestamp, ...parole]
-    const cueEls = [];
-    const wordMeta = new Map();
-    cues.forEach((cue, i) => {
-      const li = mk('li', 'cue');
-      li.dataset.i = String(i);
-      const t = mk('button', 'cue-time timestamp');
-      t.type = 'button';
-      t.innerHTML = `<span class="cue-mark" aria-hidden="true"></span><span>${formatTime(cue.start)}</span>`;
-      const body = mk('div', 'cue-body');
-      const zhLine = mk('p', 'cue-zh hanzi');
-      zhLine.lang = 'zh-Hans';
-      const els = [t];
-      for (const seg of lexicon.annotate(cue.text)) {
-        if (!seg.isWord) {
-          zhLine.append(doc.createTextNode(seg.text));
-          continue;
-        }
-        const w = mk('button', 'word');
-        w.type = 'button';
-        w.append(mk('span', 'word-py pinyin', seg.pinyin), mk('span', 'word-zh', seg.text));
-        wordMeta.set(w, { text: seg.text, syllables: seg.syllables, pinyin: seg.pinyin, cue });
-        zhLine.append(w);
-        els.push(w);
-      }
-      body.append(zhLine);
-      if (cue.translation) body.append(mk('p', 'cue-tr gloss', cue.translation));
-      li.append(t, body);
-      list.append(li);
-      rows.push(els);
-      cueEls.push(li);
+    // ───────── Trascrizione: componente unico (src/transcript) ─────────
+    const segments = segmentsFromCues(cues);
+    let selectedBtn = null;
+    let transcript = null;
+    const seekTo = (ms) => {
+      if (adapter.canControl === false) {
+        const url = externalLinkAt(content, ms);
+        if (url) openExternal(win, url);
+      } else session.seekMs(ms);
+    };
+    const isDesktop = () => win.matchMedia(DESKTOP_QUERY).matches;
+    transcript = mountTranscript({
+      win,
+      host: list,
+      segments,
+      lexicon,
+      content,
+      say: announce,
+      onWord: (sel, el) => selectWord(sel, el),
+      onSeek: (ms) => seekTo(ms),
     });
+    const cueEls = transcript.rowEls;
     if (!cues.length) {
       const empty = mk(
         'li',
@@ -379,42 +401,7 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo, onSub
       list.append(empty);
     }
 
-    // Navigazione da tastiera: un solo punto di tabulazione, frecce dentro la trascrizione.
-    let pos = { row: 0, col: 0 };
-    const applyRoving = () => {
-      rows.forEach((r, ri) =>
-        r.forEach((e, ci) => (e.tabIndex = ri === pos.row && ci === pos.col ? 0 : -1)),
-      );
-    };
-    applyRoving();
-    list.addEventListener('focusin', (e) => {
-      rows.forEach((r, ri) => {
-        const ci = r.indexOf(e.target);
-        if (ci >= 0) pos = { row: ri, col: ci };
-      });
-      applyRoving();
-    });
-    list.addEventListener('keydown', (e) => {
-      if (!NAV_KEYS.includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
-      e.preventDefault();
-      pos = nextPosition(
-        rows.map((r) => r.length),
-        pos,
-        e.key,
-      );
-      applyRoving();
-      rows[pos.row][pos.col].focus();
-    });
-
     // ───────── Pannello lessicale ─────────
-    const isDesktop = () => win.matchMedia(DESKTOP_QUERY).matches;
-    let selectedBtn = null;
-    const seekTo = (ms) => {
-      if (adapter.canControl === false) {
-        const url = externalLinkAt(content, ms);
-        if (url) openExternal(win, url);
-      } else session.seekMs(ms);
-    };
     const lex = createLexPanel(lexHost, {
       repo,
       content,
@@ -431,8 +418,7 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo, onSub
       selectedBtn = null;
       if (restoreFocus && b?.isConnected) b.focus({ preventScroll: true });
     }
-    function selectWord(btn) {
-      const sel = wordMeta.get(btn);
+    function selectWord(sel, btn) {
       selectedBtn?.removeAttribute('aria-pressed');
       selectedBtn = btn;
       btn.setAttribute('aria-pressed', 'true');
@@ -447,12 +433,6 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo, onSub
       }
       // Nessuna chiamata all'adattatore: la riproduzione non si ferma.
     }
-    list.addEventListener('click', (e) => {
-      const w = e.target.closest('.word');
-      if (w) return selectWord(w);
-      const t = e.target.closest('.cue-time');
-      if (t) seekTo(cues[Number(t.closest('.cue').dataset.i)].start);
-    });
     app.dataset.lex = 'closed';
 
     // ───────── Seguire la frase attiva ─────────
@@ -496,21 +476,8 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo, onSub
     const segStatus = el$('[data-segment-status]');
     let dragging = false;
 
-    const STATE_LABEL = { past: 'già ascoltata', active: 'in corso', future: 'successiva' };
     function applyState(st) {
-      const states = cueStates(cues, st.timeMs);
-      cueEls.forEach((li, i) => {
-        if (li.dataset.state !== states[i]) {
-          li.dataset.state = states[i];
-          if (states[i] === 'active') li.setAttribute('aria-current', 'true');
-          else li.removeAttribute('aria-current');
-          const b = li.querySelector('.cue-time');
-          b.setAttribute(
-            'aria-label',
-            `Vai a ${formatTime(cues[i].start)}, frase ${STATE_LABEL[states[i]]}`,
-          );
-        }
-      });
+      transcript.setStates(cueStates(cues, st.timeMs));
       if (st.activeIndex !== lastActive) {
         lastActive = st.activeIndex;
         if (following && st.activeIndex >= 0) scrollToActive();
@@ -628,6 +595,7 @@ export function createReader({ win, host, lexHost, app, readerPrefs, repo, onSub
         adapter.pause();
         adapter.destroy?.();
         if (objectUrl) URL.revokeObjectURL(objectUrl);
+        transcript.destroy();
         lex.clear();
         app.dataset.lex = 'closed';
         host.replaceChildren();

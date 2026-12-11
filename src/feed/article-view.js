@@ -2,13 +2,10 @@
 // pannello della parola (stesso del lettore), selezione di una frase → «Invia alle bozze» con toast.
 // Il testo arriva dalla funzione `feed` (mode=article) solo se il sito lo consente; altrimenti si legge l'estratto, con lo stesso
 // comportamento, e un messaggio chiaro con «Apri sul sito». Logica senza DOM in article.js (tests/feed-article.test.js).
-import { articleCues, cleanSelectionText, loadArticle } from './article.js';
+import { articleCues, loadArticle } from './article.js';
+import { mountTranscript } from '../transcript/transcript.js';
 import { loadLexicon } from '../lexicon/service.js';
 import { createLexPanel } from '../reader/lexpanel.js';
-import { nextPosition, NAV_KEYS } from '../reader/roving.js';
-
-const HAS_ZH = /[㐀-鿿豈-﫿]/;
-const TOAST_MS = 3200;
 
 export function mountArticle({
   win,
@@ -22,6 +19,7 @@ export function mountArticle({
   lexHost,
   say = () => {},
   loadLex = loadLexicon,
+  paragraphs: given = null,
 }) {
   const doc = win.document;
   const mk = (tag, cls, text) => {
@@ -35,10 +33,6 @@ export function mountArticle({
   let cues = [];
   let lexicon = null;
   const cleanups = [];
-  const on = (target, ev, fn, opts) => {
-    target.addEventListener(ev, fn, opts);
-    cleanups.push(() => target.removeEventListener(ev, fn, opts));
-  };
 
   const wrap = mk('section', 'article');
   wrap.dataset.testid = 'article';
@@ -60,11 +54,7 @@ export function mountArticle({
     say,
     cues: [],
     getDict: () => lexicon?.dict ?? null,
-    goToCue: (c) => {
-      const el = wrap.querySelector(`[data-cue="${c.id}"]`);
-      el?.scrollIntoView({ block: 'center' });
-      el?.querySelector('.word')?.focus({ preventScroll: true });
-    },
+    goToCue: (c) => transcript?.focusRow(c.id),
   });
   function closeLex(restoreFocus) {
     app.dataset.lex = 'closed';
@@ -74,9 +64,7 @@ export function mountArticle({
     selectedWord = null;
     if (restoreFocus && w?.isConnected) w.focus({ preventScroll: true });
   }
-  const wordMeta = new WeakMap();
-  function selectWord(el) {
-    const sel = wordMeta.get(el);
+  function selectWord(sel, el) {
     if (!sel) return;
     selectedWord?.removeAttribute('aria-pressed');
     selectedWord = el;
@@ -91,149 +79,25 @@ export function mountArticle({
     }
   }
 
-  // ───────── Testo ─────────
-  const rows = [];
-  let pos = { row: 0, col: 0 };
-  const applyRoving = () =>
-    rows.forEach((r, ri) =>
-      r.forEach((e, ci) => (e.tabIndex = ri === pos.row && ci === pos.col ? 0 : -1)),
-    );
-
+  // ───────── Testo: componente unico della trascrizione (senza orari) ─────────
+  let transcript = null;
   function drawText(paragraphs) {
-    const body = mk('div', 'article-text');
-    body.lang = lang;
+    transcript?.destroy();
+    const body = mk('div', 'article-text transcript');
     cues = articleCues(paragraphs);
-    const byParagraph = new Map();
-    for (const cue of cues) {
-      if (!byParagraph.has(cue.paragraph)) {
-        const p = mk('p', 'article-p hanzi');
-        byParagraph.set(cue.paragraph, p);
-        body.append(p);
-      }
-      const s = mk('span', 'art-sent');
-      s.dataset.cue = cue.id;
-      const els = [];
-      for (const seg of lexicon
-        ? lexicon.annotate(cue.text)
-        : [{ isWord: false, text: cue.text }]) {
-        if (!seg.isWord) {
-          s.append(doc.createTextNode(seg.text));
-          continue;
-        }
-        const w = mk('span', 'word');
-        w.setAttribute('role', 'button');
-        w.tabIndex = -1;
-        w.append(mk('span', 'word-py pinyin', seg.pinyin), mk('span', 'word-zh', seg.text));
-        wordMeta.set(w, { text: seg.text, syllables: seg.syllables, pinyin: seg.pinyin, cue });
-        s.append(w);
-        els.push(w);
-      }
-      if (els.length) rows.push(els);
-      byParagraph.get(cue.paragraph).append(s);
-    }
-    applyRoving();
-    on(body, 'click', (e) => {
-      const w = e.target.closest('.word');
-      // Un tocco che chiude una selezione non apre il pannello.
-      if (w && win.getSelection()?.isCollapsed !== false) selectWord(w);
-    });
-    on(body, 'keydown', (e) => {
-      const w = e.target.closest?.('.word');
-      if (w && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        return selectWord(w);
-      }
-      if (!NAV_KEYS.includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault();
-      pos = nextPosition(
-        rows.map((r) => r.length),
-        pos,
-        e.key,
-      );
-      applyRoving();
-      rows[pos.row][pos.col].focus();
-    });
-    on(body, 'focusin', (e) => {
-      rows.forEach((r, ri) => {
-        const ci = r.indexOf(e.target);
-        if (ci >= 0) pos = { row: ri, col: ci };
-      });
-      applyRoving();
+    transcript = mountTranscript({
+      win,
+      host: body,
+      segments: cues,
+      lexicon,
+      lang,
+      timed: false,
+      content,
+      say,
+      onWord: (sel, el) => selectWord(sel, el),
     });
     return body;
   }
-
-  // ───────── Selezione di una frase → bozze ─────────
-  const pop = mk('div', 'sel-pop');
-  pop.hidden = true;
-  const popBtn = mk('button', 'btn btn-primary', 'Invia alle bozze');
-  popBtn.type = 'button';
-  popBtn.dataset.sendDraft = '';
-  pop.append(popBtn);
-  host.append(pop);
-  const toastHost = mk('div', 'article-toasts');
-  toastHost.setAttribute('role', 'status');
-  doc.body.append(toastHost);
-  cleanups.push(() => toastHost.remove());
-  let toastTimer = 0;
-  function toast(msg) {
-    const t = mk('div', 'toast');
-    t.append(mk('span', null, msg));
-    toastHost.replaceChildren(t);
-    win.clearTimeout(toastTimer);
-    toastTimer = win.setTimeout(() => t.remove(), TOAST_MS);
-  }
-  cleanups.push(() => win.clearTimeout(toastTimer));
-
-  const selectedRange = () => {
-    const sel = win.getSelection();
-    if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
-    const r = sel.getRangeAt(0);
-    const text = wrap.querySelector('.article-text');
-    if (!text || !text.contains(r.commonAncestorContainer)) return null;
-    const t = cleanSelectionText(r.cloneContents());
-    return HAS_ZH.test(t) ? { range: r, text: t } : null;
-  };
-  let raf = 0;
-  const updatePop = () => {
-    const s = selectedRange();
-    if (!s) {
-      pop.hidden = true;
-      return;
-    }
-    const rect = s.range.getBoundingClientRect();
-    pop.hidden = false;
-    const w = pop.offsetWidth || 160;
-    const left = Math.min(Math.max(rect.left, 8), win.innerWidth - w - 8);
-    const top = rect.top > 64 ? rect.top - 56 : rect.bottom + 8;
-    pop.style.left = `${Math.round(left)}px`;
-    pop.style.top = `${Math.round(top)}px`;
-  };
-  on(doc, 'selectionchange', () => {
-    win.cancelAnimationFrame(raf);
-    raf = win.requestAnimationFrame(updatePop);
-  });
-  cleanups.push(() => win.cancelAnimationFrame(raf));
-  on(popBtn, 'mousedown', (e) => e.preventDefault()); // la selezione resta mentre si tocca il pulsante
-  on(popBtn, 'click', () => {
-    const s = selectedRange();
-    if (!s) return;
-    doc.dispatchEvent(
-      new CustomEvent('ih:add-draft', {
-        detail: {
-          kind: 'sentence',
-          text: s.text,
-          content,
-          announce: (m) => {
-            toast(m);
-            say(m);
-          },
-        },
-      }),
-    );
-    win.getSelection()?.removeAllRanges();
-    pop.hidden = true;
-  });
 
   // ───────── Stati ─────────
   async function load() {
@@ -242,20 +106,24 @@ export function mountArticle({
     setNote('');
     const [lx, res] = await Promise.all([
       loadLex().catch(() => null),
-      loadArticle({ api, url: card.url, storage }),
+      given
+        ? { status: 'ok', paragraphs: given, truncated: false, local: true }
+        : loadArticle({ api, url: card.url, storage }),
     ]);
     if (!alive) return;
     lexicon = lx;
     wrap.removeAttribute('aria-busy');
+    transcript?.destroy();
+    transcript = null;
     wrap.replaceChildren();
-    rows.length = 0;
-    pos = { row: 0, col: 0 };
     if (res.status === 'ok') {
       wrap.append(drawText(res.paragraphs));
       setNote(
-        res.truncated
-          ? 'Testo accorciato: il resto è sul sito.'
-          : 'Testo letto dalla pagina originale: il sito resta la fonte.',
+        res.local
+          ? 'Testo incollato da te: resta su questo dispositivo.'
+          : res.truncated
+            ? 'Testo accorciato: il resto è sul sito.'
+            : 'Testo letto dalla pagina originale: il sito resta la fonte.',
       );
       return;
     }
@@ -286,8 +154,8 @@ export function mountArticle({
       alive = false;
       closeLex(false);
       lex.clear();
+      transcript?.destroy();
       for (const fn of cleanups.splice(0)) fn();
-      pop.remove();
     },
   };
 }

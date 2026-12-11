@@ -30,6 +30,13 @@ export function routeFor(card) {
   return `#contenuto/${card.id}`;
 }
 
+/** File audio offerto dalla fonte (enclosure), se c'è: solo allora il dettaglio mostra un lettore. */
+export const audioUrlOf = (media) =>
+  media?.url &&
+  (/^audio\//.test(media.type ?? '') || /\.(mp3|m4a|ogg|opus|wav)(\?|$)/i.test(media.url))
+    ? media.url
+    : null;
+
 /** Card di un elemento nuovo (da una fonte). */
 export function cardFromItem(item, source = null) {
   const card = {
@@ -46,6 +53,7 @@ export function cardFromItem(item, source = null) {
     sourceId: item.source_id ?? null,
     date: Date.parse(item.published_at ?? '') || item.added_at || 0,
     thumb: knownThumb(item),
+    mediaUrl: audioUrlOf(item.media),
     readerKey: null,
   };
   card.route = routeFor(card);

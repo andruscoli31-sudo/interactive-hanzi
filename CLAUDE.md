@@ -199,3 +199,12 @@ conflitti, aggiornamenti e deduplicazione.
   (og:image/twitter:image, poi prima immagine significativa del corpo); se manca, segnaposto per tipologia, mai errori. Immagini caricate dal sito d'origine (mai scaricate),
   scelta fatta dalla funzione `feed`, cache locale `ih.thumbs` (7 giorni; 1 giorno se assente). Nessuna modifica allo schema. Aperto: ripubblicare `supabase functions deploy feed`.
   Test: 600 unitari, `npm run e2e:thumbs` (13) e suite feed/board/article/library/settings verdi.
+- Rettifica FASI 3 + 4 (2026-12-11, `docs/reader.md`, `docs/feeds.md`): dettaglio con **modello unico** (`src/content/model.js`: Media / Testo / Azioni opzionali, nessun layout per tipologia) e
+  **trascrizione elastica** unica (`src/transcript/transcript.js`, usata da lettore, articoli e canzoni). Con orari: riga attiva con bordo + segno + `aria-current`, orario toccabile, scorrimento
+  automatico che si ferma se si scorre a mano; senza orari: testo statico selezionabile, nessuna riga attiva né riproduzione per riga. Canzoni: «Incolla il testo» (resta sul dispositivo,
+  `ih.lyrics`, fuori dallo schema condiviso) + audio solo se la fonte lo dà (enclosure); altrimenti «Apri sul sito». Selezione anche su più righe → «Invia alle bozze» + toast (frase, fonte, link).
+  Layout: sotto 1100 px player sopra e trascrizione sotto, pannello della parola = foglio dal basso (anche tablet verticale: sostituisce il cassetto laterale); da 1100 px player al centro, trascrizione a destra
+  (360 px = `--size-side`, il prompt diceva ~340) e pannello della parola che copre la colonna della trascrizione senza spostare nulla (per toccare un'altra parola lo si chiude). Il lettore ha ora «Apri su
+  YouTube/sul sito» e «Aggiungi alle bozze». Rotte: i video YouTube e i salvati apribili restano su `#leggi/<id>` (il lettore = Media + Testo a orari), gli altri su `#contenuto/<id>`. Test: 616 unitari
+  (`tests/content-model.test.js`), `npm run e2e:content` (37) e tutte le suite e2e verdi (reader 62, feed 28, board 42, article 19, thumbs 13, library 30, settings 28, nav 35, sync 11, offline 6, youtube 8, bridge 7).
+  Da sapere: le parole ora sono `span[role=button]` (non più `button`) per poter selezionare il testo. Aperto: ripubblicare `supabase functions deploy feed`; non provato su telefoni reali.

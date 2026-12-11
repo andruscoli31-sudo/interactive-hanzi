@@ -333,8 +333,8 @@ a.btn {
 }
 
 /* Il pannello della parola esiste solo mentre si legge nella vista Feed e si è toccata una parola. */
-/* ───────── Telefono: il pannello è un foglio dal basso che non copre i comandi principali ───────── */
-@media (max-width: 639px) {
+/* ───────── Sotto i 1100 px (telefono e tablet, anche verticale): il pannello è un foglio dal basso che non copre i comandi principali ───────── */
+@media (max-width: 1099px) {
   .app:is([data-view='reader'], [data-view='detail'])[data-area='feed'][data-lex='open'] .app-main {
     padding-bottom: calc(var(--size-nav) + 40dvh + var(--safe-bottom));
   }
@@ -368,27 +368,10 @@ a.btn {
   }
 }
 
-/* ───────── Tablet (640–1099 px, anche verticale): trascrizione SOTTO il player; il pannello è un cassetto a destra ───────── */
+/* ───────── Tablet (640–1099 px, anche verticale): trascrizione SOTTO il player, a tutta larghezza ───────── */
 @media (min-width: 640px) and (max-width: 1099px) {
   .reader {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .app:is([data-view='reader'], [data-view='detail'])[data-area='feed'][data-lex='open'] .app-main {
-    padding-right: var(--size-side);
-  }
-  .app:is([data-view='reader'], [data-view='detail'])[data-area='feed'][data-lex='open']
-    [data-panel='approfondimento'] {
-    position: fixed;
-    top: calc(var(--size-header) + var(--safe-top));
-    right: 0;
-    bottom: calc(var(--size-nav) + var(--safe-bottom));
-    z-index: 2;
-    display: block;
-    width: var(--size-side);
-    overflow-y: auto;
-    background: var(--bg-surface);
-    border-left: var(--border-width-1) solid var(--border-default);
-    animation: drawer-in var(--motion-side) var(--ease-out);
   }
 }
 
@@ -423,13 +406,18 @@ a.btn {
     border-left: var(--border-width-1) solid var(--border-default);
     animation: drawer-in var(--motion-side) var(--ease-out);
   }
-  /* Con la colonna della parola aperta, il centro si restringe: player sopra, trascrizione sotto. */
-  .app[data-view='reader'][data-area='feed'][data-lex='open'] .reader {
+  /* Lettore: il pannello della parola copre la colonna della trascrizione, senza spostare il player né il testo. */
+  .app[data-view='reader'][data-area='feed'][data-lex='open'] .app-main {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app[data-view='reader'][data-area='feed'][data-lex='open'] .reader-text {
-    max-height: none;
-    overflow: visible;
+  .app[data-view='reader'][data-area='feed'][data-lex='open'] [data-panel='approfondimento'] {
+    position: fixed;
+    top: calc(var(--size-header) + var(--safe-top));
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    width: var(--size-side);
+    overflow-y: auto;
   }
 }
 
@@ -496,4 +484,15 @@ a.btn {
 
 .reader-modes .pill {
   min-height: var(--size-target);
+}
+
+/* ───────── Trascrizione unica: parole nel testo selezionabile, orari non copiati ───────── */
+.transcript .word {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.transcript .word-py,
+.transcript .cue-time {
+  user-select: none;
+  -webkit-user-select: none;
 }

@@ -60,6 +60,14 @@ async function test(name, fn) {
   }
 }
 
+// Da 1100 px il pannello della parola copre la colonna della trascrizione (non sposta nulla): per toccare un'altra parola lo si chiude.
+const closeLex = async (page) => {
+  if ((await page.locator('.app[data-lex=open]').count()) > 0) {
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.app[data-lex=closed]');
+  }
+};
+
 async function axeScan(page) {
   await page.addScriptTag({ path: AXE });
   return page.evaluate(async () => {
@@ -137,6 +145,7 @@ async function axeScan(page) {
       assert.ok(lib.occurrences[0].timestamp_ms >= 0 && lib.occurrences[0].segment_ref);
     });
     await test('stessa parola in un’altra frase: nuovo contesto, nessuna parola doppia', async () => {
+      await closeLex(page);
       await page
         .locator('.cue')
         .nth(2)
@@ -150,7 +159,11 @@ async function axeScan(page) {
       assert.equal(lib.occurrences.length, 2);
     });
     await test('"Vai al punto" riporta alla frase d’origine', async () => {
-      await page.locator('.cue-time').nth(5).click();
+      // Il pannello può coprire la colonna: l'orario si attiva da tastiera/programmaticamente.
+      await page
+        .locator('.cue-time')
+        .nth(5)
+        .evaluate((b) => b.click());
       await page.waitForFunction(
         () => document.querySelector('.cue[data-state=active]')?.dataset.i === '5',
       );
@@ -446,19 +459,21 @@ async function axeScan(page) {
     await context.close();
   }
 
-  console.log('Tablet 834×1112: cassetto laterale senza coprire il testo');
+  console.log('Tablet 834×1112: foglio dal basso, sopra la barra');
   {
     const { context, page } = await open(browser, 'tablet');
-    await test('il cassetto si apre senza velo e il testo resta visibile accanto', async () => {
+    await test('il foglio sale dal basso sopra la barra; la riproduzione continua e il player non si sposta', async () => {
       await page.click('[data-play]');
+      const media0 = await page.locator('.reader-media').boundingBox();
       await page.locator('.word').first().click();
       await page.waitForTimeout(600);
-      const side = await page.locator('[data-panel=approfondimento]').boundingBox();
-      const text = await page.locator('.reader-text').boundingBox();
-      assert.ok(
-        text.x + text.width <= side.x + 1,
-        `testo fino a ${text.x + text.width}, cassetto da ${side.x}`,
-      );
+      const sheet = await page.locator('[data-panel=approfondimento]').boundingBox();
+      const nav = await page.locator('.app-nav').boundingBox();
+      assert.ok(sheet.y > 1112 / 2 && sheet.y + sheet.height <= nav.y + 1, JSON.stringify(sheet));
+      assert.deepEqual(
+        { ...(await page.locator('.reader-media').boundingBox()), y: 0 },
+        { ...media0, y: 0 },
+      ); // la pagina può scorrere per mostrare la parola: conta la misura, non la y
       assert.equal((await media(page)).paused, false);
     });
     await context.close();
@@ -561,6 +576,7 @@ async function axeScan(page) {
       assert.equal(await visible(page, '.attribution'), true);
     });
     await test('还是 è letto háishì', async () => {
+      await closeLex(page);
       await page
         .locator('.cue')
         .nth(5)
@@ -569,6 +585,7 @@ async function axeScan(page) {
       assert.equal(await page.locator('[data-testid=lex-pinyin]').innerText(), 'háishì');
     });
     await test('altre frasi dello stesso contenuto: tocco e salto al punto', async () => {
+      await closeLex(page);
       await page
         .locator('.cue')
         .nth(2)
@@ -618,6 +635,7 @@ async function axeScan(page) {
     });
     await test('长 in 他长大了 è zhǎng; 还 in 请还书 è huán; 行 in 他行不行 è xíng', async () => {
       const readingOfWord = async (cueIdx, word) => {
+        await closeLex(page);
         await page
           .locator('.cue')
           .nth(cueIdx)
@@ -680,6 +698,7 @@ async function axeScan(page) {
         assert.deepEqual(await axeScan(page), []);
       });
       await test(`lettore ${theme} ${vp} modalità Personalizzata e pinyin al tocco`, async () => {
+        await closeLex(page);
         await page.click('[data-mode=personalizzata]');
         await page.locator('.reader-options summary').click();
         await page.click('[data-placement=tocco]');

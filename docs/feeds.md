@@ -93,6 +93,23 @@ sparisce da solo (bozza `sentence` con frase, fonte e link tramite il contenuto 
 - Il contenuto per la libreria ha chiave `web:<indirizzo>` (o la chiave del lettore se il contenuto era già salvato): nessuna entità nuova.
 - Test: `tests/feed-article.test.js`, `tests/feed-core.test.js` (estrazione), e2e `npm run e2e:article`.
 
+## Dettaglio con modello unico (FASE 3, rettifica)
+
+Il dettaglio non ha un layout per tipologia: è un modello con parti **opzionali** (`src/content/model.js`, `buildModel`).
+
+| Parte  | Quando c'è                                                                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Media  | video YouTube incorporabile (lettore `#leggi/<id>`, con sottotitoli SRT/VTT dell'utente); audio (`<audio controls>`) solo se la fonte dà un file |
+| Testo  | sottotitoli (a orari) · testo incollato di una canzone (senza orari) · testo dell'articolo (`mode=article`) · estratto del feed come ripiego     |
+| Azioni | «Aggiungi alle bozze» e «Apri sul sito» (o «Apri su YouTube»)                                                                                    |
+
+- Canzoni: nel dettaglio «Incolla il testo» (una riga per verso); il testo resta sul dispositivo (`ih.lyrics`, max 50 brani, **non** nello schema condiviso con Hanzi SRS).
+  Senza testo né audio resta «Apri sul sito».
+- Articoli, blog e link manuali come prima (testo estratto se il sito lo consente, altrimenti estratto + «Apri sul sito»).
+- Rotta: gli elementi senza lettore usano `#contenuto/<id>`; i video YouTube e i contenuti salvati apribili restano su `#leggi/<id>` (il lettore è la parte Media + Testo a orari).
+  In entrambi i casi «Indietro» riporta al Feed con lo stesso scorrimento e gli stessi filtri.
+- Test: `tests/content-model.test.js`, e2e `npm run e2e:content`.
+
 ## Verifica con feed reali
 
 `NODE_USE_ENV_PROXY=1 npm run check-feeds` (il proxy serve solo in ambienti con proxy). Verificati il 2026-12-09:

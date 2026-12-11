@@ -113,6 +113,11 @@ const lib = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ih.li
       [4, '银行'],
       [0, '我'],
     ]) {
+      // Da 1100 px il pannello della parola copre la colonna della trascrizione: lo si chiude prima di toccare un'altra parola.
+      if ((await page.locator('.app[data-lex=open]').count()) > 0) {
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('.app[data-lex=closed]');
+      }
       await page
         .locator(`.cue[data-i="${cue}"] .word`, { has: page.getByText(word, { exact: true }) })
         .first()

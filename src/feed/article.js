@@ -40,14 +40,6 @@ export function articleCues(paragraphs) {
   return cues;
 }
 
-/** Testo di una selezione: dal contenuto clonato si tolgono i pinyin (sono decorativi) e si compatta. */
-export function cleanSelectionText(fragment) {
-  const box = fragment.ownerDocument.createElement('div');
-  box.append(fragment);
-  box.querySelectorAll('.word-py, [data-skip-copy]').forEach((n) => n.remove());
-  return box.textContent.replace(/\s+/g, ' ').trim();
-}
-
 const MESSAGES = {
   not_allowed:
     'Il sito non consente di riprodurre il testo nell’app: leggi l’estratto qui e il resto sul sito.',

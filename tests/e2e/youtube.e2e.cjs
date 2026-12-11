@@ -123,10 +123,10 @@ async function test(name, fn) {
       '1\n00:00:01,000 --> 00:00:03,000\n你好，欢迎收看新闻。\n\n2\n00:00:03,500 --> 00:00:05,000\n谢谢大家。\n',
     );
     await page.setInputFiles('[data-testid=subtitles-input]', f);
-    await page.waitForSelector('button.word', { timeout: 60000 });
+    await page.waitForSelector('.word', { timeout: 60000 });
     assert.ok((await page.locator('li.cue').count()) >= 2);
     await page.reload();
-    await page.waitForSelector('button.word', { timeout: 60000 });
+    await page.waitForSelector('.word', { timeout: 60000 });
     assert.match(await page.locator('.reader').innerText(), /慢速中文新闻/);
   });
   await test('un file senza sottotitoli leggibili è respinto con un messaggio', async () => {

@@ -99,8 +99,8 @@ async function test(name, fn) {
   });
   await test('senza rete il lettore e il dizionario funzionano (parola toccata → pannello)', async () => {
     await page.goto(`${ORIGIN}/index.html#leggi/demo`);
-    await page.waitForSelector('button.word', { timeout: 60000 });
-    await page.locator('button.word').first().click();
+    await page.waitForSelector('.word', { timeout: 60000 });
+    await page.locator('.word').first().click();
     await page.waitForSelector('.lex-panel .hanzi', { timeout: 60000 });
   });
   await test('senza rete la sincronizzazione lo dice, non si blocca', async () => {

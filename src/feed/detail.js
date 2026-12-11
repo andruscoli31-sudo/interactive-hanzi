@@ -3,6 +3,8 @@
 // I video YouTube e i contenuti salvati apribili vanno nel lettore (routeFor in view.js), non qui. Test: tests/e2e/feed.e2e.cjs.
 import { TYPE_LABELS } from './store.js';
 import { mountArticle } from './article-view.js';
+import { buildModel, lyricsToParagraphs } from '../content/model.js';
+import { loadLyrics, saveLyrics } from '../content/lyrics.js';
 
 const TEXT_TYPES = ['news', 'blog', 'text', 'other'];
 /** Articoli e pagine da leggere nell'app (testo selezionabile); video e musica restano con il rimando al sito. */
@@ -88,7 +90,13 @@ export function renderDetail({
   const titleLine = h('p', 'pinyin feed-detail-pinyin', '', { 'data-py': '' });
   root.append(titleLine);
 
-  const readable = Boolean(article) && isReadable(card);
+  const song = card.type === 'music';
+  const lyricsKey = card.readerKey ?? card.url ?? card.id;
+  const model = buildModel({
+    card,
+    lyrics: article?.storage ? loadLyrics(article.storage, lyricsKey) : null,
+  });
+  const readable = Boolean(article) && (isReadable(card) || song);
   let excerptLine = null;
   if (card.excerpt && !readable) {
     const ex = h('p', 'feed-excerpt', card.excerpt, { 'data-excerpt': '' });
@@ -96,6 +104,18 @@ export function renderDetail({
     root.append(ex);
     excerptLine = h('p', 'pinyin', '', { 'data-py': '' });
     root.append(excerptLine);
+  }
+
+  // Parte Media: un file audio solo se la fonte lo offre e lo consente (il lettore del browser, senza sincronizzare le righe).
+  if (model.media?.kind === 'audio') {
+    const audio = h('audio', 'detail-audio', null, {
+      controls: '',
+      preload: 'none',
+      src: model.media.url,
+      'data-testid': 'detail-audio',
+      'aria-label': `Ascolta: ${card.title}`,
+    });
+    root.append(audio);
   }
 
   let articleHost = null;
@@ -111,9 +131,11 @@ export function renderDetail({
   );
 
   const live = h('p', 'visually-hidden', '', { role: 'status' });
+  const lyricsBox =
+    song && readable ? h('div', 'lyrics-box', null, { 'data-testid': 'lyrics' }) : null;
   const actions = h('div', 'feed-actions-row');
   if (card.url) {
-    const open = h('a', 'btn btn-primary', 'Apri sul sito', {
+    const open = h('a', 'btn btn-primary', model.actions.site.label, {
       href: card.url,
       target: '_blank',
       rel: 'noopener noreferrer',
@@ -144,15 +166,65 @@ export function renderDetail({
   if (excerptLine) fill(excerptLine, card.excerpt);
 
   let mounted = null;
-  if (articleHost) {
-    const content = {
-      id: card.readerKey ?? `web:${card.url}`,
-      type: card.type,
-      title: card.title,
-      url: card.url,
-      source: card.source,
+  const content = {
+    id: card.readerKey ?? `web:${card.url}`,
+    type: card.type,
+    title: card.title,
+    url: card.url,
+    source: card.source,
+  };
+  const mountText = (paragraphs = null) => {
+    mounted?.destroy();
+    mounted = mountArticle({ ...article, host: articleHost, card, content, paragraphs });
+  };
+  if (articleHost && !song) mountText();
+  if (articleHost && song) {
+    // Canzone: testo incollato dall'utente (resta sul dispositivo, non entra nello schema condiviso).
+    articleHost.after(lyricsBox);
+    const showForm = (initial = '') => {
+      mounted?.destroy();
+      mounted = null;
+      articleHost.replaceChildren();
+      lyricsBox.replaceChildren();
+      const label = h('label', 'timestamp', 'Incolla il testo', { for: 'lyrics-input' });
+      const area = h('textarea', 'lyrics-input', initial, {
+        id: 'lyrics-input',
+        rows: '8',
+        lang: 'zh-Hans',
+        'data-testid': 'lyrics-input',
+      });
+      const save = h('button', 'btn btn-primary', 'Salva il testo', {
+        type: 'button',
+        'data-save-lyrics': '',
+      });
+      const hint = h(
+        'p',
+        'gloss feed-note',
+        'Incolla il testo della canzone, una riga per verso. Resta solo su questo dispositivo.',
+      );
+      save.addEventListener('click', () => {
+        if (!lyricsToParagraphs(area.value).length) {
+          live.textContent = 'Incolla prima il testo della canzone.';
+          return;
+        }
+        saveLyrics(article.storage, lyricsKey, area.value);
+        showText(area.value);
+      });
+      lyricsBox.append(label, area, save, hint);
     };
-    mounted = mountArticle({ ...article, host: articleHost, card, content });
+    const showText = (text) => {
+      lyricsBox.replaceChildren();
+      const edit = h('button', 'btn btn-secondary', 'Modifica il testo', {
+        type: 'button',
+        'data-edit-lyrics': '',
+      });
+      edit.addEventListener('click', () => showForm(text));
+      lyricsBox.append(edit);
+      mountText(lyricsToParagraphs(text));
+    };
+    const saved = loadLyrics(article.storage, lyricsKey);
+    if (saved) showText(saved);
+    else showForm();
   }
   return { title: card.title, destroy: () => mounted?.destroy() };
 }
