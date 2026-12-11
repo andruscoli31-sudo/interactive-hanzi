@@ -121,3 +121,40 @@
 .lib [hidden] {
   display: none;
 }
+
+/* ───────── Bozze verso Hanzi: barra di invio, data di creazione, campi ───────── */
+.lib-hanzi {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.lib-hanzi:empty {
+  display: none;
+}
+.lib-hanzi textarea,
+.lib-form input[type='text'] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-elevated);
+  border: var(--border-width-1) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font: var(--font-weight-regular) var(--font-size-ui) / var(--line-height-body) var(--font-ui);
+}
+.lib-date {
+  margin: 0;
+}
+.lib-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+.lib-fields:empty {
+  display: none;
+}
+.lib-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

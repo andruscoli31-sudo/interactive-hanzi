@@ -208,3 +208,7 @@ conflitti, aggiornamenti e deduplicazione.
   YouTube/sul sito» e «Aggiungi alle bozze». Rotte: i video YouTube e i salvati apribili restano su `#leggi/<id>` (il lettore = Media + Testo a orari), gli altri su `#contenuto/<id>`. Test: 616 unitari
   (`tests/content-model.test.js`), `npm run e2e:content` (37) e tutte le suite e2e verdi (reader 62, feed 28, board 42, article 19, thumbs 13, library 30, settings 28, nav 35, sync 11, offline 6, youtube 8, bridge 7).
   Da sapere: le parole ora sono `span[role=button]` (non più `button`) per poter selezionare il testo. Aperto: ripubblicare `supabase functions deploy feed`; non provato su telefoni reali.
+- FASE 5 – Bozze verso Hanzi (2026-12-11, `docs/library.md`): data e ora di creazione sempre visibili nelle bozze; «Invia a Hanzi» (singola o selezione) con riconoscimento automatico
+  (carattere, pinyin con toni, inglese provvisorio da CC-CEDICT, frase d'esempio dal contesto), «Copia per IA» + «Incolla risposta» (formato fisso, errori chiari, nessun salvataggio parziale), campi
+  in `drafts.extra.fields` → `lexical_items.extra.hanzi` riempiendo solo i vuoti, `drafts.extra.sent_at`, invio idempotente col motore di sincronizzazione esistente, nessuna entità nuova né migrazione.
+  Test: 632 unitari (`tests/send-hanzi.test.js`), `npm run e2e:send` (14).

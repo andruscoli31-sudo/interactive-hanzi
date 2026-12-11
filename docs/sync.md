@@ -42,6 +42,11 @@ apre la scheda della parola con tutti i contesti e il pulsante «Riapri nel cont
 Regole per chi scrive: upsert per `id` con `on_conflict`, impostare `user_id`, non toccare `version`/`updated_at`
 (li gestisce il trigger), eliminare solo con `deleted_at`.
 
+## Bozze inviate a Hanzi (FASE 5)
+
+Il motore non cambia: le bozze (`drafts`, con `extra.fields` e `extra.sent_at`) e le parole (`lexical_items.extra.hanzi`) viaggiano con le colonne già previste.
+Un invio riempie solo i campi vuoti della parola; se la parola esiste già (stessa chiave caratteri + lettura, anche importata da Hanzi) non si duplica.
+
 ## Verifiche
 
 `tests/sync.engine.test.js` esegue il motore su Postgres vero (PGlite) con lo schema reale, la RLS e gli indici unici

@@ -34,3 +34,19 @@ Tutto vive nel dispositivo (`ih.library`, stesse entità e nomi di colonna dello
   (usa il backup in Impostazioni › Dati).
 - Il riordino è con pulsanti Su/Giù, non per trascinamento.
 - Una frase non entra direttamente in una cartella: si aggiunge il suo contenuto.
+
+## Bozze verso Hanzi (FASE 5)
+
+Le parole salvate come bozze restano in Raccolte › Bozze con la **data e ora di creazione sempre visibili**. «Invia a Hanzi» (su una bozza o su una
+selezione; senza selezione, su tutte le parole) usa lo schema condiviso, senza entità nuove (`src/library/send.js`):
+
+- **Riconoscimento automatico**: carattere e pinyin con toni dalla parola salvata; traduzione di riserva in **inglese da CC-CEDICT, marcata «provvisoria»**
+  (`enProv`); frase d'esempio dal contesto salvato (vuota se manca).
+- **Dove finiscono i dati**: i campi in preparazione stanno in `drafts.extra.fields` (it, ex, tags, cat, enProv); all'invio passano in
+  `lexical_items.extra.hanzi` (campi senza colonna, `docs/schema.md` §5) **riempiendo solo i vuoti**: ciò che è già compilato in Hanzi non si sovrascrive.
+  `drafts.extra.sent_at` ricorda l'invio; `created_at` non cambia mai. L'invio è idempotente (nessun doppione). La sincronizzazione è quella esistente (`docs/sync.md`).
+- **Italiano da un'IA esterna**: «Copia per IA» genera il testo (parole + formato fisso `### carattere / pinyin / italiano / esempio / tag / categoria`);
+  «Incolla risposta» abbina ogni voce alla parola con lo stesso carattere (se ci sono omografi serve la riga `pinyin:`) e compila i campi.
+  Errore chiaro e **nessun salvataggio parziale** se una voce non è riconosciuta, se una parola manca, se manca l'italiano o se una voce è doppia.
+  Se la bozza era già stata inviata, i campi nuovi raggiungono la parola (solo dove vuoti). L'app non manda nulla a servizi esterni; tag e categoria li compila l'utente (anche a mano con «Campi») o l'IA.
+- Test: `tests/send-hanzi.test.js`, e2e `npm run e2e:send` (390×844 e 1180×820).

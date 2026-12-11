@@ -25,6 +25,16 @@ import {
   collectionsOf,
 } from './collections.js';
 import { occurrencesOf } from './repo.js';
+import {
+  wordDrafts,
+  sendDrafts,
+  buildAiPrompt,
+  applyAnswer,
+  setField,
+  fieldsOf,
+  sentAt,
+} from './send.js';
+import { loadLexicon } from '../lexicon/service.js';
 import { formatTime } from '../media/subtitles.js';
 
 const TYPE_LABELS = {
@@ -36,6 +46,15 @@ const TYPE_LABELS = {
   blog: 'Blog',
   other: 'Altro',
 };
+const DATE_TIME = new Intl.DateTimeFormat('it-IT', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+/** Data e ora di una bozza, sempre visibili (giorno/mese/anno e ora). */
+export const formatDraftDate = (ms) => (ms ? DATE_TIME.format(new Date(Number(ms))) : '');
 const KIND_LABELS = { word: 'Parole', sentence: 'Frasi' };
 const TABS = [
   ['saved', 'Salvati'],
@@ -51,6 +70,12 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
     wordId: null, // scheda parola aperta (#parola/<id>)
     editing: null, // id bozza in modifica
     confirming: null, // id (bozza o cartella) in attesa di conferma
+    selected: new Set(), // bozze di parola scelte per «Invia a Hanzi» / «Copia per IA»
+    aiPrompt: '', // ultimo testo di «Copia per IA» (resta visibile per copiarlo a mano)
+    pasteOpen: false,
+    pasteText: '',
+    pasteError: '',
+    fieldsOpen: null, // id bozza di cui si modificano i campi
     message: '',
   };
 
@@ -293,7 +318,7 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
     const list = h('ol', 'lib-list', null, { 'data-testid': 'draft-list' });
     const drafts = listDrafts(repo).map((d) => resolveDraft(repo, d));
     drafts.forEach((d, i) => list.append(draftRow(d, i, drafts.length)));
-    sec.append(form, list);
+    sec.append(form, hanziBar(), list);
     if (!drafts.length)
       sec.append(
         emptyState(
@@ -304,11 +329,214 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
     return sec;
   }
 
+  // ───────── Bozze verso Hanzi (FASE 5): invio, «Copia per IA», «Incolla risposta» ─────────
+  const dictNow = async () => (await loadLexicon().catch(() => null))?.dict ?? null;
+  /** Parole su cui agiscono i pulsanti: quelle scelte, altrimenti tutte le bozze di parola. */
+  const targetDrafts = () => {
+    const words = wordDrafts(repo);
+    const chosen = words.filter((d) => state.selected.has(d.id));
+    return chosen.length ? chosen : words;
+  };
+  async function copyText(text) {
+    try {
+      await doc.defaultView.navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false; // il testo resta visibile nella casella per copiarlo a mano
+    }
+  }
+  async function sendNow(ids) {
+    const sum = sendDrafts(repo, ids, await dictNow());
+    const parts = [];
+    if (sum.sent) parts.push(`${sum.sent} inviat${sum.sent === 1 ? 'a' : 'e'} a Hanzi`);
+    if (sum.already) parts.push(`${sum.already} già inviat${sum.already === 1 ? 'a' : 'e'}`);
+    if (sum.skipped)
+      parts.push(`${sum.skipped} non ${sum.skipped === 1 ? 'è una parola' : 'sono parole'}`);
+    announce(`${parts.join(', ') || 'Niente da inviare'}.`);
+    render('hz-send');
+  }
+  function hanziBar() {
+    const words = wordDrafts(repo);
+    const bar = h('div', 'lib-hanzi', null, { 'data-testid': 'hanzi-bar' });
+    if (!words.length) return bar;
+    bar.append(
+      h(
+        'p',
+        'gloss',
+        'Le parole arrivano in Hanzi come bozze. La traduzione in italiano la porti tu: «Copia per IA», incolla in un’IA e poi «Incolla risposta». L’app non invia nulla a servizi esterni.',
+      ),
+    );
+    const actions = h('div', 'lib-actions');
+    const n = words.filter((d) => state.selected.has(d.id)).length;
+    actions.append(
+      button(
+        n ? `Invia a Hanzi (${n})` : 'Invia a Hanzi (tutte)',
+        () => sendNow(targetDrafts().map((d) => d.id)),
+        { cls: 'btn btn-primary', key: 'hz-send' },
+      ),
+      button(
+        'Copia per IA',
+        async () => {
+          state.aiPrompt = buildAiPrompt(repo, targetDrafts(), await dictNow());
+          const ok = await copyText(state.aiPrompt);
+          announce(
+            ok
+              ? 'Testo copiato: incollalo nella tua IA.'
+              : 'Seleziona il testo qui sotto e copialo.',
+          );
+          render('hz-copy');
+        },
+        { key: 'hz-copy' },
+      ),
+      button(
+        state.pasteOpen ? 'Chiudi «Incolla risposta»' : 'Incolla risposta',
+        () => {
+          state.pasteOpen = !state.pasteOpen;
+          state.pasteError = '';
+          render('hz-paste');
+        },
+        { key: 'hz-paste' },
+      ),
+      button(
+        n === words.length ? 'Deseleziona tutte' : 'Seleziona tutte',
+        () => {
+          if (n === words.length) state.selected.clear();
+          else words.forEach((d) => state.selected.add(d.id));
+          render('hz-all');
+        },
+        { key: 'hz-all' },
+      ),
+    );
+    bar.append(actions);
+    if (state.aiPrompt) {
+      const area = h('textarea', null, null, {
+        rows: '6',
+        readonly: '',
+        'data-testid': 'ai-prompt',
+      });
+      area.value = state.aiPrompt;
+      bar.append(field('Testo per l’IA', area));
+    }
+    if (state.pasteOpen) {
+      const area = h('textarea', null, null, {
+        rows: '8',
+        'data-testid': 'ai-answer',
+        placeholder: '### 银行\npinyin: yínháng\nitaliano: banca\nesempio: …\ntag: …\ncategoria: …',
+      });
+      area.value = state.pasteText;
+      area.addEventListener('input', () => (state.pasteText = area.value));
+      const go = button(
+        'Applica risposta',
+        () => {
+          const res = applyAnswer(repo, targetDrafts(), state.pasteText);
+          if (!res.ok) {
+            state.pasteError = res.error;
+            announce(res.error);
+            render('hz-apply');
+            return;
+          }
+          state.pasteError = '';
+          state.pasteText = '';
+          state.pasteOpen = false;
+          announce(`Risposta applicata a ${res.applied} parole.`);
+          render('hz-paste');
+        },
+        { cls: 'btn btn-primary', key: 'hz-apply' },
+      );
+      bar.append(field('Risposta dell’IA', area), go);
+      if (state.pasteError)
+        bar.append(
+          h('p', 'feed-error', state.pasteError, { role: 'alert', 'data-testid': 'ai-error' }),
+        );
+    }
+    return bar;
+  }
+
+  /** Campi di una bozza di parola: italiano, esempio, tag, categoria (e inglese provvisorio, distinto). */
+  function hanziFields(d) {
+    const f = fieldsOf(d);
+    const box = h('dl', 'lib-fields', null, { 'data-testid': 'draft-fields' });
+    const row = (label, value, attrs = {}) => {
+      if (!value || (Array.isArray(value) && !value.length)) return;
+      box.append(
+        h('dt', 'timestamp', label),
+        h(
+          'dd',
+          attrs.lang ? 'hanzi' : null,
+          Array.isArray(value) ? value.join(', ') : value,
+          attrs,
+        ),
+      );
+    };
+    row('Italiano', f.it);
+    if (!f.it && f.enProv) row('Inglese (provvisorio)', f.enProv);
+    row('Esempio', f.ex, { lang: 'zh-Hans' });
+    row('Tag', f.tags);
+    row('Categoria', f.cat);
+    return box;
+  }
+  function fieldsForm(d) {
+    const f = fieldsOf(d);
+    const form = h('form', 'lib-form', null, { 'data-testid': 'draft-fields-form' });
+    const inputs = {};
+    for (const [key, label, value] of [
+      ['it', 'Italiano', f.it ?? ''],
+      ['ex', 'Esempio', f.ex ?? ''],
+      ['tags', 'Tag (separati da virgola)', (f.tags ?? []).join(', ')],
+      ['cat', 'Categoria', f.cat ?? ''],
+    ]) {
+      const i = input('text', value, () => {});
+      i.dataset.field = key;
+      inputs[key] = i;
+      form.append(field(label, i));
+    }
+    form.append(
+      h('button', 'btn btn-primary', 'Salva i campi', { type: 'submit' }),
+      button('Annulla', () => ((state.fieldsOpen = null), render(`draft-${d.id}-fields`))),
+    );
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      for (const [k, i] of Object.entries(inputs)) setField(repo, d.id, k, i.value);
+      state.fieldsOpen = null;
+      announce('Campi aggiornati.');
+      render(`draft-${d.id}-fields`);
+    });
+    return form;
+  }
+
   function draftRow(d, i, n) {
     const li = h('li', 'lib-card');
     li.dataset.kind = d.kind;
     const label = { word: 'Parola', sentence: 'Frase', note: 'Nota' }[d.kind];
     li.append(h('span', 'pill-static', label));
+    if (d.kind === 'word' && d.item) {
+      const sel = h('input', null, null, {
+        type: 'checkbox',
+        'aria-label': `Scegli «${d.item.characters}» per l’invio a Hanzi`,
+        'data-select': d.id,
+      });
+      sel.checked = state.selected.has(d.id);
+      sel.addEventListener('change', () => {
+        if (sel.checked) state.selected.add(d.id);
+        else state.selected.delete(d.id);
+        render(`draft-${d.id}-sel`);
+      });
+      sel.dataset.key = `draft-${d.id}-sel`;
+      li.append(sel);
+    }
+    const when = h('p', 'timestamp lib-date', null, { 'data-testid': 'draft-date' });
+    when.append(
+      'Creata il ',
+      h('time', null, formatDraftDate(d.created_at), {
+        datetime: new Date(Number(d.created_at)).toISOString(),
+      }),
+    );
+    if (sentAt(d))
+      when.append(
+        ' · ',
+        h('span', 'tag', `Inviata a Hanzi il ${formatDraftDate(sentAt(d))}`, { 'data-sent': '' }),
+      );
+    li.append(when);
     if (d.kind === 'word' && d.item) {
       const head = h('div', 'lib-card-head');
       head.append(
@@ -317,6 +545,8 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
       );
       li.append(head);
       if (d.item.meaning) li.append(h('p', 'gloss', d.item.meaning));
+      li.append(hanziFields(d));
+      if (state.fieldsOpen === d.id) li.append(fieldsForm(d));
     }
     if (state.editing === d.id) {
       const area = h('textarea', null, null, { rows: '3', maxlength: '2000' });
@@ -353,6 +583,18 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
     if (d.content) li.append(h('p', 'gloss lib-source', `Da: ${d.content.title}`));
     const actions = h('div', 'lib-actions');
     const name = d.text ? `«${d.text.slice(0, 24)}»` : `«${d.item?.characters ?? 'bozza'}»`;
+    if (d.kind === 'word') {
+      actions.append(
+        button('Invia a Hanzi', () => sendNow([d.id]), {
+          key: `draft-${d.id}-send`,
+          aria: `Invia a Hanzi ${name}`,
+        }),
+        button('Campi', () => ((state.fieldsOpen = d.id), render(`draft-${d.id}-fields`)), {
+          key: `draft-${d.id}-fields`,
+          aria: `Modifica i campi di ${name}`,
+        }),
+      );
+    }
     if (d.kind !== 'word')
       actions.append(
         button('Modifica', () => ((state.editing = d.id), render(`edit-${d.id}`)), {
