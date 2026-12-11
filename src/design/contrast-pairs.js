@@ -29,5 +29,8 @@ export function buildPairs() {
     add('--color-accent-ink', bg, 3, 'bordo/indicatore di selezione');
   }
   add('--border-strong', '--bg-hover', 3, 'confine controllo in hover');
+  // Segnaposto delle miniature del Feed: icona (--bg-base) sul colore semantico della tipologia; icona neutra sul fondo neutro.
+  for (const bg of SEMANTIC) add('--bg-base', bg, 3, 'icona sul segnaposto della miniatura');
+  add('--text-secondary', '--bg-active', 4.5, 'icona sul segnaposto neutro (testo, altro)');
   return pairs;
 }

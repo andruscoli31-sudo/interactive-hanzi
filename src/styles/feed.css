@@ -72,6 +72,7 @@
 }
 .feed-field :is(input, select):focus-visible,
 .feed-sources summary:focus-visible,
+.feed-tools summary:focus-visible,
 .feed-title a:focus-visible {
   outline: var(--border-width-2) solid var(--color-focus);
   outline-offset: var(--border-width-2);
@@ -133,7 +134,8 @@
 .feed-sources {
   margin-top: var(--space-6);
 }
-.feed-sources summary {
+.feed-sources summary,
+.feed-tools summary {
   display: flex;
   align-items: center;
   min-height: var(--size-target);
@@ -213,4 +215,203 @@
   margin: 0;
   padding-inline-start: var(--space-4);
   color: var(--text-secondary);
+}
+
+/* ───────── Bacheca a colonne (FASE 2): card con miniatura, titolo, pinyin, fonte e data ───────── */
+.feed-masonry {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin-top: var(--space-4);
+}
+.feed-masonry > .gloss {
+  margin: 0;
+}
+.feed-col {
+  display: grid;
+  flex: 1 1 0;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+}
+.feed-card--pin {
+  position: relative;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+.feed-card--pin:hover {
+  border-color: var(--border-strong);
+}
+.feed-card--pin:active {
+  background: var(--bg-active);
+}
+/* Tutta la card è il bersaglio del tocco: il collegamento del titolo si estende su di essa. */
+.feed-card--pin .feed-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.feed-card--pin .feed-title a:focus-visible {
+  outline: none;
+}
+.feed-card--pin:has(.feed-title a:focus-visible) {
+  outline: var(--border-width-2) solid var(--color-focus);
+  outline-offset: var(--border-width-2);
+}
+.feed-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  overflow: hidden;
+}
+.feed-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ratio--wide {
+  aspect-ratio: 16 / 10;
+}
+.ratio--square {
+  aspect-ratio: 1 / 1;
+}
+.ratio--tall {
+  aspect-ratio: 3 / 4;
+}
+/* Segnaposto colorato per tipologia (palette del design system, provvisoria fino alla scelta finale). */
+.thumb--video {
+  background: var(--color-audio);
+}
+.thumb--music {
+  background: var(--color-music);
+}
+.thumb--news {
+  background: var(--color-insight);
+}
+.thumb--blog {
+  background: var(--color-warning);
+}
+.thumb--text,
+.thumb--other {
+  background: var(--bg-active);
+  color: var(--text-secondary);
+}
+.feed-thumb .icon--stage,
+.feed-detail-band .icon--stage {
+  color: var(--bg-base);
+}
+.thumb--text .icon--stage,
+.thumb--other .icon--stage {
+  color: var(--text-secondary);
+}
+.feed-kind {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-elevated);
+  border: var(--border-width-1) solid var(--border-default);
+  border-radius: var(--radius-xl);
+  color: var(--text-primary);
+  font: var(--font-weight-medium) var(--font-size-small) / 1 var(--font-ui);
+}
+.feed-body {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+.feed-card--pin .feed-title {
+  font: var(--font-weight-medium) var(--font-size-ui) / var(--line-height-tight) var(--font-ui);
+}
+.feed-card--pin .pinyin {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-small);
+}
+.feed-card--pin .pinyin[hidden] {
+  display: none;
+}
+.feed-card--pin .feed-meta {
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--font-size-small);
+}
+/* La tipologia è già sulla miniatura (etichetta decorativa): nel testo resta per i lettori di schermo. */
+.feed-card--pin .tag {
+  position: absolute;
+  width: var(--border-width-1);
+  height: var(--border-width-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.feed-saved {
+  margin-left: var(--space-2);
+  color: var(--color-accent-ink);
+  font: var(--font-weight-bold) var(--font-size-small) / 1 var(--font-ui);
+}
+.feed-saved::before {
+  content: '✓ ';
+}
+.feed-more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+.feed-more[hidden] {
+  display: none;
+}
+
+/* Dettaglio di una card dentro l'app */
+.feed-detail {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 72ch;
+}
+.feed-detail > * {
+  margin: 0;
+}
+.feed-detail-band {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 6;
+  border-radius: var(--radius-lg);
+}
+.feed-detail-title {
+  font: var(--font-weight-bold) var(--font-size-hanzi) / var(--line-height-tight) var(--font-ui);
+}
+.feed-detail-title:lang(zh-Hans),
+.feed-detail-title:lang(zh-Hant) {
+  font-family: var(--font-hanzi);
+}
+.feed-detail .pinyin {
+  color: var(--text-secondary);
+}
+.feed-detail .feed-note {
+  margin: 0;
+}
+
+/* Strumenti (fonti, link, aggiornamento) chiusi di default: la bacheca viene subito dopo i filtri. */
+.feed-tools {
+  margin-top: var(--space-2);
+}
+.feed-tools[open] {
+  padding-bottom: var(--space-4);
+}
+/* Filtri a pillole su una riga che scorre di lato (telefono); da 1100 px vanno a capo se servisse. */
+.feed-pills {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+.feed-pills .pill {
+  flex: none;
+}
+@media (min-width: 1100px) {
+  .feed-pills {
+    flex-wrap: wrap;
+  }
 }

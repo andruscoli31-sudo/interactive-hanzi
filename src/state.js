@@ -25,12 +25,15 @@ export function areaFromHash(hash) {
 
 /**
  * '#leggi/demo' → { area:'feed', contentId:'demo' }; '#leggi/demo@19000' aggiunge startMs (riapre al punto salvato);
+ * '#contenuto/<id>' → dettaglio di una card del Feed dentro l'app ({ area:'feed', view:'detail', detailId });
  * altrimenti { area, contentId:null }.
  */
 export function parseRoute(hash) {
   const h = String(hash ?? '');
   const m = /^#leggi\/([A-Za-z0-9_-]{1,64})(?:@(\d{1,9}))?$/.exec(h);
   if (m) return { area: 'feed', contentId: m[1], startMs: m[2] ? Number(m[2]) : null, view: null };
+  const d = /^#contenuto\/([A-Za-z0-9_-]{1,64})$/.exec(h);
+  if (d) return { area: 'feed', contentId: null, startMs: null, view: 'detail', detailId: d[1] };
   const w = /^#parola\/([A-Za-z0-9_-]{8,64})$/.exec(h);
   if (w) return { area: 'raccolte', contentId: null, startMs: null, view: null, wordId: w[1] };
   return { area: resolveArea(hash), contentId: null, startMs: null, view: null };

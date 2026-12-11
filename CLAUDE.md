@@ -178,3 +178,12 @@ conflitti, aggiornamenti e deduplicazione.
   Ora `supabase/config.toml` ha `verify_jwt = false` per `feed` e `youtube`, la funzione controlla da sé `APP_PUBLIC_KEY`, le origini
   GitHub Pages e Android (`https://localhost`) sono sempre ammesse, l'app manda `Bearer` solo con chiavi JWT e distingue
   funzione non pubblicata (404), chiave rifiutata e offline. Aperto: ripubblicare `supabase functions deploy feed` (e `youtube`).
+- Aggiornamento di design FASE 1 + FASE 2 (2026-12-11, commit pubblicati su main). FASE 1: navigazione a quattro voci (Feed, Raccolte,
+  Ricerca, Impostazioni): barra in basso su telefono e tablet verticale, rail a sinistra da 1100 px; Approfondimento non è più un'area ma
+  un pannello che compare toccando una parola; trascrizione sotto il player sotto i 1100 px, a destra da 1100; area sicura (`--safe-top/bottom`)
+  senza controlli sotto la Dynamic Island; Ricerca con schede «YouTube» e «Salvati» (stato chiaro se YouTube non è configurato). Sostituisce la
+  navigazione «tre pannelli» della PARTE 3 (`docs/navigation.md` riscritto). FASE 2: Feed come bacheca a card (`docs/feeds.md`): 2/2/3 colonne,
+  miniature con segnaposto per tipologia, pinyin dei titoli, filtri per tipologia/fonte/«Solo salvati», scorrimento a pagine, dettaglio nell'app
+  con ritorno alla stessa posizione, caso non incorporabile. Palette dei segnaposto PROVVISORIA (decisione finale con il mockup). Verificati: unit,
+  lint, prettier ed e2e (nav, reader, feed, board, library, settings, sync, offline, youtube). Da confermare: «Feed» nella barra, se già nel Feed,
+  torna all'elenco; da un'altra vista riporta al lettore se aperto.

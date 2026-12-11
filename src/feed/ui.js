@@ -1,4 +1,5 @@
-// Vista del Feed: filtri per tipologia e fonte, elenco, aggiunta di fonti RSS (con anteprima), link manuali, gestione delle fonti.
+// Vista del Feed: bacheca a colonne (stile Pinterest) che mescola contenuti nuovi e salvati, filtri a pillole per tipologia,
+// «Solo salvati» e menu per fonte, scorrimento a pagine, aggiunta di fonti RSS (con anteprima), link manuali, gestione delle fonti.
 // La logica (cache, unione, dedup) è in store.js; qui solo DOM. Testi in italiano, nessun testo completo degli articoli.
 import { EXPLANATION } from '../recommend/score.js';
 import {
@@ -9,10 +10,19 @@ import {
   mergeItems,
   removeSource,
   setSourceEnabled,
-  viewItems,
-  countsByType,
   refreshAll,
 } from './store.js';
+import {
+  buildCards,
+  cardFromItem,
+  filterCards,
+  countByType,
+  paginate,
+  distribute,
+  columnsFor,
+  thumbRatio,
+} from './view.js';
+import { createTitlePinyin } from './pinyin.js';
 
 const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 const TIME = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' });
@@ -26,6 +36,13 @@ const SUGGESTED = [
 
 const SKELETON = `
   <p class="gloss feed-note" data-note hidden></p>
+  <div class="feed-filters">
+    <div class="feed-pills" role="group" aria-label="Filtra per tipologia" data-filters></div>
+    <div class="feed-field feed-field--inline"><label for="feed-source">Fonte</label><select id="feed-source" data-source-filter></select></div>
+  </div>
+
+  <details class="feed-tools" data-tools>
+    <summary>Fonti e link</summary>
   <div class="feed-toolbar">
     <button class="btn btn-secondary" type="button" data-act="source" aria-expanded="false" aria-controls="form-source">Aggiungi fonte RSS</button>
     <button class="btn btn-secondary" type="button" data-act="link" aria-expanded="false" aria-controls="form-link">Aggiungi un link</button>
@@ -63,25 +80,6 @@ const SKELETON = `
     </div>
   </form>
 
-  <section class="feed-foryou" aria-labelledby="h-foryou" data-foryou hidden>
-    <h3 class="title" id="h-foryou">Per te</h3>
-    <ul class="feed-list" data-foryou-list></ul>
-    <details class="feed-howto"><summary>Come si calcola il punteggio</summary><ul data-howto></ul></details>
-  </section>
-  <p class="gloss" data-foryou-empty hidden>Per ricevere consigli salva qualche parola o scegli i tuoi interessi in Impostazioni.</p>
-
-  <div class="feed-filters">
-    <div class="feed-pills" role="group" aria-label="Filtra per tipologia" data-filters></div>
-    <div class="feed-field feed-field--inline"><label for="feed-source">Fonte</label><select id="feed-source" data-source-filter></select></div>
-  </div>
-
-  <ul class="feed-list" aria-label="Elementi del feed" data-list></ul>
-  <div class="empty-state" data-empty>
-    <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#feed" /></svg>
-    <h3>Il feed è vuoto</h3>
-    <p>Aggiungi una fonte RSS o un link: qui compariranno titolo, fonte, tipologia ed estratto. Il testo completo resta sul sito originale.</p>
-  </div>
-
   <section class="feed-suggested" aria-labelledby="h-sugg" data-suggested>
     <h3 class="title" id="h-sugg">Fonti suggerite</h3>
     <p class="gloss">Tocca per vedere l'anteprima e aggiungere la fonte.</p>
@@ -93,6 +91,24 @@ const SKELETON = `
     <ul class="feed-source-list" data-sources></ul>
     <p class="gloss" data-sources-empty>Nessuna fonte aggiunta.</p>
   </details>
+  </details>
+  <section class="feed-foryou" aria-labelledby="h-foryou" data-foryou hidden>
+    <h3 class="title" id="h-foryou">Per te</h3>
+    <ul class="feed-list" data-foryou-list></ul>
+    <details class="feed-howto"><summary>Come si calcola il punteggio</summary><ul data-howto></ul></details>
+  </section>
+  <p class="gloss" data-foryou-empty hidden>Per ricevere consigli salva qualche parola o scegli i tuoi interessi in Impostazioni.</p>
+
+  <div class="feed-masonry" data-list></div>
+  <div class="feed-more" data-more-box hidden>
+    <button class="btn btn-secondary" type="button" data-more>Mostra altri</button>
+  </div>
+  <div class="empty-state" data-empty>
+    <svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#feed" /></svg>
+    <h3>Il feed è vuoto</h3>
+    <p>Aggiungi una fonte RSS o un link: qui compariranno titolo, fonte, tipologia ed estratto. Il testo completo resta sul sito originale.</p>
+  </div>
+
   <p class="visually-hidden" role="status" data-live></p>
 `;
 
@@ -103,11 +119,14 @@ export function initFeed({
   store,
   api,
   recommendations = null,
-  onOpenVideo = null,
+  getSaved = () => [],
+  beforeOpen = () => {},
+  titlePinyin = createTitlePinyin(),
 }) {
   host.innerHTML = SKELETON;
   const $ = (sel) => host.querySelector(sel);
-  const filter = { type: null, sourceId: null };
+  const filter = { type: null, sourceId: null, onlySaved: false };
+  let pages = 1; // scorrimento a pagine: le pagine mostrate si accumulano finché non cambia un filtro
   const typeOptions = TYPES.map((t) => `<option value="${t}">${TYPE_LABELS[t]}</option>`).join('');
   $('#fs-type').innerHTML = typeOptions;
   $('#fl-type').innerHTML = typeOptions;
@@ -126,8 +145,17 @@ export function initFeed({
   };
 
   // ───────── Elenco e filtri ─────────
+  // ───────── Card, colonne, pagine ─────────
+  const allCards = () =>
+    buildCards({ items: store.data.items, sources: store.data.sources, saved: getSaved() });
+  const cardById = (id) => allCards().find((c) => c.id === id) ?? null;
+  const filtered = () => filterCards(allCards(), filter, store.visibleTypes);
+  const KIND_ICON = { video: 'video', music: 'music', news: 'news', blog: 'book', text: 'book' };
+  const mqWide = win.matchMedia('(min-width: 1100px)');
+  const columns = () => columnsFor(mqWide.matches ? 1100 : 0);
+
   function renderFilters() {
-    const counts = countsByType(store, { sourceId: filter.sourceId });
+    const counts = countByType(allCards(), { sourceId: filter.sourceId }, store.visibleTypes);
     const box = $('[data-filters]');
     box.replaceChildren();
     for (const t of [null, ...TYPES]) {
@@ -140,79 +168,117 @@ export function initFeed({
       b.setAttribute('aria-pressed', String(filter.type === t));
       box.append(b);
     }
+    // «Solo salvati»: si somma agli altri filtri (stato scritto dalla spunta e da aria-pressed, non solo dal colore).
+    const sv = el('button', 'pill', `Solo salvati (${counts.saved})`);
+    sv.type = 'button';
+    sv.dataset.onlySaved = '';
+    sv.setAttribute('aria-pressed', String(filter.onlySaved));
+    box.append(sv);
     const sel = $('[data-source-filter]');
     sel.replaceChildren(new Option('Tutte le fonti', ''));
     for (const s of store.data.sources) sel.append(new Option(s.title, s.id));
     sel.value = filter.sourceId ?? '';
   }
 
-  function renderList() {
-    const items = viewItems(store, filter);
+  const dateText = (c) => (c.date ? DATE.format(new Date(c.date)) : null);
+
+  function cardEl(c) {
+    const art = el('article', 'feed-card feed-card--pin');
+    art.dataset.id = c.id;
+    art.dataset.type = c.type;
+    if (c.saved) art.dataset.saved = '';
+    // Miniatura: immagine della fonte se c'è, altrimenti segnaposto colorato per tipologia (nessuna immagine di terzi per ora).
+    const thumb = el('div', `feed-thumb thumb--${c.type} ratio--${thumbRatio(c)}`);
+    thumb.setAttribute('aria-hidden', 'true');
+    if (c.thumb) {
+      const img = el('img');
+      img.src = c.thumb;
+      img.alt = '';
+      img.loading = 'lazy';
+      thumb.append(img);
+    } else {
+      thumb.innerHTML = `<svg class="icon icon--stage"><use href="src/design/icons.svg#${KIND_ICON[c.type] ?? 'link'}"/></svg>`;
+    }
+    const kind = el('span', 'feed-kind', TYPE_LABELS[c.type] ?? 'Altro');
+    thumb.append(kind);
+    const body = el('div', 'feed-body');
+    const h = el('h3', 'feed-title');
+    const a = el('a', null, c.title);
+    a.href = c.route;
+    a.dataset.go = c.route.slice(1);
+    if (/^zh/.test(c.language ?? '')) a.lang = c.language;
+    if (c.route.startsWith('#leggi/yt-')) a.dataset.openVideo = c.route.slice('#leggi/yt-'.length);
+    a.addEventListener('click', () => beforeOpen(c));
+    h.append(a);
+    const py = el('p', 'pinyin feed-pinyin');
+    py.dataset.py = '';
+    py.textContent = titlePinyin.peek(c.title) ?? '';
+    py.hidden = !py.textContent;
+    const meta = el('p', 'feed-meta');
+    meta.append(el('span', 'tag', TYPE_LABELS[c.type] ?? 'Altro'));
+    const bits = [c.source, dateText(c)].filter(Boolean);
+    meta.append(el('span', 'timestamp', ` ${bits.join(' · ')}`));
+    if (c.language === 'zh-Hant') meta.append(el('span', 'timestamp', ' · caratteri tradizionali'));
+    if (c.saved) {
+      const sv = el('span', 'feed-saved', 'Salvato');
+      sv.dataset.saved = '';
+      sv.title = `${c.savedCount} ${c.savedCount === 1 ? 'salvataggio' : 'salvataggi'}`;
+      meta.append(sv);
+    }
+    body.append(h, py, meta);
+    art.append(thumb, body);
+    return art;
+  }
+
+  // Il pinyin si riempie dopo il primo disegno (la libreria si carica su richiesta).
+  async function fillPinyin(scope) {
+    for (const art of scope.querySelectorAll('.feed-card--pin')) {
+      const py = art.querySelector('[data-py]');
+      if (!py || py.textContent) continue;
+      const text = art.querySelector('.feed-title a')?.textContent ?? '';
+      const v = await titlePinyin.of(text);
+      if (v && py.isConnected) {
+        py.textContent = v;
+        py.hidden = false;
+      }
+    }
+  }
+
+  let drawn = { ids: [], cols: 0, key: '' };
+  function renderList({ append = false } = {}) {
+    const all = filtered();
+    const { visible, hasMore } = paginate(all, pages);
     const list = $('[data-list]');
-    list.replaceChildren();
-    const bySource = new Map(store.data.sources.map((s) => [s.id, s]));
-    for (const it of items) {
-      const li = el('li');
-      const card = el('article', 'feed-card');
-      const meta = el('p', 'feed-meta');
-      const tag = el(
-        'span',
-        `tag${it.type === 'music' ? ' tag--music' : it.type === 'video' ? ' tag--audio' : ''}`,
-        TYPE_LABELS[it.type] ?? 'Altro',
-      );
-      meta.append(tag);
-      const src = bySource.get(it.source_id);
-      const bits = [
-        src?.title,
-        it.published_at ? DATE.format(new Date(it.published_at)) : null,
-      ].filter(Boolean);
-      meta.append(el('span', 'timestamp', ` ${bits.join(' · ')}`));
-      if (it.language === 'zh-Hant')
-        meta.append(el('span', 'timestamp', ' · caratteri tradizionali'));
-      const h = el('h3', 'feed-title');
-      const a = el('a', null, it.title);
-      a.href = it.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.append(el('span', 'visually-hidden', ' (si apre in una nuova scheda)'));
-      if (/^zh/.test(it.language ?? '')) a.lang = it.language;
-      h.append(a);
-      card.append(meta, h);
-      if (it.excerpt) {
-        const p = el('p', 'feed-excerpt', it.excerpt);
-        if (/^zh/.test(it.language ?? '')) p.lang = it.language;
-        card.append(p);
+    const n = columns();
+    const cols = distribute(visible, n);
+    const key = JSON.stringify([filter, n, store.visibleTypes]);
+    const ids = visible.map((c) => c.id);
+    const samePrefix =
+      append && drawn.key === key && drawn.cols === n && drawn.ids.every((id, i) => id === ids[i]);
+    if (samePrefix && list.querySelector('.feed-col')) {
+      // Le card già disegnate restano dove sono (la distribuzione è stabile): si aggiungono solo le nuove.
+      const have = new Set(drawn.ids);
+      cols.forEach((col, i) => {
+        const colEl = list.children[i];
+        for (const c of col) if (!have.has(c.id)) colEl.append(cardEl(c));
+      });
+    } else {
+      list.replaceChildren();
+      if (!all.length && store.data.items.length + getSaved().length) {
+        list.append(el('p', 'gloss', 'Nessun elemento con questi filtri.'));
+      } else {
+        cols.forEach((col) => {
+          const colEl = el('div', 'feed-col');
+          for (const c of col) colEl.append(cardEl(c));
+          list.append(colEl);
+        });
       }
-      const act = el('div', 'feed-actions-row');
-      const draft = el('button', 'btn btn-secondary', 'Aggiungi alle bozze');
-      draft.type = 'button';
-      draft.setAttribute('aria-label', `Aggiungi alle bozze: ${it.title}`);
-      draft.addEventListener('click', () =>
-        doc.dispatchEvent(
-          new CustomEvent('ih:add-draft', {
-            detail: { kind: 'note', text: `${it.title}\n${it.url}`, announce: live },
-          }),
-        ),
-      );
-      act.append(draft);
-      const vid = onOpenVideo?.(it);
-      if (vid) {
-        const open = el('button', 'btn btn-secondary', 'Apri nel lettore');
-        open.type = 'button';
-        open.setAttribute('aria-label', `Apri nel lettore: ${it.title}`);
-        open.dataset.openVideo = vid;
-        open.addEventListener('click', () => onOpenVideo(it, true));
-        act.prepend(open);
-      }
-      card.append(act);
-      li.append(card);
-      list.append(li);
     }
-    $('[data-empty]').hidden = items.length > 0 || store.data.items.length > 0;
-    if (!items.length && store.data.items.length) {
-      const li = el('li', 'gloss', 'Nessun elemento con questi filtri.');
-      list.append(li);
-    }
+    drawn = { ids, cols: n, key };
+    $('[data-more-box]').hidden = !hasMore;
+    if (hasMore) $('[data-more]').textContent = `Mostra altri (${all.length - visible.length})`;
+    $('[data-empty]').hidden = all.length > 0 || store.data.items.length + getSaved().length > 0;
+    fillPinyin(list);
   }
 
   function renderSources() {
@@ -290,11 +356,11 @@ export function initFeed({
       const card = el('article', 'feed-card');
       card.dataset.score = String(r.score);
       const h = el('h4', 'feed-title');
+      const rc = cardFromItem(r.item);
       const a = el('a', null, r.item.title);
-      a.href = r.item.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.append(el('span', 'visually-hidden', ' (si apre in una nuova scheda)'));
+      a.href = rc.route;
+      a.dataset.go = rc.route.slice(1);
+      a.addEventListener('click', () => beforeOpen(rc));
       if (/^zh/.test(r.item.language ?? '')) a.lang = r.item.language;
       h.append(a);
       const why = el('ul', 'feed-reasons');
@@ -333,6 +399,7 @@ export function initFeed({
       f.hidden = !show;
       $(`[data-act=${k}]`).setAttribute('aria-expanded', String(show));
     }
+    if (open) $('[data-tools]').open = true;
     if (open) forms[name].querySelector('input').focus();
     else if (name) $(`[data-act=${name}]`)?.focus();
   }
@@ -515,13 +582,22 @@ export function initFeed({
         `Aggiornamento finito: ${added} nuovi elementi${errors ? `, ${errors} fonti con errore` : ''}.`,
       );
     }
-    const typeBtn = e.target.closest('[data-type]');
+    const typeBtn = e.target.closest('button[data-type]');
     if (typeBtn) {
       filter.type = typeBtn.dataset.type || null;
+      pages = 1;
       renderAll();
-      host.querySelector(`[data-type="${filter.type ?? ''}"]`)?.focus();
-      live(`${viewItems(store, filter).length} elementi.`);
+      host.querySelector(`button[data-type="${filter.type ?? ''}"]`)?.focus();
+      live(`${filtered().length} elementi.`);
     }
+    if (e.target.closest('[data-only-saved]')) {
+      filter.onlySaved = !filter.onlySaved;
+      pages = 1;
+      renderAll();
+      host.querySelector('[data-only-saved]')?.focus();
+      live(`${filtered().length} elementi.`);
+    }
+    if (e.target.closest('[data-more]')) showMore(true);
     const rm = e.target.closest('[data-remove]');
     if (rm) {
       if (rm.dataset.armed) {
@@ -544,8 +620,9 @@ export function initFeed({
   host.addEventListener('change', (e) => {
     if (e.target.matches('[data-source-filter]')) {
       filter.sourceId = e.target.value || null;
+      pages = 1;
       renderAll();
-      live(`${viewItems(store, filter).length} elementi.`);
+      live(`${filtered().length} elementi.`);
     }
     if (e.target.matches('[data-toggle]')) {
       setSourceEnabled(store, e.target.dataset.toggle, e.target.checked);
@@ -553,6 +630,43 @@ export function initFeed({
     }
   });
 
+  // Scorrimento infinito: un osservatore sul pulsante «Mostra altri» carica la pagina successiva quando sta per comparire.
+  // Il pulsante resta (tastiera, lettori di schermo, niente IntersectionObserver): è la stessa azione a pagine.
+  const moreBox = () => $('[data-more-box]');
+  const nearEnd = () => {
+    const box = moreBox();
+    return !box.hidden && box.getBoundingClientRect().top < win.innerHeight + 400;
+  };
+  function showMore(manual = false) {
+    const before = new Set(drawn.ids);
+    pages += 1;
+    renderList({ append: true });
+    if (manual) {
+      // Il focus passa alla prima card nuova: chi usa la tastiera continua da dove era arrivato.
+      const fresh = [...host.querySelectorAll('.feed-card--pin')].find(
+        (a) => !before.has(a.dataset.id),
+      );
+      fresh?.querySelector('.feed-title a')?.focus();
+    } else if (nearEnd()) {
+      // L'osservatore non scatta di nuovo se il fondo resta in vista: si continua finché lo schermo non è pieno.
+      win.requestAnimationFrame(() => nearEnd() && showMore());
+    }
+    if (manual) live(`${drawn.ids.length} elementi mostrati.`);
+  }
+  if (win.IntersectionObserver) {
+    const io = new win.IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && !$('[data-more-box]').hidden) showMore();
+      },
+      { rootMargin: '400px 0px' },
+    );
+    io.observe($('[data-more-box]'));
+  }
+  // Cambio di larghezza (rotazione del tablet): due colonne ↔ tre colonne.
+  mqWide.addEventListener?.('change', () => renderList());
+
+  // Al primo uso (nessuna fonte, nessun elemento) gli strumenti sono aperti: sono la prima cosa da fare.
+  if (!store.data.sources.length && !store.data.items.length) $('[data-tools]').open = true;
   renderAll();
 
   // All'apertura aggiorna in silenzio le fonti scadute (la cache evita richieste ripetute).
@@ -568,5 +682,5 @@ export function initFeed({
       filter.type = null;
     renderAll();
   }
-  return { refresh: autoRefresh, renderAll, filter, setVisibleTypes };
+  return { refresh: autoRefresh, renderAll, filter, setVisibleTypes, cardById, titlePinyin };
 }

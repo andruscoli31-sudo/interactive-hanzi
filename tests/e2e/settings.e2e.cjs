@@ -345,7 +345,7 @@ const stored = (page, key) =>
       assert.equal(await root(fresh.page, 'accent'), 'violet');
       assert.equal((await stored(fresh.page, 'ih.library')).saves.length, 2);
       await fresh.page.click('[data-nav=feed]');
-      assert.equal(await fresh.page.locator('[data-list] .feed-card').count(), 2);
+      assert.equal(await fresh.page.locator('[data-list] .feed-card:not([data-saved])').count(), 2);
       await fresh.page.goto(PAGE + '#raccolte');
       await fresh.page.waitForSelector('#library-app .lib-tabs');
       assert.equal(await fresh.page.locator('[data-testid=saved-list] .lib-card').count(), 2);

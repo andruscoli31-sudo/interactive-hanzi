@@ -254,7 +254,8 @@ const lib = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ih.li
         );
       });
       await page.reload();
-      await page.getByRole('button', { name: /Aggiungi alle bozze: Titolo di prova/ }).click();
+      await page.locator('.feed-title a', { hasText: 'Titolo di prova' }).click();
+      await page.getByRole('button', { name: /Aggiungi alle bozze/ }).click();
       const l = await lib(page);
       assert.equal(l.drafts.length, 1);
       assert.match(l.drafts[0].text, /Titolo di prova\nhttps:\/\/ex\.cn\/a/);

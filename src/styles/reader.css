@@ -14,7 +14,7 @@ a.btn {
 }
 
 /* Nel lettore il titolo è quello del contenuto: "Feed" resta per i lettori di schermo ma non si vede. */
-.app[data-view='reader'] [data-panel='feed'] > .panel-head {
+.app:is([data-view='reader'], [data-view='detail']) [data-panel='feed'] > .panel-head {
   position: absolute;
   width: var(--border-width-1);
   height: var(--border-width-1);

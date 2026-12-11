@@ -8,6 +8,8 @@ import { createFeedStore, addManualItem } from './feed/store.js';
 import { parseSubtitles } from './media/subtitles.js';
 import { createFeedApi } from './feed/api.js';
 import { initFeed } from './feed/ui.js';
+import { renderDetail } from './feed/detail.js';
+import { savedContents } from './search/saved.js';
 import {
   findContent,
   registerLocal,
@@ -85,15 +87,11 @@ export function initApp(win = window) {
     host: doc.getElementById('feed-app'),
     store: feedStore,
     api: createFeedApi({ config, fetchFn: (...a) => win.fetch(...a) }),
-    // Video YouTube nel Feed: «Apri nel lettore» (senza argomento si chiede solo se l'elemento è un video).
-    onOpenVideo: (item, open = false) => {
-      const vid = videoIdFromUrl(item.url);
-      if (!vid) return null;
-      if (open) {
-        ytStore.remember(vid, { title: item.title });
-        go(`leggi/${contentIdFor(vid)}`);
-      }
-      return vid;
+    // Le card si aprono DENTRO l'app: i video YouTube nel lettore (il titolo si ricorda per l'intestazione), il resto nel dettaglio.
+    getSaved: () => savedContents(repo),
+    beforeOpen: (card) => {
+      const vid = videoIdFromUrl(card.url);
+      if (vid) ytStore.remember(vid, { title: card.title });
     },
     recommendations: () => recommend(viewItems(feedStore), buildContext(repo, settings.get())),
   });
@@ -175,6 +173,7 @@ export function initApp(win = window) {
     },
   });
   const feedHome = doc.getElementById('feed-home');
+  const detailHost = doc.getElementById('detail-host');
   const readerHost = doc.getElementById('reader-host');
   const settingsHost = doc.getElementById('settings-host');
   const notice = (() => {
@@ -208,13 +207,14 @@ export function initApp(win = window) {
     },
   });
   let current = null;
+  let currentDetail = null; // card del Feed aperta nel dettaglio
   let openId = null; // contenuto aperto nel lettore (resta aperto se si visitano le altre viste)
 
   // Scorrimento per vista: si salva uscendo e si ripristina rientrando (Feed compreso, anche dal lettore).
   const scroll = new Map();
   const scroller = () =>
     win.matchMedia('(min-width: 1100px)').matches ? panels[current] : win.document.scrollingElement;
-  const scrollKey = (area, reading) => `${area}${reading ? '/lettore' : ''}`;
+  const scrollKey = (area, state) => `${area}${state === 'home' ? '' : `/${state}`}`;
   let shownKey = null;
   const saveScroll = () => {
     if (shownKey && current) scroll.set(shownKey, scroller()?.scrollTop ?? 0);
@@ -239,36 +239,56 @@ export function initApp(win = window) {
   }
 
   function render(route, { moveFocus, deferFocus = false }) {
-    const { area, contentId } = route;
+    const { area, contentId, view, detailId } = route;
     saveScroll();
     library.showWord(route.wordId ?? null);
     current = area;
+    currentDetail = detailId ?? null;
     if (contentId) showReader(contentId, route.startMs);
     else if (area === 'feed' && openId) {
       reader.close();
       openId = null;
     }
     const reading = openId !== null;
-    app.dataset.view = reading ? 'reader' : 'home';
-    feedHome.hidden = reading;
+    const detail = !reading && view === 'detail' && area === 'feed';
+    const state = reading ? 'reader' : detail ? 'detail' : 'home';
+    app.dataset.view = state;
+    feedHome.hidden = state !== 'home';
     readerHost.hidden = !reading;
+    detailHost.hidden = !detail;
+    let detailTitle = null;
+    if (detail) {
+      const card = feed.cardById(detailId);
+      detailTitle = renderDetail({
+        doc,
+        host: detailHost,
+        card,
+        titlePinyin: feed.titlePinyin,
+        onDraft: ({ text, announce }) =>
+          doc.dispatchEvent(
+            new CustomEvent('ih:add-draft', { detail: { kind: 'note', text, announce } }),
+          ),
+      }).title;
+    }
     app.dataset.area = area;
     doc.title =
       reading && area === 'feed'
         ? `${findContent(openId)?.title ?? 'Lettore'} · Interactive Hanzi`
-        : titleFor(area);
+        : detail
+          ? `${detailTitle} · Interactive Hanzi`
+          : titleFor(area);
     for (const link of navLinks) {
       if (link.dataset.nav === area) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
     // Il lettore sposta da sé il focus sul titolo quando ha caricato il contenuto.
     if (moveFocus && !(contentId && area === 'feed')) {
-      const target = panels[area].querySelector('[data-focus]');
+      const target = (detail ? detailHost : panels[area]).querySelector('[data-focus]');
       const focus = () => target?.focus({ preventScroll: true });
       if (deferFocus) win.setTimeout(focus, 0);
       else focus();
     }
-    shownKey = scrollKey(area, reading);
+    shownKey = scrollKey(area, state);
     const y = scroll.get(shownKey) ?? 0;
     const el = scroller();
     if (el) el.scrollTop = y;
@@ -301,6 +321,7 @@ export function initApp(win = window) {
     if (
       route.area !== current ||
       route.contentId !== openId ||
+      (route.detailId ?? null) !== currentDetail ||
       (route.wordId ?? null) !== library.wordId()
     ) {
       render(route, { moveFocus: true, deferFocus: true });

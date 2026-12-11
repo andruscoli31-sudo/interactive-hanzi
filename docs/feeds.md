@@ -1,4 +1,27 @@
-# Fonti e feed (PARTE 6)
+# Fonti e feed (PARTE 6, ridisegnato nell'aggiornamento di design FASE 2)
+
+## Bacheca a card (FASE 2)
+
+Il Feed è una **bacheca a colonne** (stile Pinterest) che mescola contenuti nuovi (RSS, link, video cercati) e **salvati**
+(contenuti con almeno un salvataggio attivo; nessuna entità nuova). Logica pura in `src/feed/view.js` (testata in `tests/feed-view.test.js`),
+disegno in `src/feed/ui.js`, dettaglio in `src/feed/detail.js`, pinyin dei titoli in `src/feed/pinyin.js`.
+
+- **Card**: miniatura (o segnaposto colorato per tipologia, con etichetta decorativa), titolo cinese (lang `zh-Hans`), pinyin (segue il
+  pulsante «Pinyin», caricato in modo pigro), fonte · data, tipologia, badge «Salvato». Il titolo è il link: apre il contenuto DENTRO l'app.
+- **Colonne**: 2 su telefono e tablet verticale, 3 da 1100 px (`columnsFor`); distribuzione nella colonna più corta, stabile quando si
+  aggiungono pagine (le card già disegnate non si spostano).
+- **Pagine**: 12 card per volta; scorrimento infinito (`IntersectionObserver`) con pulsante «Mostra altri (n)» come alternativa
+  (tastiera, lettori di schermo, riduzione del movimento).
+- **Filtri**: pillole per tipologia (con contatori), menu per fonte, pillola «Solo salvati». I filtri si sommano. Le fonti spente non compaiono.
+- **Ordine**: per data (pubblicazione o salvataggio) decrescente, a parità per id. Doppioni uniti per URL canonico o chiave `yt-<id>`.
+- **Dettaglio** (`#contenuto/<id>`): per un articolo/feed titolo, pinyin, estratto, avviso «non si può incorporare», «Apri sul sito» (nuova scheda,
+  azione secondaria) e «Aggiungi alle bozze». Video YouTube e salvati con rotta aprono invece il lettore (`#leggi/…`).
+  «‹ Feed» e il tasto Indietro tornano alla **stessa posizione di scorrimento** con le pagine già caricate.
+- **Strumenti** («Fonti e link»): riquadro richiudibile con aggiunta fonte/link, aggiornamento, elenco fonti; si apre da solo al primo uso.
+- **Colori dei segnaposto** (PROVVISORI, da decidere alla fine con il mockup): video → audio, musica → musica, notizie → approfondimento,
+  blog → avvisi, testo/altro → fondo attivo. Tinte piatte, nessun gradiente.
+- Test: `tests/feed-view.test.js`, `tests/feed-pinyin.test.js`; e2e `npm run e2e:board` (2/2/3 colonne a 390×844, 834×1112 e 1180×820,
+  apertura e ritorno con scorrimento, video, caso non incorporabile, axe-core).
 
 ## Architettura
 
@@ -43,5 +66,5 @@ BBC 中文 (38 elementi, zh-Hant) e DW 中文 (RDF, 50 elementi).
 
 ## Limiti noti
 
-Dati locali (la sincronizzazione con Supabase arriva con le PARTI 7/10); gli elementi aprono il link originale;
+Dati locali (la sincronizzazione con Supabase arriva con le PARTI 7/10); gli estratti non sono ancora leggibili con parole selezionabili;
 le fonti in cinese tradizionale sono segnalate (l'app legge solo il semplificato); il feed BBC «simp» restituisce tradizionale.

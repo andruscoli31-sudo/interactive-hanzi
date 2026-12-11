@@ -94,10 +94,18 @@ async function open(browser, vp, { configured = true, theme } = {}) {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e}`));
   await page.goto(PAGE);
+  await openTools(page);
   if (theme) await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
   await page.evaluate(() => document.fonts.ready);
   return { context, page, stats };
 }
+
+// Gli strumenti (fonti, link, aggiornamento) sono in un riquadro «Fonti e link» chiuso di default.
+const openTools = (page) =>
+  page.evaluate(() => {
+    const t = document.querySelector('[data-tools]');
+    if (t) t.open = true;
+  });
 
 async function test(name, fn) {
   try {
@@ -106,7 +114,7 @@ async function test(name, fn) {
     console.log(`  ok  ${name}`);
   } catch (e) {
     problems.push(`${name}: ${e.message}`);
-    console.log(`FAIL  ${name}\n      ${e.message.split('\n')[0]}`);
+    console.log(`FAIL  ${name}\n      ${e.message.split('\n').slice(0, 6).join('\n      ')}`);
   }
 }
 
@@ -204,20 +212,36 @@ async function axeScan(page) {
       assert.equal(await page.evaluate(() => document.activeElement.dataset.act), 'source'); // il focus torna al comando
       assert.match(await page.locator('[data-sources-box] summary').innerText(), /Fonti \(1\)/);
     });
-    await test('i titoli aprono l’originale in una nuova scheda; l’estratto è breve e senza HTML', async () => {
+    await test('i titoli aprono il contenuto DENTRO l’app; «Apri sul sito» porta all’originale in una nuova scheda', async () => {
       const a = page.locator('.feed-title a', { hasText: '今天天气很好' });
-      assert.equal(await a.getAttribute('target'), '_blank');
-      assert.equal(await a.getAttribute('rel'), 'noopener noreferrer');
+      assert.match(await a.getAttribute('href'), /^#contenuto\/[\w-]+$/);
+      assert.equal(await a.getAttribute('target'), null);
+      assert.equal(await a.getAttribute('lang'), 'zh-Hans');
+      await a.click();
+      await page.waitForSelector('[data-testid=detail]');
+      assert.match(new URL(page.url()).hash, /^#contenuto\//);
+      assert.equal(await page.locator('#feed-home').isHidden(), true);
+      assert.equal(await page.locator('[data-testid=detail] h3').innerText(), '今天天气很好');
+      const open = page.locator('[data-open-site]');
       assert.equal(
-        await a.getAttribute('href'),
+        (await open.innerText()).replace(/\s+/g, ' '),
+        'Apri sul sito (si apre in una nuova scheda)',
+      );
+      assert.equal(await open.getAttribute('target'), '_blank');
+      assert.equal(await open.getAttribute('rel'), 'noopener noreferrer');
+      assert.equal(
+        await open.getAttribute('href'),
         'https://news.example.cn/a/1?utm_source=rss&id=1#top',
       );
+      assert.match(await page.locator('[data-embed-note]').innerText(), /non si può incorporare/);
       assert.match(
-        await page.locator('.feed-excerpt').nth(1).innerText(),
+        await page.locator('[data-testid=detail] [data-excerpt]').innerText(),
         /^今天天气很好，我们去 银行。$/,
       );
-      assert.equal(await page.locator('.feed-card script').count(), 0);
-      assert.equal(await a.getAttribute('lang'), 'zh-Hans');
+      assert.equal(await page.locator('[data-testid=detail] script').count(), 0);
+      await page.click('[data-testid=detail] [data-go=home]');
+      await page.waitForSelector('#feed-home', { state: 'visible' });
+      assert.equal(await page.locator('.feed-title a').first().isVisible(), true);
     });
     await test('la stessa fonte due volte: avviso, nessun doppione', async () => {
       await page.click('[data-act=source]');
@@ -236,28 +260,34 @@ async function axeScan(page) {
         await page.locator('.feed-card', { hasText: '你好 世界' }).innerText(),
         /caratteri tradizionali/,
       );
-      await page.click('[data-type=blog]');
+      await page.click('button[data-type=blog]');
       assert.deepEqual(await titles(page), ['你好 世界']);
-      assert.equal(await page.locator('[data-type=blog]').getAttribute('aria-pressed'), 'true');
-      assert.equal(await page.locator('[data-type=news]').getAttribute('aria-pressed'), 'false');
-      await page.click('[data-type=""]');
+      assert.equal(
+        await page.locator('button[data-type=blog]').getAttribute('aria-pressed'),
+        'true',
+      );
+      assert.equal(
+        await page.locator('button[data-type=news]').getAttribute('aria-pressed'),
+        'false',
+      );
+      await page.click('button[data-type=""]');
       assert.equal(await cards(page).count(), 4);
       const src = await page.locator('[data-source-filter] option').allInnerTexts();
       assert.deepEqual(src, ['Tutte le fonti', '示例新闻 & 评论', '學中文部落格']);
       await page.selectOption('[data-source-filter]', { label: '示例新闻 & 评论' });
       assert.equal(await cards(page).count(), 3);
-      assert.match((await page.locator('[data-type=blog]').count()) ? 'x' : 'x', /x/);
+      assert.match((await page.locator('button[data-type=blog]').count()) ? 'x' : 'x', /x/);
       await page.selectOption('[data-source-filter]', '');
     });
     await test('filtri senza risultati: messaggio, non una pagina vuota', async () => {
       await page.selectOption('[data-source-filter]', { label: '學中文部落格' });
-      await page.click('[data-type=blog]');
+      await page.click('button[data-type=blog]');
       await page.selectOption('[data-source-filter]', { label: '示例新闻 & 评论' });
       assert.match(
         await page.locator('[data-list]').innerText(),
         /Nessun elemento con questi filtri/,
       );
-      await page.click('[data-type=""]');
+      await page.click('button[data-type=""]');
       await page.selectOption('[data-source-filter]', '');
     });
     await test('indirizzo di una pagina (non un feed): errore chiaro e proposta dei feed trovati', async () => {
@@ -301,20 +331,21 @@ async function axeScan(page) {
       await page.waitForSelector('[data-step2]', { state: 'visible' });
       assert.equal(await page.inputValue('#fl-title'), '北京的冬天 & 雪');
       assert.equal(await page.inputValue('#fl-type'), 'news');
-      assert.match(await page.locator('[data-excerpt]').innerText(), /这是一个很短的描述/);
+      assert.match(await page.locator('.gloss[data-excerpt]').innerText(), /这是一个很短的描述/);
       await page.click('[data-add-link]');
       assert.equal(await cards(page).count(), 5);
       assert.match(
         await page.locator('.feed-card', { hasText: '北京的冬天' }).innerText(),
         /Link aggiunti a mano|Notizie/,
       );
+      await page.locator('.feed-title a', { hasText: '北京的冬天' }).click();
+      await page.waitForSelector('[data-open-site]');
       assert.equal(
-        await page
-          .locator('.feed-card', { hasText: '北京的冬天' })
-          .locator('a')
-          .getAttribute('href'),
+        await page.locator('[data-open-site]').getAttribute('href'),
         'https://www.example.cn/world/42/',
       );
+      await page.click('[data-testid=detail] [data-go=home]');
+      await page.waitForSelector('#feed-home', { state: 'visible' });
     });
     await test('lo stesso link due volte: avviso e nessun doppione (indirizzo canonico)', async () => {
       await page.click('[data-act=link]');
@@ -329,6 +360,7 @@ async function axeScan(page) {
     await test('cache: dopo il ricaricamento i dati restano e nessuna fonte fresca viene richiesta di nuovo', async () => {
       const before = stats.fn.length;
       await page.reload();
+      await openTools(page);
       await page.waitForSelector('.feed-card');
       await page.waitForTimeout(500);
       assert.equal(await cards(page).count(), 5);
@@ -394,7 +426,7 @@ async function axeScan(page) {
         '[data-act=source]',
         '[data-act=link]',
         '[data-act=refresh]',
-        '[data-type=""]',
+        'button[data-type=""]',
         '#feed-source',
       ]) {
         const b = await page.locator(sel).boundingBox();

@@ -97,6 +97,10 @@ Convenzione di markup: `aria-pressed` (pulsanti, pill, controlli), `aria-current
 
 Il lettore (PARTE 4) usa `.player`, `.ctrl`, `.pill`, `.lex-panel` più gli stili in `src/styles/reader.css` (stessa regola: solo token). Vedi `docs/reader.md`.
 
+Scheda della bacheca del Feed (FASE 2): `.feed-card--pin` in `src/styles/feed.css` (solo token). Miniatura con segnaposto per tipologia
+(`data-type` → `--color-audio` video, `--color-music` musica, `--color-insight` notizie, `--color-warning` blog, `--bg-active` testo/altro:
+provvisorio, palette da decidere con il mockup). Testi su questi fondi: coppie verificate in `contrast-pairs.js`. Lo stato «Salvato» ha anche testo, non solo colore.
+
 Altri elementi: `.empty-state` (icona, titolo, testo: schermata vuota), `.tag` (tipologia: etichetta testuale + colore semantico), `.skeleton`, `.spinner`,
 tipografia (`.hanzi`, `.pinyin`, `.gloss`, `.timestamp`, `.title`).
 
