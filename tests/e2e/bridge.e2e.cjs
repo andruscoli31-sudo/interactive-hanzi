@@ -1,4 +1,4 @@
-// Test end-to-end del ponte da Hanzi SRS: ?q=<parola> e chiave `hanzi-bridge` aprono l'Approfondimento sulla parola.
+// Test end-to-end del ponte da Hanzi SRS: ?q=<parola> e chiave `hanzi-bridge` mettono la parola in primo piano in Ricerca.
 // Richiede Playwright con Chromium (npm run e2e:bridge). Serve i file senza avviare server.
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -58,9 +58,9 @@ async function open(browser, viewport, { query = '', key = null, scheme = 'dark'
         query: `?q=${encodeURIComponent('银行')}`,
         scheme,
       });
-      await test(`?q=银行 (${scheme}): Approfondimento in primo piano con pinyin e significato`, async () => {
+      await test(`?q=银行 (${scheme}): scheda in primo piano in Ricerca con pinyin e significato`, async () => {
         await page.waitForSelector('[data-bridge="银行"] .bridge-defs li');
-        assert.equal(await page.locator('[data-panel="approfondimento"]').isVisible(), true);
+        assert.equal(await page.locator('[data-panel="ricerca"]').isVisible(), true);
         assert.equal(await page.locator('[data-bridge] .hanzi').textContent(), '银行');
         assert.match(await page.locator('[data-bridge] .pinyin').first().textContent(), /yínháng/);
         assert.equal(
@@ -68,7 +68,7 @@ async function open(browser, viewport, { query = '', key = null, scheme = 'dark'
           'bank',
         );
         assert.equal(await page.evaluate(() => location.search), '');
-        assert.equal(await page.evaluate(() => location.hash), '#approfondimento');
+        assert.equal(await page.evaluate(() => location.hash), '#ricerca');
         assert.equal(
           await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           true,

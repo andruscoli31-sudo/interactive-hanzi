@@ -1,6 +1,6 @@
 // Ponte da Hanzi SRS: «Approfondisci» apre questa app con ?q=<parola> e scrive la chiave `hanzi-bridge`
 // ({v:1, focus, ts}) nello stesso localStorage (stessa origine su GitHub Pages). All'avvio la parola va in
-// primo piano nell'area Approfondimento. Nessun dato personale: solo la parola cercata.
+// primo piano in Ricerca. Nessun dato personale: solo la parola cercata.
 import { readingsFor } from './lexicon/readings.js';
 
 export const BRIDGE_KEY = 'hanzi-bridge';
@@ -41,7 +41,7 @@ export function bridgeEntry(dict, word) {
   };
 }
 
-/** Mostra la parola nella zona vuota dell'Approfondimento. Solo textContent: la parola arriva dall'indirizzo. */
+/** Mostra la scheda della parola in cima a Ricerca. Solo textContent: la parola arriva dall'indirizzo. */
 export function renderBridge(doc, host, entry) {
   const el = (tag, cls, text) => {
     const n = doc.createElement(tag);

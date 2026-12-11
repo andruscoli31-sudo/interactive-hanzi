@@ -170,7 +170,7 @@ conflitti, aggiornamenti e deduplicazione.
   «Aggiungi al Feed», sottotitoli SRT/VTT portati dall'utente e ricordati sul dispositivo (YouTube non li dà con la sola chiave). Provato con la funzione
   simulata (unit + e2e), NON con l'API reale. Aperto: creare la chiave Google, `supabase functions deploy youtube` (vedi `docs/supabase-setup.md` §8).
 - Ponte da Hanzi SRS (2026-12-10, Fase 3 di Hanzi SRS, ok di Andrea): «Approfondisci» in Hanzi apre `?q=<parola>` e scrive
-  `hanzi-bridge` {v:1, focus, ts}; qui `src/bridge.js` mette la parola in primo piano nell'Approfondimento (pinyin e significati
+  `hanzi-bridge` {v:1, focus, ts}; qui `src/bridge.js` mette la parola in primo piano in Ricerca (dopo l'aggiornamento di design; pinyin e significati
   CC-CEDICT), toglie la chiave e `?q=`. Solo la parola passa tra le app. 8 test unitari, 7 verifiche e2e (`npm run e2e:bridge`).
   Aperto: prova su telefono reale; nell'app Android la chiave non è condivisa (vale solo `?q=`).
 - Correzione «non riesco ad aggiungere fonti RSS» (2026-12-11): la funzione `feed` era pubblicata con la verifica JWT del gateway,

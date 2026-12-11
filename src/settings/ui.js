@@ -404,7 +404,10 @@ export function initSettingsView({
       em.value = prefill || '';
       const f = h('div', 'lib-field');
       f.append(h('label', null, 'Email dell’account', { for: 'acc-reset-email' }), em);
-      form.append(f, h('button', 'btn btn-secondary', 'Invia il link di recupero', { type: 'submit' }));
+      form.append(
+        f,
+        h('button', 'btn btn-secondary', 'Invia il link di recupero', { type: 'submit' }),
+      );
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         busy('Invio del link…', async () => {

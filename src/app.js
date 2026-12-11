@@ -417,12 +417,12 @@ export function initApp(win = window) {
   }
 
   applyPinyin();
-  // Ponte da Hanzi SRS («Approfondisci»): la parola va in primo piano nell'Approfondimento e ?q= sparisce dall'indirizzo.
+  // Ponte da Hanzi SRS («Approfondisci»): la parola va in primo piano in Ricerca (scheda con pinyin e significati) e ?q= sparisce dall'indirizzo.
   const bridged = bridgeFocus({ search: win.location.search, storage: win.localStorage });
   if (bridged) {
     consumeBridge(win.localStorage);
-    win.history.replaceState(null, '', `${win.location.pathname}#approfondimento`);
-    const emptyHost = doc.getElementById('lex-empty');
+    win.history.replaceState(null, '', `${win.location.pathname}#ricerca`);
+    const emptyHost = doc.getElementById('bridge-host');
     renderBridge(doc, emptyHost, bridgeEntry(null, bridged));
     loadLexicon()
       .then(({ dict }) => dict && renderBridge(doc, emptyHost, bridgeEntry(dict, bridged)))
