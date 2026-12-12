@@ -7,6 +7,7 @@ import {
   TRANSCRIPT_SIZES,
   RATES,
   CONTENT_TYPES,
+  COOLDOWN_CHOICES,
   INTERESTS,
   LABELS,
 } from './settings.js';
@@ -42,9 +43,10 @@ export function initSettingsView({
   let importMode = 'replace';
   let confirmRemove = null;
 
-  const choice = (legend, options, labelOf, value, onPick, name) => {
+  const choice = (legend, options, labelOf, value, onPick, name, hint) => {
     const fs = h('fieldset', 'set-group');
     fs.append(h('legend', null, legend));
+    if (hint) fs.append(h('p', 'gloss', hint));
     const row = h('div', 'set-pills');
     for (const o of options) {
       const b = h('button', 'pill', labelOf(o), { type: 'button' });
@@ -184,6 +186,16 @@ export function initSettingsView({
           },
           'types',
           'Le tipologie disattivate spariscono dal feed (le fonti restano).',
+        ),
+        choice(
+          'Raffreddamento dei contenuti aperti',
+          COOLDOWN_CHOICES,
+          (n) => `${n} giorni`,
+          s.content.cooldownDays,
+          (v) =>
+            set({ content: { cooldownDays: v } }, `[data-setting="cooldown"][data-value="${v}"]`),
+          'cooldown',
+          'Un contenuto che hai aperto esce dal Feed e va in «Recenti»; dopo questo periodo può tornare in coda al Feed.',
         ),
         multi(
           'Interessi',

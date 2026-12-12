@@ -49,4 +49,32 @@ async function serve(context) {
   });
 }
 
-module.exports = { serve, ORIGIN };
+/**
+ * Rotazione del Feed: un contenuto aperto esce dal Feed ed entra in «Recenti» (src/feed/rotation.js).
+ * Le verifiche che riaprono lo STESSO contenuto passano da qui: se la card non è nel Feed la cercano in «Recenti»,
+ * poi rimettono la vista Feed. Così provano anche il percorso reale di chi vuole rileggere qualcosa.
+ */
+async function showFeedView(page) {
+  const feedBtn = page.locator('button[data-view="feed"]');
+  if ((await feedBtn.isVisible()) && (await feedBtn.getAttribute('aria-pressed')) === 'false')
+    await feedBtn.click();
+}
+async function openCardTitle(page, text) {
+  await showFeedView(page);
+  const link = page.locator('.feed-title a', { hasText: text });
+  if ((await link.count()) === 0) {
+    await page.click('button[data-view="recent"]');
+    await page.locator('.feed-title a', { hasText: text }).first().click();
+    return;
+  }
+  await link.first().click();
+}
+
+/** Azzera l'archivio delle aperture e ricarica: per le verifiche che contano le card del Feed dopo averne aperta una. */
+async function forgetOpened(page) {
+  await page.evaluate(() => localStorage.removeItem('ih.opened'));
+  await page.reload();
+  await page.waitForSelector('.feed-card--pin, .feed-card');
+}
+
+module.exports = { serve, ORIGIN, openCardTitle, showFeedView, forgetOpened };

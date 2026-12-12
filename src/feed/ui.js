@@ -23,6 +23,8 @@ import {
   thumbRatio,
 } from './view.js';
 import { needsImage } from './thumbs.js';
+import { rotateCards, openedKey, inCooldown, DEFAULT_COOLDOWN_DAYS } from './rotation.js';
+import { videoIdFromUrl } from '../youtube/content.js';
 import { createTitlePinyin } from './pinyin.js';
 import { createSheet } from './sheet.js';
 
@@ -64,6 +66,10 @@ const SKELETON = `
   </div>
 
   <p class="gloss feed-note" data-note hidden></p>
+  <div class="feed-pills feed-views" role="group" aria-label="Vista del Feed" data-views>
+    <button class="pill" type="button" data-view="feed" aria-pressed="true">Feed</button>
+    <button class="pill" type="button" data-view="recent" aria-pressed="false">Recenti</button>
+  </div>
   <div class="feed-filters">
     <div class="feed-pills" role="group" aria-label="Filtra per tipologia" data-filters></div>
     <div class="feed-field feed-field--inline"><label for="feed-source">Fonte</label><select id="feed-source" data-source-filter></select></div>
@@ -136,10 +142,15 @@ export function initFeed({
   beforeOpen = () => {},
   titlePinyin = createTitlePinyin(),
   thumbs = null,
+  opened = null,
+  getCooldownDays = () => DEFAULT_COOLDOWN_DAYS,
+  now = () => Date.now(),
 }) {
   host.innerHTML = SKELETON;
   const $ = (sel) => host.querySelector(sel);
   const filter = { type: null, sourceId: null, onlySaved: false };
+  let view = 'feed'; // 'feed' (mai aperti + scaduti dal raffreddamento) · 'recent' (aperti, ultima apertura per prima)
+  let dirty = false; // un contenuto è stato aperto: il Feed si ridisegna al ritorno (syncOpened)
   let pages = 1; // scorrimento a pagine: le pagine mostrate si accumulano finché non cambia un filtro
   const typeOptions = TYPES.map((t) => `<option value="${t}">${TYPE_LABELS[t]}</option>`).join('');
   $('#fs-type').innerHTML = typeOptions;
@@ -163,13 +174,17 @@ export function initFeed({
   const allCards = () =>
     buildCards({ items: store.data.items, sources: store.data.sources, saved: getSaved() });
   const cardById = (id) => allCards().find((c) => c.id === id) ?? null;
-  const filtered = () => filterCards(allCards(), filter, store.visibleTypes);
+  // Rotazione: i contenuti aperti escono dal Feed e vanno in «Recenti» (src/feed/rotation.js, logica pura).
+  const split = () =>
+    rotateCards(allCards(), opened?.all() ?? {}, { now: now(), cooldownDays: getCooldownDays() });
+  const viewCards = () => (view === 'recent' ? split().recent : split().main);
+  const filtered = () => filterCards(viewCards(), filter, store.visibleTypes);
   const KIND_ICON = { video: 'video', music: 'music', news: 'news', blog: 'book', text: 'book' };
   const mqWide = win.matchMedia('(min-width: 1100px)');
   const columns = () => columnsFor(mqWide.matches ? 1100 : 0);
 
   function renderFilters() {
-    const counts = countByType(allCards(), { sourceId: filter.sourceId }, store.visibleTypes);
+    const counts = countByType(viewCards(), { sourceId: filter.sourceId }, store.visibleTypes);
     const box = $('[data-filters]');
     box.replaceChildren();
     for (const t of [null, ...TYPES]) {
@@ -188,6 +203,12 @@ export function initFeed({
     sv.dataset.onlySaved = '';
     sv.setAttribute('aria-pressed', String(filter.onlySaved));
     box.append(sv);
+    const nRecent = filterCards(split().recent, {}, store.visibleTypes).length;
+    for (const b of host.querySelectorAll('[data-view]')) {
+      const on = b.dataset.view === view;
+      b.setAttribute('aria-pressed', String(on));
+      if (b.dataset.view === 'recent') b.textContent = `Recenti (${nRecent})`;
+    }
     const sel = $('[data-source-filter]');
     sel.replaceChildren(new Option('Tutte le fonti', ''));
     for (const s of store.data.sources) sel.append(new Option(s.title, s.id));
@@ -275,6 +296,18 @@ export function initFeed({
     const bits = [c.source, dateText(c)].filter(Boolean);
     meta.append(el('span', 'timestamp', ` ${bits.join(' · ')}`));
     if (c.language === 'zh-Hant') meta.append(el('span', 'timestamp', ' · caratteri tradizionali'));
+    if (c.openedAt) {
+      // Lo stato non dipende dal colore: sempre una frase («Aperto il …»), in Recenti e per i contenuti tornati nel Feed.
+      const op = el(
+        'span',
+        'timestamp feed-opened',
+        view === 'recent'
+          ? ` · Aperto il ${DATE.format(new Date(c.openedAt))}, ${TIME.format(new Date(c.openedAt))}`
+          : ` · Già aperto il ${DATE.format(new Date(c.openedAt))}`,
+      );
+      op.dataset.opened = '';
+      meta.append(op);
+    }
     if (c.saved) {
       const sv = el('span', 'feed-saved', 'Salvato');
       sv.dataset.saved = '';
@@ -307,7 +340,7 @@ export function initFeed({
     const list = $('[data-list]');
     const n = columns();
     const cols = distribute(visible, n);
-    const key = JSON.stringify([filter, n, store.visibleTypes]);
+    const key = JSON.stringify([filter, n, store.visibleTypes, view]);
     const ids = visible.map((c) => c.id);
     const samePrefix =
       append && drawn.key === key && drawn.cols === n && drawn.ids.every((id, i) => id === ids[i]);
@@ -321,7 +354,18 @@ export function initFeed({
     } else {
       list.replaceChildren();
       if (!all.length && store.data.items.length + getSaved().length) {
-        list.append(el('p', 'gloss', 'Nessun elemento con questi filtri.'));
+        const none = viewCards().length === 0;
+        list.append(
+          el(
+            'p',
+            'gloss',
+            view === 'recent' && none
+              ? 'Non hai ancora aperto nessun contenuto: quelli che apri compaiono qui.'
+              : view === 'feed' && none
+                ? 'Hai aperto tutto: i contenuti già visti sono in «Recenti» e tornano nel Feed dopo il periodo di raffreddamento.'
+                : 'Nessun elemento con questi filtri.',
+          ),
+        );
       } else {
         cols.forEach((col) => {
           const colEl = el('div', 'feed-col');
@@ -403,9 +447,13 @@ export function initFeed({
   function renderForYou() {
     const box = $('[data-foryou]');
     const empty = $('[data-foryou-empty]');
-    const recs = recommendations ? recommendations() : [];
-    box.hidden = !recs.length;
-    empty.hidden = Boolean(recs.length) || !recommendations || !store.data.items.length;
+    const days = getCooldownDays();
+    const recs = (recommendations ? recommendations() : []).filter(
+      (r) => !inCooldown(opened?.get(openedKey(cardFromItem(r.item))), now(), days),
+    );
+    box.hidden = !recs.length || view === 'recent';
+    empty.hidden =
+      Boolean(recs.length) || !recommendations || !store.data.items.length || view === 'recent';
     const list = $('[data-foryou-list]');
     list.replaceChildren();
     for (const r of recs) {
@@ -663,6 +711,15 @@ export function initFeed({
         `Aggiornamento finito: ${added} nuovi elementi${errors ? `, ${errors} fonti con errore` : ''}.`,
       );
     }
+    const viewBtn = e.target.closest('button[data-view]');
+    if (viewBtn && viewBtn.dataset.view !== view) {
+      view = viewBtn.dataset.view;
+      pages = 1;
+      dirty = false;
+      renderAll();
+      host.querySelector(`button[data-view="${view}"]`)?.focus();
+      live(`${view === 'recent' ? 'Recenti' : 'Feed'}: ${filtered().length} elementi.`);
+    }
     const typeBtn = e.target.closest('button[data-type]');
     if (typeBtn) {
       filter.type = typeBtn.dataset.type || null;
@@ -763,5 +820,51 @@ export function initFeed({
       filter.type = null;
     renderAll();
   }
-  return { refresh: autoRefresh, renderAll, filter, setVisibleTypes, cardById, titlePinyin };
+  /**
+   * Un contenuto è stato aperto (rotta `#leggi/<id>` o `#contenuto/<id>`): lo si segna come visto, con la data di adesso.
+   * Il Feed non si ridisegna subito (l'utente sta uscendo dalla vista): lo fa `syncOpened` al ritorno.
+   */
+  function noteOpened({ contentId = null, detailId = null } = {}) {
+    if (!opened) return null;
+    const cards = allCards();
+    let card = null;
+    if (detailId) card = cards.find((c) => c.id === detailId) ?? null;
+    else if (contentId)
+      card =
+        cards.find((c) => c.readerKey === contentId) ??
+        cards.find((c) => {
+          const v = videoIdFromUrl(c.url);
+          return v && `yt-${v}` === contentId;
+        }) ??
+        null;
+    const key = card
+      ? openedKey(card)
+      : /^yt-.+/.test(contentId ?? '')
+        ? `yt:${contentId.slice(3)}`
+        : null;
+    if (!key) return null; // file locali e contenuti fuori dal Feed non entrano in «Recenti»
+    opened.mark(key, now());
+    dirty = true;
+    return key;
+  }
+  /** Al ritorno nel Feed: se qualcosa è stato aperto, ridisegna Feed e Recenti. */
+  function syncOpened() {
+    if (!dirty) return false;
+    dirty = false;
+    renderAll();
+    return true;
+  }
+  return {
+    refresh: autoRefresh,
+    renderAll,
+    filter,
+    setVisibleTypes,
+    cardById,
+    titlePinyin,
+    noteOpened,
+    syncOpened,
+    get view() {
+      return view;
+    },
+  };
 }

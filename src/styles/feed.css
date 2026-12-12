@@ -9,7 +9,8 @@
   align-items: center;
 }
 .feed-toolbar,
-.feed-filters {
+.feed-filters,
+.feed-views {
   margin-top: var(--space-4);
 }
 .feed-note {

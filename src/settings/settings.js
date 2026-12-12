@@ -11,6 +11,9 @@ export const TEXT_SIZES = ['sm', 'md', 'lg', 'xl'];
 export const TRANSCRIPT_SIZES = ['sm', 'md', 'lg'];
 export const RATES = [0.5, 0.75, 1, 1.25, 1.5];
 export const CONTENT_TYPES = ['video', 'music', 'news', 'text', 'blog', 'other'];
+// Giorni in cui un contenuto già aperto non ricompare nel feed principale (src/feed/rotation.js).
+export const COOLDOWN_CHOICES = [3, 7, 14, 30, 60, 90];
+export const DEFAULT_COOLDOWN_DAYS = 14;
 export const INTERESTS = [
   'cultura',
   'geografia',
@@ -32,7 +35,7 @@ export const LABELS = {
 export const DEFAULTS = Object.freeze({
   appearance: { theme: 'dark', accent: 'lime', textSize: 'md', motion: true },
   reading: { pinyin: true, transcriptSize: 'md', rate: 1 },
-  content: { types: [...CONTENT_TYPES], interests: [] },
+  content: { types: [...CONTENT_TYPES], interests: [], cooldownDays: DEFAULT_COOLDOWN_DAYS },
 });
 
 const oneOf = (v, list, fallback) => (list.includes(v) ? v : fallback);
@@ -62,6 +65,7 @@ export function normalizeSettings(raw) {
       // Almeno una tipologia deve restare attiva: il feed non può diventare invisibile per errore.
       types: types.length ? types : [...DEFAULTS.content.types],
       interests: subset(c.interests, INTERESTS, DEFAULTS.content.interests),
+      cooldownDays: oneOf(Number(c.cooldownDays), COOLDOWN_CHOICES, DEFAULT_COOLDOWN_DAYS),
     },
   };
 }

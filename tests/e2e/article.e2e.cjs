@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { serve, ORIGIN } = require('./serve.cjs');
+const { serve, ORIGIN, openCardTitle } = require('./serve.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const AXE = path.join(ROOT, 'node_modules/axe-core/axe.min.js');
@@ -137,7 +137,7 @@ async function test(name, fn) {
 }
 
 const openArticle = async (page, title) => {
-  await page.locator('.feed-title a', { hasText: title }).click();
+  await openCardTitle(page, title);
   await page.waitForSelector('[data-testid=detail]');
 };
 // Testo cinese dell'articolo senza i pinyin (innerText li metterebbe tra le parole).

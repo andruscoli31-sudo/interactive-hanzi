@@ -6,6 +6,7 @@ import { SETTINGS_KEY, normalizeSettings } from './settings.js';
 import { READER_KEY, normalizePrefs } from '../media/modes.js';
 import { PINYIN_KEY } from '../state.js';
 import { FEED_KEY } from '../feed/store.js';
+import { OPENED_KEY } from '../feed/opened.js';
 
 export const BACKUP_APP = 'interactive-hanzi';
 export const BACKUP_FORMAT = 1;
@@ -49,6 +50,8 @@ export function createBackup(storage, now = Date.now()) {
       pinyin: storage.getItem(PINYIN_KEY),
       // Del feed si salvano fonti ed elementi (solo titolo, link ed estratto).
       feed: feed ? { sources: feed.sources ?? [], items: feed.items ?? [] } : null,
+      // Contenuti già aperti (rotazione del Feed): solo chiave e date, nessun titolo.
+      opened: readJson(storage, OPENED_KEY),
     },
   };
 }
@@ -119,7 +122,7 @@ export function applyBackup(storage, backup, mode = 'replace') {
     storage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
   };
   if (mode === 'replace') {
-    for (const k of [LIBRARY_KEY, SETTINGS_KEY, READER_KEY, PINYIN_KEY, FEED_KEY])
+    for (const k of [LIBRARY_KEY, SETTINGS_KEY, READER_KEY, PINYIN_KEY, FEED_KEY, OPENED_KEY])
       storage.removeItem(k);
     if (d.library) {
       const lib = {};
@@ -133,6 +136,7 @@ export function applyBackup(storage, backup, mode = 'replace') {
     if (d.reader) put(READER_KEY, normalizePrefs(d.reader));
     if (d.pinyin === 'on' || d.pinyin === 'off') put(PINYIN_KEY, d.pinyin);
     if (d.feed) put(FEED_KEY, { sources: d.feed.sources ?? [], items: d.feed.items ?? [] });
+    if (isObj(d.opened?.entries)) put(OPENED_KEY, { v: 1, entries: d.opened.entries });
   } else {
     const lib = readJson(storage, LIBRARY_KEY) ?? {};
     const merged = {};
@@ -148,6 +152,15 @@ export function applyBackup(storage, backup, mode = 'replace') {
         (i) => i.canonical_url || i.url || i.id,
       ).rows;
       put(FEED_KEY, { ...feed, sources, items });
+    }
+    if (isObj(d.opened?.entries)) {
+      // Aperture: per ogni contenuto vale l'ultima apertura più recente.
+      const cur = readJson(storage, OPENED_KEY)?.entries ?? {};
+      const entries = { ...cur };
+      for (const [k, v] of Object.entries(d.opened.entries))
+        if (!entries[k] || (v?.last_opened_at ?? 0) > (entries[k].last_opened_at ?? 0))
+          entries[k] = v;
+      put(OPENED_KEY, { v: 1, entries });
     }
     // Impostazioni e preferenze del dispositivo restano quelle locali.
   }

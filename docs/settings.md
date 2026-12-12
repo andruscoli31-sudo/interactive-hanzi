@@ -3,19 +3,20 @@
 Vista `#impostazioni` (icona in alto a destra). Salvate nel dispositivo (`ih.settings`) e, con un account collegato,
 nella tabella `user_settings`.
 
-| Sezione   | Impostazione                    | Effetto reale                                                                                |
-| --------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
-| Aspetto   | Tema (scuro/chiaro/dispositivo) | `data-theme` sull'elemento radice; applicato prima del disegno (nessun lampo)                |
-|           | Colore d'accento                | `data-accent`: lime, ciano, viola, rosa; contrasti AA verificati in `tests/settings.test.js` |
-|           | Dimensione del testo            | `data-text-size`: scala `rem` di tutta l'interfaccia (87,5–125 %)                            |
-|           | Animazioni                      | `data-motion="off"`: durate azzerate                                                         |
-| Lettura   | Pinyin                          | stato iniziale del pulsante Pinyin (che resta usabile in ogni momento)                       |
-|           | Dimensione della trascrizione   | preferenza del lettore (`ih.reader`)                                                         |
-|           | Velocità di riproduzione        | velocità iniziale all'apertura di un contenuto                                               |
-| Contenuti | Tipologie                       | le tipologie disattivate spariscono dal feed (almeno una resta attiva)                       |
-|           | Interessi                       | salvati; li userà la PARTE 9 (consigli): oggi non cambiano il feed                           |
-| Fonti     | Gestione                        | attiva/disattiva e rimuovi le fonti; l'aggiunta resta nel Feed                               |
-| Dati      | Backup JSON, importazione       | vedi sotto                                                                                   |
+| Sezione   | Impostazione                    | Effetto reale                                                                                                  |
+| --------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Aspetto   | Tema (scuro/chiaro/dispositivo) | `data-theme` sull'elemento radice; applicato prima del disegno (nessun lampo)                                  |
+|           | Colore d'accento                | `data-accent`: lime, ciano, viola, rosa; contrasti AA verificati in `tests/settings.test.js`                   |
+|           | Dimensione del testo            | `data-text-size`: scala `rem` di tutta l'interfaccia (87,5–125 %)                                              |
+|           | Animazioni                      | `data-motion="off"`: durate azzerate                                                                           |
+| Lettura   | Pinyin                          | stato iniziale del pulsante Pinyin (che resta usabile in ogni momento)                                         |
+|           | Dimensione della trascrizione   | preferenza del lettore (`ih.reader`)                                                                           |
+|           | Velocità di riproduzione        | velocità iniziale all'apertura di un contenuto                                                                 |
+| Contenuti | Tipologie                       | le tipologie disattivate spariscono dal feed (almeno una resta attiva)                                         |
+|           | Raffreddamento                  | giorni (3–90, predefinito 14) in cui un contenuto aperto non ricompare nel Feed (`docs/feeds.md`, «Rotazione») |
+|           | Interessi                       | salvati; li userà la PARTE 9 (consigli): oggi non cambiano il feed                                             |
+| Fonti     | Gestione                        | attiva/disattiva e rimuovi le fonti; l'aggiunta resta nel Feed                                                 |
+| Dati      | Backup JSON, importazione       | vedi sotto                                                                                                     |
 
 ## Backup
 
