@@ -33,6 +33,7 @@ import {
   setField,
   fieldsOf,
   sentAt,
+  draftStatus,
 } from './send.js';
 import { loadLexicon } from '../lexicon/service.js';
 import { formatTime } from '../media/subtitles.js';
@@ -62,7 +63,15 @@ const TABS = [
   ['folders', 'Cartelle'],
 ];
 
-export function initLibrary({ doc, host, repo, say = () => {} }) {
+// Stato di una bozza di parola rispetto a Hanzi (il colore non basta: c'è sempre il testo).
+const STATUS_LABEL = {
+  not_sent: 'Non inviata',
+  to_sync: 'Inviata · da sincronizzare',
+  synced: 'Sincronizzata con Hanzi',
+};
+
+/** @param sync servizio di sincronizzazione ({status, run, isSynced}); assente = sempre «da sincronizzare» */
+export function initLibrary({ doc, host, repo, say = () => {}, sync = null }) {
   const state = {
     tab: 'saved',
     filters: { text: '', from: '', to: '', source: '', type: '', kind: '' },
@@ -235,7 +244,18 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
       }
       empty.hidden = rows.length > 0;
     }
-    sec.append(bar, count, list, empty);
+    sec.append(
+      h(
+        'p',
+        'gloss',
+        'Salvati: parole e frasi che hai scelto di tenere mentre leggevi, con la fonte. Le bozze sono un’altra cosa: appunti ancora da sistemare (scheda «Bozze»).',
+        { 'data-testid': 'saved-intro' },
+      ),
+      bar,
+      count,
+      list,
+      empty,
+    );
     renderList();
     return sec;
   }
@@ -318,7 +338,17 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
     const list = h('ol', 'lib-list', null, { 'data-testid': 'draft-list' });
     const drafts = listDrafts(repo).map((d) => resolveDraft(repo, d));
     drafts.forEach((d, i) => list.append(draftRow(d, i, drafts.length)));
-    sec.append(form, hanziBar(), list);
+    sec.append(
+      h(
+        'p',
+        'gloss',
+        'Bozze: appunti da sistemare, non ancora salvati. Una bozza di parola si può inviare a Hanzi: parte dal dispositivo e arriva in Hanzi solo dopo la sincronizzazione.',
+        { 'data-testid': 'drafts-intro' },
+      ),
+      form,
+      hanziBar(),
+      list,
+    );
     if (!drafts.length)
       sec.append(
         emptyState(
@@ -345,16 +375,36 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
       return false; // il testo resta visibile nella casella per copiarlo a mano
     }
   }
+  const plural = (n, one, many) => (n === 1 ? one : many);
+  /** Invia le bozze (resta tutto sul dispositivo) e prova subito a sincronizzare: l'utente vede cosa è successo davvero. */
   async function sendNow(ids) {
     const sum = sendDrafts(repo, ids, await dictNow());
     const parts = [];
-    if (sum.sent) parts.push(`${sum.sent} inviat${sum.sent === 1 ? 'a' : 'e'} a Hanzi`);
-    if (sum.already) parts.push(`${sum.already} già inviat${sum.already === 1 ? 'a' : 'e'}`);
+    if (sum.sent) parts.push(`${sum.sent} ${plural(sum.sent, 'inviata', 'inviate')} a Hanzi`);
+    if (sum.already)
+      parts.push(`${sum.already} ${plural(sum.already, 'già inviata', 'già inviate')}`);
     if (sum.skipped)
       parts.push(`${sum.skipped} non ${sum.skipped === 1 ? 'è una parola' : 'sono parole'}`);
-    announce(`${parts.join(', ') || 'Niente da inviare'}.`);
+    let text = `${parts.join(', ') || 'Niente da inviare'}.`;
+    if (sum.sent || sum.already) text += ` ${await syncNote()}`;
+    announce(text);
     render('hz-send');
   }
+  /** Prova a sincronizzare e dice com'è andata: Hanzi vede le parole solo dopo un giro riuscito. */
+  async function syncNote() {
+    const st = sync?.status();
+    if (!sync || !st?.configured)
+      return 'Per vederle in Hanzi serve la sincronizzazione: inserisci la chiave pubblica in Impostazioni › Account e sincronizzazione.';
+    if (!st.signedIn)
+      return 'Per vederle in Hanzi accedi all’account in Impostazioni › Account e sincronizzazione: restano «Da sincronizzare».';
+    const res = await sync.run();
+    const err = res?.errors?.[0];
+    if (!err)
+      return 'Sincronizzazione riuscita: ora sono nel database e Hanzi le legge alla sua prossima sincronizzazione.';
+    return `La sincronizzazione non è riuscita: ${sync.status().lastReason || err} Le bozze restano «Inviata · da sincronizzare», non è andato perso nulla: usa «Sincronizza ora» per riprovare.`;
+  }
+  const statusOf = (d) =>
+    draftStatus(repo, d, (table, row) => (sync ? sync.isSynced(table, row) : false));
   function hanziBar() {
     const words = wordDrafts(repo);
     const bar = h('div', 'lib-hanzi', null, { 'data-testid': 'hanzi-bar' });
@@ -363,7 +413,7 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
       h(
         'p',
         'gloss',
-        'Le parole arrivano in Hanzi come bozze. La traduzione in italiano la porti tu: «Copia per IA», incolla in un’IA e poi «Incolla risposta». L’app non invia nulla a servizi esterni.',
+        'Le parole arrivano in Hanzi come bozze, ma solo dopo la sincronizzazione. La traduzione in italiano la porti tu: «Copia per IA», incolla in un’IA e poi «Incolla risposta». L’app non invia nulla a servizi esterni.',
       ),
     );
     const actions = h('div', 'lib-actions');
@@ -407,6 +457,17 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
         { key: 'hz-all' },
       ),
     );
+    if (words.some((d) => statusOf(d) === 'to_sync'))
+      actions.append(
+        button(
+          'Sincronizza ora',
+          async () => {
+            announce(await syncNote());
+            render('hz-sync');
+          },
+          { key: 'hz-sync' },
+        ),
+      );
     bar.append(actions);
     if (state.aiPrompt) {
       const area = h('textarea', null, null, {
@@ -531,11 +592,20 @@ export function initLibrary({ doc, host, repo, say = () => {} }) {
         datetime: new Date(Number(d.created_at)).toISOString(),
       }),
     );
-    if (sentAt(d))
+    if (d.kind === 'word' && d.item) {
+      const status = statusOf(d);
       when.append(
         ' · ',
-        h('span', 'tag', `Inviata a Hanzi il ${formatDraftDate(sentAt(d))}`, { 'data-sent': '' }),
+        h(
+          'span',
+          'tag',
+          sentAt(d)
+            ? `${STATUS_LABEL[status]} · inviata il ${formatDraftDate(sentAt(d))}`
+            : STATUS_LABEL.not_sent,
+          { 'data-status': status, ...(sentAt(d) ? { 'data-sent': '' } : {}) },
+        ),
       );
+    }
     li.append(when);
     if (d.kind === 'word' && d.item) {
       const head = h('div', 'lib-card-head');

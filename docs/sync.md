@@ -49,6 +49,12 @@ Regole per chi scrive: upsert per `id` con `on_conflict`, impostare `user_id`, n
 Il motore non cambia: le bozze (`drafts`, con `extra.fields` e `extra.sent_at`) e le parole (`lexical_items.extra.hanzi`) viaggiano con le colonne già previste.
 Un invio riempie solo i campi vuoti della parola; se la parola esiste già (stessa chiave caratteri + lettura, anche importata da Hanzi) non si duplica.
 
+## Stato di ogni bozza e invio a Hanzi (2026-12-12)
+
+«Invia a Hanzi» è **solo locale**: la parola arriva nel database (e quindi a Hanzi) con la sincronizzazione. Ogni bozza di parola mostra lo stato **Non inviata → Inviata · da sincronizzare → Sincronizzata con Hanzi**
+(`draftStatus` in `src/library/send.js`: «sincronizzata» = bozza e parola scritte nel database con la versione attuale, secondo `ih.sync`). Dopo l'invio l'app prova subito a sincronizzare e dice com'è andata; se non riesce,
+mostra il motivo in italiano (`src/sync/reasons.js`: accesso scaduto/RLS, rete, tabelle mancanti) e la bozza resta «da sincronizzare» (nulla si perde); «Sincronizza ora» riprova. Campi e righe condivise con Hanzi: `docs/hanzi-contract.md`.
+
 ## Verifiche
 
 `tests/sync.engine.test.js` esegue il motore su Postgres vero (PGlite) con lo schema reale, la RLS e gli indici unici

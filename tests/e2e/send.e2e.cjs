@@ -94,6 +94,24 @@ const item = async (page, characters) =>
       await page.waitForSelector('[data-sent]');
       assert.equal(await page.locator('[data-sent]').count(), 2);
       assert.match(await page.locator('.lib-live').innerText(), /2 inviate a Hanzi/);
+      // Senza accesso all'account il messaggio dice che serve la sincronizzazione, e lo stato di ogni bozza è esplicito.
+      assert.match(
+        await page.locator('.lib-live').innerText(),
+        /serve la sincronizzazione|accedi all’account|chiave pubblica/,
+      );
+      assert.deepEqual(
+        await page.locator('[data-status]').evaluateAll((e) => e.map((x) => x.dataset.status)),
+        ['to_sync', 'to_sync'],
+      );
+      assert.match(
+        await page.locator('[data-status]').first().innerText(),
+        /Inviata · da sincronizzare/,
+      );
+      assert.match(
+        await page.locator('[data-testid=drafts-intro]').innerText(),
+        /non ancora salvati/,
+      );
+      assert.equal(await page.getByRole('button', { name: 'Sincronizza ora' }).count(), 1);
       const it = await item(page, '银行');
       assert.ok(it.extra.hanzi.enProv.startsWith('bank'), JSON.stringify(it.extra));
       assert.equal(it.extra.hanzi.py, 'yínháng');

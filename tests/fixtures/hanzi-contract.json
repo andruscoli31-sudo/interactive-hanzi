@@ -1,0 +1,38 @@
+{
+  "lexical_items": [
+    {
+      "characters": "银行",
+      "pinyin": "yínháng",
+      "extra": {
+        "hanzi": {
+          "ex": "我们去银行。",
+          "it": "banca",
+          "py": "yínháng",
+          "cat": "Vocaboli",
+          "tags": ["HSK3", "luoghi"],
+          "enProv": "bank; CL:家[jia1]; financial institution"
+        }
+      },
+      "legacy_card_id": null,
+      "legacy_dict_id": null,
+      "created_at": "2026-12-11T10:29:55.000Z"
+    }
+  ],
+  "drafts": [
+    {
+      "lexical_item_id": "<lexical_items[0]>",
+      "kind": "word",
+      "created_at": "2026-12-11T10:29:57.000Z",
+      "extra": {
+        "fields": {
+          "ex": "我们去银行。",
+          "it": "banca",
+          "cat": "Vocaboli",
+          "tags": ["HSK3", "luoghi"],
+          "enProv": "bank; CL:家[jia1]; financial institution"
+        },
+        "sent_at": 1796985000000
+      }
+    }
+  ]
+}
