@@ -9,8 +9,16 @@ import { parseSubtitles } from './media/subtitles.js';
 import { createFeedApi } from './feed/api.js';
 import { initFeed } from './feed/ui.js';
 import { renderDetail } from './feed/detail.js';
-import { createThumbLoader } from './feed/thumbs.js';
-import { savedContents } from './search/saved.js';
+import { createThumbLoader, knownThumb, youtubeThumb } from './feed/thumbs.js';
+import {
+  contentInfoOf,
+  foldersForSheet,
+  foldersHolding,
+  pinToFolder,
+  createFolderWithPin,
+} from './library/pins.js';
+import { pathOf } from './library/collections.js';
+import { savedContents, routeForContent } from './search/saved.js';
 import {
   findContent,
   registerLocal,
@@ -83,13 +91,48 @@ export function initApp(win = window) {
     },
   });
   const feedApi = createFeedApi({ config, fetchFn: (...a) => win.fetch(...a) });
+  const thumbLoader = createThumbLoader({ api: feedApi, storage: win.localStorage });
+  // Pin (Feed → cartella): un collegamento tra `contents` e `collections` (src/library/pins.js). Ogni modifica lancia
+  // `ih:library-changed`: Raccolte si ridisegna e la sincronizzazione esistente parte come per ogni altro salvataggio.
+  const libraryChanged = () => doc.dispatchEvent(new CustomEvent('ih:library-changed'));
+  const pins = {
+    folders: (card) => foldersForSheet(repo, contentInfoOf(card)),
+    countFor: (card) => foldersHolding(repo, contentInfoOf(card)).length,
+    pin(card, folderId) {
+      const r = pinToFolder(repo, folderId, contentInfoOf(card));
+      libraryChanged();
+      return { status: r.status, path: pathOf(repo, folderId).join(' › ') };
+    },
+    create(card, name) {
+      const r = createFolderWithPin(repo, name, contentInfoOf(card));
+      libraryChanged();
+      return { path: r.folder.name };
+    },
+  };
+  // Copertina e collegamento di apertura di un contenuto fissato (le immagini stanno nelle card del Feed, non nella libreria).
+  const feedItemFor = (ct) =>
+    feedStore.data.items.find((i) => ct.url && (i.canonical_url === ct.url || i.url === ct.url)) ??
+    null;
+  const imageOf = (ct) => {
+    const vid = /^yt-(.+)$/.exec(ct.source_key ?? '')?.[1] ?? videoIdFromUrl(ct.url);
+    if (vid) return youtubeThumb(vid);
+    const item = feedItemFor(ct);
+    return (item && knownThumb(item)) || (ct.url && thumbLoader.peek(ct.url)) || null;
+  };
+  const openHrefOf = (ct) => {
+    const vid = /^yt-(.+)$/.exec(ct.source_key ?? '')?.[1] ?? videoIdFromUrl(ct.url);
+    if (vid) return `#leggi/${contentIdFor(vid)}`;
+    const item = feedItemFor(ct);
+    return item ? `#contenuto/${item.id}` : routeForContent(ct);
+  };
   const feed = initFeed({
+    pins,
     doc,
     win,
     host: doc.getElementById('feed-app'),
     store: feedStore,
     api: feedApi,
-    thumbs: createThumbLoader({ api: feedApi, storage: win.localStorage }),
+    thumbs: thumbLoader,
     // Le card si aprono DENTRO l'app: i video YouTube nel lettore (il titolo si ricorda per l'intestazione), il resto nel dettaglio.
     getSaved: () => savedContents(repo),
     beforeOpen: (card) => {
@@ -131,6 +174,8 @@ export function initApp(win = window) {
   // I consigli seguono salvataggi e impostazioni.
   doc.addEventListener('ih:library-changed', () => feed.renderAll());
   const library = initLibrary({
+    imageOf,
+    openHrefOf,
     doc,
     host: doc.getElementById('library-app'),
     repo,

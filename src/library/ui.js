@@ -25,6 +25,7 @@ import {
   collectionsOf,
 } from './collections.js';
 import { occurrencesOf } from './repo.js';
+import { coverOf, pinCount, pinsOf, movePin, moveFolder } from './pins.js';
 import {
   wordDrafts,
   sendDrafts,
@@ -71,11 +72,20 @@ const STATUS_LABEL = {
 };
 
 /** @param sync servizio di sincronizzazione ({status, run, isSynced}); assente = sempre «da sincronizzare» */
-export function initLibrary({ doc, host, repo, say = () => {}, sync = null }) {
+export function initLibrary({
+  doc,
+  host,
+  repo,
+  say = () => {},
+  sync = null,
+  imageOf = () => null, // copertina di un contenuto (url o null): le immagini stanno nelle card del Feed
+  openHrefOf = () => null, // rotta con cui riaprire un contenuto nell'app (o null)
+}) {
   const state = {
     tab: 'saved',
     filters: { text: '', from: '', to: '', source: '', type: '', kind: '' },
     folder: null, // cartella aperta
+    reorder: false, // griglia: mostra «Prima/Dopo» su ogni cartella
     wordId: null, // scheda parola aperta (#parola/<id>)
     editing: null, // id bozza in modifica
     confirming: null, // id (bozza o cartella) in attesa di conferma
@@ -142,6 +152,8 @@ export function initLibrary({ doc, host, repo, say = () => {}, sync = null }) {
     e.append(h('h3', null, title), h('p', null, text));
     return e;
   };
+  // Cartelle e pin cambiano anche ciò che mostra il Feed («In n cartelle») e vanno sincronizzati: lo si dice al resto dell'app.
+  const changed = () => doc.dispatchEvent(new CustomEvent('ih:library-changed'));
   const announce = (msg) => {
     state.message = msg;
     say(msg);
@@ -301,6 +313,7 @@ export function initLibrary({ doc, host, repo, say = () => {}, sync = null }) {
         (v) => {
           if (!v) return;
           addToCollection(repo, v, ...target);
+          changed();
           announce(`Aggiunto a «${pathOf(repo, v).join(' › ')}».`);
           render();
         },
@@ -723,6 +736,30 @@ export function initLibrary({ doc, host, repo, say = () => {}, sync = null }) {
   }
 
   // ───────── Cartelle ─────────
+  const pinsLabel = (n) => (n === 1 ? '1 pin' : `${n} pin`);
+  /** Copertina: prima immagine tra i pin; senza immagini il segnaposto della tipologia del primo pin (cartella vuota: neutro). */
+  function coverEl(folderId) {
+    const cover = coverOf(repo, folderId, imageOf);
+    const box = h('div', `feed-thumb thumb--${cover.type ?? 'other'} ratio--wide pin-cover`, null, {
+      'aria-hidden': 'true',
+    });
+    const placeholder = () =>
+      box.insertAdjacentHTML(
+        'afterbegin',
+        '<svg class="icon icon--stage"><use href="src/design/icons.svg#folder" /></svg>',
+      );
+    if (cover.url) {
+      const img = h('img', null, null, { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+      img.addEventListener('error', () => {
+        img.remove();
+        placeholder();
+      });
+      img.src = cover.url;
+      box.append(img);
+    } else placeholder();
+    return box;
+  }
+
   function foldersView() {
     const sec = h('section', 'lib-section', null, { 'aria-label': 'Cartelle' });
     if (state.folder && !getCollection(repo, state.folder)) state.folder = null;
@@ -758,29 +795,73 @@ export function initLibrary({ doc, host, repo, say = () => {}, sync = null }) {
         render('folder-name');
       }
     });
-    const tree = h('ul', 'lib-list', null, { 'data-testid': 'folder-list' });
-    const walk = (pid, depth) => {
-      for (const c of childrenOf(repo, pid)) {
-        const li = h('li', 'lib-card lib-folder');
-        li.style.setProperty('--depth', String(depth));
-        const n = itemsOf(repo, c.id).length;
-        const open = button(`${c.name}`, () => ((state.folder = c.id), render('back')), {
-          cls: 'btn btn-secondary',
-          key: `folder-${c.id}`,
-          aria: `Apri la cartella ${pathOf(repo, c.id).join(' › ')}, ${n} elementi`,
+    sec.append(form);
+    const roots = childrenOf(repo, null);
+    if (roots.length > 1) {
+      const bar = h('div', 'lib-actions');
+      const rb = button(
+        state.reorder ? 'Fatto' : 'Riordina',
+        () => ((state.reorder = !state.reorder), render('reorder')),
+        { key: 'reorder' },
+      );
+      rb.setAttribute('aria-pressed', String(state.reorder));
+      bar.append(rb);
+      sec.append(bar);
+    }
+    // Griglia: le cartelle del livello principale, ciascuna con la sua copertina (le sottocartelle si aprono dentro la cartella).
+    const grid = h('ul', 'pin-grid', null, { 'data-testid': 'folder-list' });
+    roots.forEach((c, i) => {
+      const li = h('li', 'pin-folder');
+      const n = pinCount(repo, c.id);
+      const words = repo.data.collection_lexical_items.filter(
+        (r) => r.collection_id === c.id,
+      ).length;
+      const subs = childrenOf(repo, c.id).length;
+      const extra = [
+        subs ? (subs === 1 ? '1 sottocartella' : `${subs} sottocartelle`) : '',
+        words ? (words === 1 ? '1 parola' : `${words} parole`) : '',
+      ].filter(Boolean);
+      const open = h('button', 'pin-folder-open', null, { type: 'button' });
+      open.dataset.key = `folder-${c.id}`;
+      open.append(
+        coverEl(c.id),
+        h('span', 'pin-folder-name', c.name),
+        h('span', 'timestamp', [pinsLabel(n), ...extra].join(' · ')),
+      );
+      open.addEventListener('click', () => ((state.folder = c.id), render('back')));
+      li.append(open);
+      if (state.reorder) {
+        const row = h('div', 'lib-actions');
+        const move = (dir) => {
+          moveFolder(repo, c.id, dir);
+          announce(`«${c.name}» spostata ${dir === 'up' ? 'prima' : 'dopo'}.`);
+          const ni = i + (dir === 'up' ? -1 : 1);
+          const stillCan = dir === 'up' ? ni > 0 : ni < roots.length - 1;
+          render(
+            `${stillCan ? (dir === 'up' ? 'fup' : 'fdn') : dir === 'up' ? 'fdn' : 'fup'}-${c.id}`,
+          );
+        };
+        const up = button('Prima', () => move('up'), {
+          key: `fup-${c.id}`,
+          aria: `Sposta la cartella ${c.name} prima`,
         });
-        li.append(open, h('span', 'gloss', n === 1 ? '1 elemento' : `${n} elementi`));
-        tree.append(li);
-        walk(c.id, depth + 1);
+        const dn = button('Dopo', () => move('down'), {
+          key: `fdn-${c.id}`,
+          aria: `Sposta la cartella ${c.name} dopo`,
+        });
+        up.disabled = i === 0;
+        dn.disabled = i === roots.length - 1;
+        row.append(up, dn);
+        li.append(row);
       }
-    };
-    walk(null, 0);
-    sec.append(form, tree);
-    if (!tree.children.length)
+      grid.append(li);
+    });
+    sec.append(grid);
+    if (!roots.length)
       sec.append(
         emptyState(
           'Nessuna cartella',
-          'Crea una cartella per raggruppare contenuti e parole salvate.',
+          'Crea una cartella qui sopra, oppure tieni premuta una card del Feed (o usa il pulsante «Salva in una cartella») per fissarla.',
         ),
       );
     return sec;
@@ -834,6 +915,7 @@ export function initLibrary({ doc, host, repo, say = () => {}, sync = null }) {
               'Conferma: elimina la cartella',
               () => {
                 deleteCollection(repo, id);
+                changed();
                 state.folder = null;
                 state.confirming = null;
                 announce('Cartella eliminata. Contenuti e parole restano salvati.');
@@ -852,51 +934,128 @@ export function initLibrary({ doc, host, repo, say = () => {}, sync = null }) {
     delRow.append(...del);
     box.append(delRow);
 
-    const list = h('ul', 'lib-list', null, { 'data-testid': 'folder-items' });
+    const subs = childrenOf(repo, id);
+    if (subs.length) {
+      box.append(h('h4', 'title', 'Sottocartelle'));
+      const subList = h('ul', 'pin-grid', null, { 'data-testid': 'subfolders' });
+      for (const sf of subs) {
+        const li = h('li', 'pin-folder');
+        const n = pinCount(repo, sf.id);
+        const open = h('button', 'pin-folder-open', null, { type: 'button' });
+        open.dataset.key = `folder-${sf.id}`;
+        open.append(
+          coverEl(sf.id),
+          h('span', 'pin-folder-name', sf.name),
+          h('span', 'timestamp', pinsLabel(n)),
+        );
+        open.addEventListener('click', () => ((state.folder = sf.id), render('back')));
+        li.append(open);
+        subList.append(li);
+      }
+      box.append(subList);
+    }
+
     const targets = folderOptions().filter(([v]) => v !== id);
-    for (const it of itemsOf(repo, id)) {
+    const moveSelect = (kind, itemId, title) => {
+      if (!targets.length) return null;
+      const mv = select([['', 'Sposta in…'], ...targets], '', (v) => {
+        if (!v) return;
+        moveItem(repo, kind, itemId, id, v);
+        changed();
+        announce(`Spostato in «${pathOf(repo, v).join(' › ')}».`);
+        render('back');
+      });
+      mv.setAttribute('aria-label', `Sposta ${title} in un'altra cartella`);
+      return mv;
+    };
+    const pinList = pinsOf(repo, id);
+    const wordRows = itemsOf(repo, id).filter((it) => it.kind === 'word');
+    box.append(h('h4', 'title', pinsLabel(pinList.length)));
+    const list = h('ul', 'lib-list', null, { 'data-testid': 'folder-items' });
+    pinList.forEach(({ content: ct }, i) => {
       const li = h('li', 'lib-card');
-      let title;
-      if (it.kind === 'word') {
-        const w = repo.data.lexical_items.find((x) => x.id === it.id);
-        if (!w) continue;
-        title = `${w.characters} ${w.pinyin}`;
-        const head = h('div', 'lib-card-head');
-        head.append(
-          h('span', 'hanzi', w.characters, { lang: 'zh-Hans' }),
-          h('span', 'pinyin', w.pinyin),
-        );
-        li.append(head);
-        if (w.meaning) li.append(h('p', 'gloss', w.meaning));
-      } else {
-        const ct = repo.data.contents.find((x) => x.id === it.id);
-        if (!ct) continue;
-        title = ct.title;
-        li.append(
-          h('p', 'lib-note', ct.title),
-          h('span', 'pill-static', TYPE_LABELS[ct.type] ?? ct.type),
-        );
-      }
+      li.dataset.pinId = ct.id;
+      li.append(
+        h('p', 'lib-note', ct.title),
+        h('span', 'pill-static', TYPE_LABELS[ct.type] ?? ct.type),
+      );
       const actions = h('div', 'lib-actions');
-      if (targets.length) {
-        const mv = select([['', 'Sposta in…'], ...targets], '', (v) => {
-          if (!v) return;
-          moveItem(repo, it.kind, it.id, id, v);
-          announce(`Spostato in «${pathOf(repo, v).join(' › ')}».`);
-          render('back');
-        });
-        mv.setAttribute('aria-label', `Sposta ${title} in un'altra cartella`);
-        actions.append(mv);
+      const href = openHrefOf(ct);
+      if (href) {
+        const a = h('a', 'btn btn-secondary', 'Apri', { href });
+        a.dataset.go = href.slice(1);
+        a.setAttribute('aria-label', `Apri ${ct.title}`);
+        actions.append(a);
+      } else if (/^https?:\/\//i.test(ct.url ?? '')) {
+        actions.append(
+          h('a', 'btn btn-secondary', 'Apri sul sito', {
+            href: ct.url,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            'aria-label': `Apri sul sito: ${ct.title} (si apre in una nuova scheda)`,
+          }),
+        );
       }
+      const move = (dir) => {
+        movePin(repo, id, ct.id, dir);
+        announce(`«${ct.title}» spostato ${dir === 'up' ? 'prima' : 'dopo'}.`);
+        const ni = i + (dir === 'up' ? -1 : 1);
+        const stillCan = dir === 'up' ? ni > 0 : ni < pinList.length - 1;
+        render(
+          `${stillCan ? (dir === 'up' ? 'pup' : 'pdn') : dir === 'up' ? 'pdn' : 'pup'}-${ct.id}`,
+        );
+      };
+      const up = button('Su', () => move('up'), {
+        key: `pup-${ct.id}`,
+        aria: `Sposta ${ct.title} su`,
+      });
+      const dn = button('Giù', () => move('down'), {
+        key: `pdn-${ct.id}`,
+        aria: `Sposta ${ct.title} giù`,
+      });
+      up.disabled = i === 0;
+      dn.disabled = i === pinList.length - 1;
+      actions.append(up, dn);
+      const mv = moveSelect('content', ct.id, ct.title);
+      if (mv) actions.append(mv);
       actions.append(
         button(
           'Rimuovi',
           () => {
-            removeFromCollection(repo, id, it.kind, it.id);
+            removeFromCollection(repo, id, 'content', ct.id);
+            changed();
+            announce('Rimosso dalla cartella (il contenuto non viene eliminato).');
+            render('back');
+          },
+          { aria: `Rimuovi ${ct.title} dalla cartella` },
+        ),
+      );
+      li.append(actions);
+      list.append(li);
+    });
+    for (const it of wordRows) {
+      const w = repo.data.lexical_items.find((x) => x.id === it.id);
+      if (!w) continue;
+      const li = h('li', 'lib-card');
+      const head = h('div', 'lib-card-head');
+      head.append(
+        h('span', 'hanzi', w.characters, { lang: 'zh-Hans' }),
+        h('span', 'pinyin', w.pinyin),
+      );
+      li.append(head);
+      if (w.meaning) li.append(h('p', 'gloss', w.meaning));
+      const actions = h('div', 'lib-actions');
+      const mv = moveSelect('word', it.id, `${w.characters} ${w.pinyin}`);
+      if (mv) actions.append(mv);
+      actions.append(
+        button(
+          'Rimuovi',
+          () => {
+            removeFromCollection(repo, id, 'word', it.id);
             announce('Rimosso dalla cartella (resta tra i salvati).');
             render('back');
           },
-          { aria: `Rimuovi ${title} dalla cartella` },
+          { aria: `Rimuovi ${w.characters} ${w.pinyin} dalla cartella` },
         ),
       );
       li.append(actions);
@@ -904,7 +1063,12 @@ export function initLibrary({ doc, host, repo, say = () => {}, sync = null }) {
     }
     box.append(list);
     if (!list.children.length)
-      box.append(emptyState('Cartella vuota', 'Aggiungi parole e contenuti dalla scheda Salvati.'));
+      box.append(
+        emptyState(
+          'Cartella vuota',
+          'Tieni premuta una card del Feed (o usa «Salva in una cartella») per fissarla qui.',
+        ),
+      );
     return box;
   }
 

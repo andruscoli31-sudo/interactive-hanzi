@@ -50,3 +50,19 @@ selezione; senza selezione, su tutte le parole) usa lo schema condiviso, senza e
   Errore chiaro e **nessun salvataggio parziale** se una voce non è riconosciuta, se una parola manca, se manca l'italiano o se una voce è doppia.
   Se la bozza era già stata inviata, i campi nuovi raggiungono la parola (solo dove vuoti). L'app non manda nulla a servizi esterni; tag e categoria li compila l'utente (anche a mano con «Campi») o l'IA.
 - Test: `tests/send-hanzi.test.js`, e2e `npm run e2e:send` (390×844 e 1180×820).
+
+## Pin nelle cartelle (2026-12-12)
+
+Un **pin** è un collegamento tra un contenuto e una cartella: una riga di `collection_contents` (`collection_id`, `content_id`, `position`, `added_at`).
+Nessuna entità nuova, nessuna migrazione, nessuna copia: se il contenuto non è ancora nell'archivio si crea una riga `contents` minima
+(chiave `yt-<id>`, la chiave del salvato o `web:<url>`; tipo, titolo, URL) e le si collega. Un contenuto può stare in più cartelle.
+
+- Logica pura in `src/library/pins.js` (`pinToFolder`, `createFolderWithPin`, `unpin`, `movePin`, `moveFolder`, `foldersForSheet`, `coverOf`).
+- **Dedup**: lo stesso contenuto nella stessa cartella non si aggiunge due volte (anche se arriva con chiave diversa ma stesso indirizzo): esito `duplicate`, nessuna modifica.
+- «Crea cartella» dal foglio salva cartella e pin in un solo passo; nome vuoto o già usato → errore e nessun dato toccato.
+- Nessun limite al numero di cartelle (scelta di Andrea).
+- **Raccolte › Cartelle**: griglia delle cartelle di primo livello con copertina e conteggio dei pin diretti. Copertina = prima immagine tra i pin;
+  se nessun pin ha un'immagine, la tinta della tipologia del primo pin; cartella vuota: riquadro neutro con icona cartella.
+  Le sottocartelle si aprono dentro la cartella (griglia «Sottocartelle»). Il foglio del feed mostra invece l'elenco piatto con il percorso.
+- Riordino con pulsanti (Riordina › Prima/Dopo per le cartelle, Su/Giù per i pin), non per trascinamento. Rinomina; elimina una cartella senza toccare i contenuti.
+- Ogni operazione su cartelle e pin emette `ih:library-changed` (Feed, Ricerca e sincronizzazione si aggiornano).
