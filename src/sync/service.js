@@ -3,6 +3,7 @@
 import { createRestRemote } from './rest.js';
 import { createSyncState, syncLibrary } from './engine.js';
 import { fetchHanziPayload, importHanzi } from './hanzi-import.js';
+import { explainSyncError } from './reasons.js';
 
 const DEBOUNCE_MS = 4000;
 
@@ -30,6 +31,7 @@ export function createSyncService({ repo, auth, config, storage, fetchFn, doc, w
       running: Boolean(running),
       lastAt: st.lastAt ?? null,
       lastError: st.lastError ?? null,
+      lastReason: explainSyncError(st.lastError),
       conflicts: st.conflicts?.length ?? 0,
       summary: last,
     };
@@ -81,6 +83,9 @@ export function createSyncService({ repo, auth, config, storage, fetchFn, doc, w
   return {
     status,
     run,
+    /** true se il motore ha già scritto nel database questa versione della riga (usato per «Sincronizzata»). */
+    isSynced: (table, row) =>
+      Boolean(auth.getSession()) && state().data.synced[`${table}:${row.id}`] === row.updated_at,
     start() {
       // Un salvataggio locale (ih:library-changed lanciato dall'interfaccia) programma un giro.
       doc?.addEventListener('ih:library-changed', () => {

@@ -13,6 +13,19 @@ const MAX_DEFS = 3;
 const isEmpty = (v) => v == null || (Array.isArray(v) ? v.length === 0 : String(v).trim() === '');
 const live = (d) => !d.deleted_at;
 
+/**
+ * Stato di una bozza di parola rispetto a Hanzi:
+ *  - 'not_sent'  → non inviata;
+ *  - 'to_sync'   → inviata (`sent_at`), ma bozza o parola non sono ancora nel database condiviso: Hanzi non la vede;
+ *  - 'synced'    → bozza e parola sono nel database (il motore le ha scritte con la versione attuale).
+ * @param isSynced (tabella, riga) → true se il motore ha già inviato quella versione
+ */
+export function draftStatus(repo, d, isSynced) {
+  if (!sentAt(d)) return 'not_sent';
+  const item = itemOf(repo, d);
+  return isSynced('drafts', d) && (!item || isSynced('lexical_items', item)) ? 'synced' : 'to_sync';
+}
+
 export const wordDrafts = (repo) => listDrafts(repo).filter((d) => d.kind === 'word');
 const itemOf = (repo, d) =>
   repo.data.lexical_items.find((i) => i.id === d.lexical_item_id && live(i)) ?? null;

@@ -130,7 +130,16 @@ export function initApp(win = window) {
     });
   // I consigli seguono salvataggi e impostazioni.
   doc.addEventListener('ih:library-changed', () => feed.renderAll());
-  const library = initLibrary({ doc, host: doc.getElementById('library-app'), repo });
+  const library = initLibrary({
+    doc,
+    host: doc.getElementById('library-app'),
+    repo,
+    sync: {
+      status: () => sync.status(),
+      run: () => sync.run(),
+      isSynced: (t, r) => sync.isSynced(t, r),
+    },
+  });
   initSearch({ doc, host: doc.getElementById('search-app'), repo, mountYouTube });
   const offline = createOffline({ win, native: isNativeApp(win) });
   const offlineBadge = doc.querySelector('[data-offline]');
@@ -173,6 +182,13 @@ export function initApp(win = window) {
         !settingsHost.contains(doc.activeElement?.closest?.('input'))
       )
         settingsView?.render();
+      // Le bozze cambiano stato («da sincronizzare» → «sincronizzata») a giro finito, senza interrompere chi scrive.
+      if (
+        app.dataset.area === 'raccolte' &&
+        true &&
+        !doc.getElementById('library-app').contains(doc.activeElement?.closest?.('input, textarea'))
+      )
+        library.render();
     },
   });
   const feedHome = doc.getElementById('feed-home');
