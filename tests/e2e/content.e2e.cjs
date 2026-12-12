@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { serve, ORIGIN } = require('./serve.cjs');
+const { serve, ORIGIN, openCardTitle, showFeedView } = require('./serve.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const AXE = path.join(ROOT, 'node_modules/axe-core/axe.min.js');
@@ -167,7 +167,7 @@ async function axeScan(page) {
 }
 const lib = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ih.library') ?? '{}'));
 const openCard = async (page, title) => {
-  await page.locator('.feed-title a', { hasText: title }).click();
+  await openCardTitle(page, title);
   await page.waitForSelector('[data-testid=detail]');
 };
 /** Seleziona dall'inizio della riga `from` alla fine della riga `to` (anche più righe). */
@@ -299,6 +299,7 @@ const selectRows = (page, sel, from, to) =>
     await test('articolo: testo estratto, selezionabile; ritorno al Feed alla stessa posizione e con gli stessi filtri', async () => {
       await page.goto(`${PAGE}#feed`);
       await page.waitForSelector('.feed-card--pin');
+      await showFeedView(page); // una verifica precedente ha riaperto un contenuto da «Recenti»: si resta lì finché non si cambia vista
       await page.locator('button[data-type=news]').first().click(); // filtro: solo notizie
       const nCards = await page.locator('.feed-card').count();
       const scroller = () =>

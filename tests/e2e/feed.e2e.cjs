@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { XMLParser } = require('fast-xml-parser');
-const { serve, ORIGIN } = require('./serve.cjs');
+const { serve, ORIGIN, forgetOpened } = require('./serve.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const AXE = path.join(ROOT, 'node_modules/axe-core/axe.min.js');
@@ -249,6 +249,9 @@ async function axeScan(page) {
       assert.equal(await page.locator('[data-testid=detail] script').count(), 0);
       await page.click('[data-testid=detail] [data-go=home]');
       await page.waitForSelector('#feed-home', { state: 'visible' });
+      // Il contenuto aperto è uscito dal Feed (rotazione): le verifiche seguenti contano le card, quindi si azzerano le aperture.
+      await forgetOpened(page);
+      await openTools(page);
       assert.equal(await page.locator('.feed-title a').first().isVisible(), true);
     });
     await test('la stessa fonte due volte: avviso, nessun doppione', async () => {
@@ -354,6 +357,8 @@ async function axeScan(page) {
       );
       await page.click('[data-testid=detail] [data-go=home]');
       await page.waitForSelector('#feed-home', { state: 'visible' });
+      await forgetOpened(page);
+      await openTools(page);
     });
     await test('lo stesso link due volte: avviso e nessun doppione (indirizzo canonico)', async () => {
       await page.click('[data-act=link]');

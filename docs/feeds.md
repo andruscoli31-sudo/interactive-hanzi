@@ -13,15 +13,38 @@ disegno in `src/feed/ui.js`, dettaglio in `src/feed/detail.js`, pinyin dei titol
 - **Pagine**: 12 card per volta; scorrimento infinito (`IntersectionObserver`) con pulsante «Mostra altri (n)» come alternativa
   (tastiera, lettori di schermo, riduzione del movimento).
 - **Filtri**: pillole per tipologia (con contatori), menu per fonte, pillola «Solo salvati». I filtri si sommano. Le fonti spente non compaiono.
-- **Ordine**: per data (pubblicazione o salvataggio) decrescente, a parità per id. Doppioni uniti per URL canonico o chiave `yt-<id>`.
+- **Ordine**: in cima i contenuti **mai aperti**, per data (pubblicazione o salvataggio) decrescente, a parità per id; in coda quelli aperti il cui raffreddamento è scaduto (vedi «Rotazione»). Doppioni uniti per URL canonico o chiave `yt-<id>`.
 - **Dettaglio** (`#contenuto/<id>`): per un articolo/feed titolo, pinyin, estratto, avviso «non si può incorporare», «Apri sul sito» (nuova scheda,
   azione secondaria) e «Aggiungi alle bozze». Video YouTube e salvati con rotta aprono invece il lettore (`#leggi/…`).
   «‹ Feed» e il tasto Indietro tornano alla **stessa posizione di scorrimento** con le pagine già caricate.
 - **Strumenti** («Fonti e link»): riquadro richiudibile con aggiunta fonte/link, aggiornamento, elenco fonti; si apre da solo al primo uso.
 - **Colori dei segnaposto** (PROVVISORI, da decidere alla fine con il mockup): video → audio, musica → musica, notizie → approfondimento,
   blog → avvisi, testo/altro → fondo attivo. Tinte piatte, nessun gradiente.
-- Test: `tests/feed-view.test.js`, `tests/feed-pinyin.test.js`; e2e `npm run e2e:board` (2/2/3 colonne a 390×844, 834×1112 e 1180×820,
+- Test: `tests/feed-view.test.js`, `tests/feed-pinyin.test.js`, `tests/feed-rotation.test.js`; e2e `npm run e2e:board` (2/2/3 colonne a 390×844, 834×1112 e 1180×820,
   apertura e ritorno con scorrimento, video, caso non incorporabile, axe-core).
+
+## Rotazione: «Recenti» e raffreddamento (2026-12-12)
+
+Il Feed non ripropone subito ciò che l'utente ha già aperto. Logica pura in `src/feed/rotation.js` (`rotateCards`, `openedKey`, `inCooldown`; nessun DOM, nessun orologio:
+`now` lo passa il chiamante), stato in `src/feed/opened.js`, disegno in `src/feed/ui.js`.
+
+- **«Visto» e «ultima apertura»**: archivio **locale** `ih.opened` (chiave → `first_opened_at`, `last_opened_at`, `count`). Scelto al posto dei campi dello schema perché `contents`/`saves`
+  non hanno campi «aperto/visto» (aggiungerli sarebbe una migrazione sulle tabelle condivise con Hanzi SRS) e perché `metadata` degli elementi viene riscritto a ogni aggiornamento
+  della fonte. Nessuna entità nuova, nessuna tabella toccata, nessuna sincronizzazione. Massimo 1000 contenuti (si dimenticano le aperture più vecchie). Incluso nel backup (Impostazioni › Dati).
+- **Chiave del contenuto** (`openedKey`): video YouTube → `yt:<id>` (da qualunque indirizzo o dalla chiave del lettore); altrimenti l'indirizzo normalizzato (senza `#…`, senza barra finale, minuscolo);
+  salvato senza indirizzo → chiave del lettore. Lo stesso contenuto in più fonti ha la stessa chiave: aprirlo da una fonte lo toglie dal Feed per tutte le copie.
+- **Quando si segna**: all'ingresso in un contenuto (`#leggi/<id>` o `#contenuto/<id>`, da card, «Per te», Ricerca YouTube, indietro/avanti), una volta per ingresso. Il Feed si ridisegna al ritorno
+  all'elenco (`syncOpened`), non mentre si esce. File locali e contenuti fuori dal Feed non entrano in «Recenti».
+- **Feed principale**: mai aperti (pubblicazione, più recenti per primi) → poi gli aperti con raffreddamento **scaduto**, in coda, con l'apertura più lontana nel tempo per prima, con la scritta «Già aperto il …».
+  Un contenuto aperto da meno di `cooldownDays` giorni non compare. «Per te» salta i contenuti in raffreddamento.
+- **Recenti**: interruttore «Feed | Recenti (n)» sotto l'intestazione del Feed (`aria-pressed`, non solo colore). Elenca tutti gli aperti, **uno per contenuto**, ultima apertura per prima, con
+  «Aperto il <data>, <ora>». Stessi filtri del Feed (tipologia, fonte, «Solo salvati») e stesse card; contatori e messaggi seguono la vista. Un contenuto tornato in coda resta anche in Recenti (è la cronologia).
+  Tornando dal dettaglio si resta nella vista da cui si era partiti.
+- **Raffreddamento**: **globale**, in Impostazioni › Contenuti (3, 7, **14** (predefinito), 30, 60, 90 giorni); `settings.content.cooldownDays`, nessun numero fisso nel codice della rotazione.
+  Cambiarlo ha effetto subito. Il valore sta nel JSON `user_settings.settings` come le altre impostazioni (nessuna colonna nuova).
+- **Aggiornamento dalla fonte**: un elemento già aperto che la fonte aggiorna (titolo, estratto, data) **resta aperto**; lo stato è separato dagli elementi. Se cambia l'indirizzo è un contenuto nuovo.
+- **Duplicati**: il Feed continua a mostrare le copie non aperte di fonti diverse come prima (una card per fonte); «Recenti» ne mostra una.
+- Test: `tests/feed-rotation.test.js` (date simulate: nuovi, aperti, scaduti, duplicati, archivio, backup); e2e `npm run e2e:rotation` (apri → torna al Feed → sparito dal Feed e in Recenti, filtri, scadenza, impostazione, axe).
 
 ## Aggiungere una fonte dal «+» (2026-12-11)
 

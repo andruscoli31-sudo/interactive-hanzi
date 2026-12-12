@@ -5,6 +5,7 @@ import { createReaderPrefs } from './media/modes.js';
 import { createRepo } from './library/repo.js';
 import { config } from './config.js';
 import { createFeedStore, addManualItem } from './feed/store.js';
+import { createOpenedStore } from './feed/opened.js';
 import { parseSubtitles } from './media/subtitles.js';
 import { createFeedApi } from './feed/api.js';
 import { initFeed } from './feed/ui.js';
@@ -68,6 +69,7 @@ export function initApp(win = window) {
   const readerPrefs = createReaderPrefs(win.localStorage);
   const repo = createRepo(win.localStorage);
   const feedStore = createFeedStore(win.localStorage);
+  const openedStore = createOpenedStore(win.localStorage);
   const ytStore = createYtStore(win.localStorage);
   setYouTubeResolver((id) => {
     const vid = videoIdFromContentId(id);
@@ -133,6 +135,9 @@ export function initApp(win = window) {
     store: feedStore,
     api: feedApi,
     thumbs: thumbLoader,
+    // Rotazione: ciò che si apre esce dal Feed e va in «Recenti» per il periodo di raffreddamento delle Impostazioni.
+    opened: openedStore,
+    getCooldownDays: () => settings.get().content.cooldownDays,
     // Le card si aprono DENTRO l'app: i video YouTube nel lettore (il titolo si ricorda per l'intestazione), il resto nel dettaglio.
     getSaved: () => savedContents(repo),
     beforeOpen: (card) => {
@@ -311,6 +316,8 @@ export function initApp(win = window) {
     const { area, contentId, view, detailId } = route;
     saveScroll();
     library.showWord(route.wordId ?? null);
+    const prevOpen = openId;
+    const prevDetail = currentDetail;
     current = area;
     currentDetail = detailId ?? null;
     if (contentId) showReader(contentId, route.startMs);
@@ -321,6 +328,11 @@ export function initApp(win = window) {
     const reading = openId !== null;
     const detail = !reading && view === 'detail' && area === 'feed';
     const state = reading ? 'reader' : detail ? 'detail' : 'home';
+    // «Visto» e «ultima apertura»: si segnano all'ingresso in un contenuto (non a ogni ridisegno); tornando all'elenco
+    // del Feed i contenuti aperti sono già usciti dal Feed ed entrati in «Recenti».
+    if (contentId && contentId !== prevOpen) feed.noteOpened({ contentId });
+    if (detailId && detailId !== prevDetail) feed.noteOpened({ detailId });
+    if (area === 'feed' && state === 'home') feed.syncOpened();
     app.dataset.view = state;
     feedHome.hidden = state !== 'home';
     readerHost.hidden = !reading;

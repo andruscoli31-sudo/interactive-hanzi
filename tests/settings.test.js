@@ -44,7 +44,17 @@ describe('impostazioni: schema e normalizzazione', () => {
     });
     expect(s.appearance).toEqual(DEFAULTS.appearance);
     expect(s.reading).toEqual(DEFAULTS.reading);
-    expect(s.content).toEqual({ types: ['video'], interests: ['storia'] });
+    expect(s.content).toEqual({
+      types: ['video'],
+      interests: ['storia'],
+      cooldownDays: DEFAULTS.content.cooldownDays,
+    });
+  });
+  it('raffreddamento: 14 giorni di partenza, solo valori dell’elenco, nessun numero fisso altrove', () => {
+    expect(DEFAULTS.content.cooldownDays).toBe(14);
+    expect(normalizeSettings({ content: { cooldownDays: 30 } }).content.cooldownDays).toBe(30);
+    for (const bad of [0, -3, 5, 1000, 'a', null, NaN])
+      expect(normalizeSettings({ content: { cooldownDays: bad } }).content.cooldownDays).toBe(14);
   });
   it('mai zero tipologie: il feed non può sparire per errore', () => {
     expect(normalizeSettings({ content: { types: [] } }).content.types).toEqual(CONTENT_TYPES);

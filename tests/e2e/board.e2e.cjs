@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { serve, ORIGIN } = require('./serve.cjs');
+const { serve, ORIGIN, openCardTitle } = require('./serve.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const AXE = path.join(ROOT, 'node_modules/axe-core/axe.min.js');
@@ -448,7 +448,7 @@ async function axeScan(page) {
       await page.click('[data-testid=detail] [data-go=home]');
     });
     await test('«Aggiungi alle bozze» dal dettaglio', async () => {
-      await page.locator('.feed-title a', { hasText: '不能嵌入的视频' }).click();
+      await openCardTitle(page, '不能嵌入的视频'); // già aperto prima: sta in «Recenti»
       await page.waitForSelector('[data-testid=detail]');
       await page.getByRole('button', { name: /Aggiungi alle bozze/ }).click();
       await page.waitForFunction(() =>
@@ -474,6 +474,7 @@ async function axeScan(page) {
         await page.waitForFunction(
           () => document.querySelector('.feed-card--pin [data-py]').textContent,
         );
+        await page.waitForTimeout(600); // axe legge i colori a metà transizione del tema
         assert.deepEqual(await axeScan(page), []);
       });
       await test(`dettaglio, ${theme} ${name}: nessuna violazione`, async () => {
