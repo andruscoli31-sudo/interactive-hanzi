@@ -27,6 +27,8 @@ import { rotateCards, openedKey, inCooldown, DEFAULT_COOLDOWN_DAYS } from './rot
 import { videoIdFromUrl } from '../youtube/content.js';
 import { createTitlePinyin } from './pinyin.js';
 import { createSheet } from './sheet.js';
+import { createLongPress } from './longpress.js';
+import { createPinSheet } from './pin-sheet.js';
 
 const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 const TIME = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' });
@@ -128,6 +130,9 @@ const SKELETON = `
     <p>Aggiungi una fonte RSS o un link: qui compariranno titolo, fonte, tipologia ed estratto. Il testo completo resta sul sito originale.</p>
   </div>
 
+  <div class="feed-toast" data-toast hidden>
+    <p class="toast"><svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#check" /></svg><span data-toast-text></span></p>
+  </div>
   <p class="visually-hidden" role="status" data-live></p>
 `;
 
@@ -145,6 +150,7 @@ export function initFeed({
   opened = null,
   getCooldownDays = () => DEFAULT_COOLDOWN_DAYS,
   now = () => Date.now(),
+  pins = null, // { folders, pin, create, countFor } (src/app.js): senza, nessun pin nel Feed
 }) {
   host.innerHTML = SKELETON;
   const $ = (sel) => host.querySelector(sel);
@@ -316,6 +322,23 @@ export function initFeed({
     }
     body.append(h, py, meta);
     art.append(thumb, body);
+    if (pins) {
+      // Alternativa accessibile alla pressione lunga: un pulsante vero (tastiera, lettore di schermo, mouse).
+      const n = pins.countFor(c);
+      if (n) {
+        const pinned = el('span', 'feed-saved', n === 1 ? 'In 1 cartella' : `In ${n} cartelle`);
+        pinned.dataset.pinned = '';
+        meta.append(pinned);
+      }
+      const pb = el('button', 'feed-pin');
+      pb.type = 'button';
+      pb.dataset.pin = '';
+      pb.setAttribute('aria-label', `Salva «${c.title}» in una cartella`);
+      pb.setAttribute('aria-haspopup', 'dialog');
+      pb.innerHTML =
+        '<svg class="icon" aria-hidden="true"><use href="src/design/icons.svg#folder" /></svg>';
+      art.append(pb);
+    }
     return art;
   }
 
@@ -688,8 +711,76 @@ export function initFeed({
     });
   }
 
+  // ───────── Pin: salvare una card in una cartella ─────────
+  // Tre vie allo stesso foglio: pressione lunga (touch), pulsante sulla card, menu contestuale (tasto Menu / Maiusc+F10 / tasto destro).
+  const pinButtonOf = (id) => host.querySelector(`.feed-card--pin[data-id="${id}"] [data-pin]`);
+  let toastTimer = null;
+  function toast(msg) {
+    const box = $('[data-toast]');
+    $('[data-toast-text]').textContent = msg;
+    box.hidden = false;
+    win.clearTimeout(toastTimer);
+    toastTimer = win.setTimeout(() => (box.hidden = true), 4000);
+  }
+  const pinSheet = pins
+    ? createPinSheet({
+        doc,
+        pins,
+        say: live,
+        onSaved: ({ card, path, status }) => {
+          renderAll();
+          pinButtonOf(card.id)?.focus();
+          const msg = status === 'duplicate' ? `Era già in «${path}».` : `Salvato in «${path}».`;
+          toast(msg);
+          live(msg);
+        },
+      })
+    : null;
+  function openPin(card) {
+    if (!pinSheet || !card) return;
+    if (pinSheet.isOpen && pinSheet.card?.id === card.id) return;
+    pinSheet.open(card, { focusBack: () => pinButtonOf(card.id) });
+  }
+  if (pinSheet) {
+    const list = $('[data-list]');
+    const lp = createLongPress({ onLongPress: (art) => openPin(cardById(art.dataset.id)) });
+    list.addEventListener('pointerdown', (e) => {
+      const art = e.target.closest('.feed-card--pin');
+      if (!art || e.target.closest('[data-pin]')) return;
+      lp.down({
+        x: e.clientX,
+        y: e.clientY,
+        target: art,
+        button: e.button,
+        isPrimary: e.isPrimary,
+      });
+    });
+    list.addEventListener('pointermove', (e) => lp.move({ x: e.clientX, y: e.clientY }));
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave', 'dragstart'])
+      list.addEventListener(t, () => lp.cancel());
+    // Dopo la pressione lunga il rilascio genera un click sul titolo: va ignorato (non deve aprire la card).
+    list.addEventListener(
+      'click',
+      (e) => {
+        if (lp.consumeClick()) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+    list.addEventListener('contextmenu', (e) => {
+      const art = e.target.closest('.feed-card--pin');
+      if (!art) return;
+      e.preventDefault(); // niente menu del browser: apre il foglio
+      openPin(cardById(art.dataset.id));
+    });
+  }
+
   // ───────── Comandi ─────────
   host.addEventListener('click', async (e) => {
+    const pinBtn = e.target.closest('[data-pin]');
+    if (pinBtn) openPin(cardById(pinBtn.closest('.feed-card--pin').dataset.id));
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'add-source') sourceSheet.toggle($('[data-act=add-source]'));
     if (act === 'source') {

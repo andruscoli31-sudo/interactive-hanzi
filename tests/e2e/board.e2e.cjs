@@ -474,6 +474,7 @@ async function axeScan(page) {
         await page.waitForFunction(
           () => document.querySelector('.feed-card--pin [data-py]').textContent,
         );
+        await page.waitForTimeout(600); // axe legge i colori a metà transizione del tema
         assert.deepEqual(await axeScan(page), []);
       });
       await test(`dettaglio, ${theme} ${name}: nessuna violazione`, async () => {

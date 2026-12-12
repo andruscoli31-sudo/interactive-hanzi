@@ -158,3 +158,59 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* ───────── Cartelle: griglia con copertina (pin) ───────── */
+.pin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1100px) {
+  .pin-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pin-folder {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+}
+.pin-folder-open {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: var(--border-width-1) solid var(--border-default);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  font: var(--font-weight-medium) var(--font-size-ui) / var(--line-height-tight) var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+.pin-folder-open:hover {
+  border-color: var(--border-strong);
+}
+.pin-folder-open:focus-visible {
+  outline: var(--border-width-2) solid var(--color-focus);
+  outline-offset: var(--border-width-2);
+}
+.pin-folder-open > .pin-folder-name,
+.pin-folder-open > .timestamp {
+  padding-inline: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.pin-folder-open > .timestamp {
+  padding-bottom: var(--space-3);
+}
+.pin-cover {
+  width: 100%;
+}
