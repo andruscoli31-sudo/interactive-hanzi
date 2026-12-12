@@ -130,3 +130,11 @@ BBC 中文 (38 elementi, zh-Hant) e DW 中文 (RDF, 50 elementi).
 
 Dati locali (la sincronizzazione con Supabase arriva con le PARTI 7/10); il testo degli articoli viene dalla pagina originale solo se il sito lo consente (vedi «Testo dell'articolo»); non provato su pagine reali della BBC 中文 (host non raggiungibile dalla sandbox di sviluppo);
 le fonti in cinese tradizionale sono segnalate (l'app legge solo il semplificato); il feed BBC «simp» restituisce tradizionale.
+
+## Pin: salvare una card in una cartella (2026-12-12)
+
+Tre modi equivalenti per aprire il foglio «Salva in una cartella» (`src/feed/pin-sheet.js`):
+pressione lunga sulla card (500 ms, tolleranza 10 px, `src/feed/longpress.js`; il tocco successivo non apre la card), pulsante cartella visibile su ogni card
+(`aria-label` «Salva «titolo» in una cartella», alternativa per tastiera e lettore di schermo) e menu contestuale (tasto Menu, Maiusc+F10, tasto destro).
+Il foglio elenca le cartelle con il numero di pin, segna «Già qui» dove il contenuto è presente, ha «+ Crea cartella»; Esc chiude (prima il modulo), il focus resta nel foglio
+e torna sulla card. Esito annunciato in una regione `aria-live` e con toast; la card mostra «In n cartelle». Dettagli dei dati in `docs/library.md`.

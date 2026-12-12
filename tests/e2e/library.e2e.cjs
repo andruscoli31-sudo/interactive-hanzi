@@ -284,10 +284,17 @@ const lib = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ih.li
       await page.fill('#library-app input[type=text]', 'Cina');
       await page.selectOption('#library-app form select', { label: 'Viaggi' });
       await page.click('#library-app form [type=submit]');
+      // Griglia: solo il livello principale; la sottocartella «Cina» si apre dentro «Viaggi».
       const names = await page
-        .locator('[data-testid=folder-list] .lib-folder button')
+        .locator('[data-testid=folder-list] .pin-folder-name')
         .allInnerTexts();
-      assert.deepEqual(names, ['Banca', 'Viaggi', 'Cina']);
+      assert.deepEqual(names, ['Banca', 'Viaggi']);
+      await page.getByRole('button', { name: /^Viaggi/ }).click();
+      assert.deepEqual(
+        await page.locator('[data-testid=subfolders] .pin-folder-name').allInnerTexts(),
+        ['Cina'],
+      );
+      await page.getByRole('button', { name: /Tutte le cartelle/ }).click();
     });
     await test('aggiungere una parola salvata a una cartella, spostarla e rinominare', async () => {
       await tab(page, 'Salvati').click();
@@ -295,7 +302,7 @@ const lib = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ih.li
       await row.locator('select').selectOption({ label: 'Banca' });
       assert.match(await page.locator('.lib-live').innerText(), /Aggiunto a «Banca»/);
       await tab(page, 'Cartelle').click();
-      await page.getByRole('button', { name: /Apri la cartella Banca, 1 elementi/ }).click();
+      await page.getByRole('button', { name: /^Banca 0 pin · 1 parola/ }).click();
       assert.equal(await page.locator('[data-testid=folder-items] .lib-card').count(), 1);
       await page
         .locator('[data-testid=folder-items] select')
@@ -309,7 +316,7 @@ const lib = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ih.li
     });
     await test('spostare una cartella dentro una sua sottocartella è impossibile', async () => {
       await page.getByRole('button', { name: /Tutte le cartelle/ }).click();
-      await page.getByRole('button', { name: /Apri la cartella Viaggi,/ }).click();
+      await page.getByRole('button', { name: /^Viaggi/ }).click();
       const options = await page
         .locator('#library-app select')
         .first()
@@ -321,7 +328,7 @@ const lib = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ih.li
       await page.getByRole('button', { name: 'Elimina cartella' }).click();
       await page.getByRole('button', { name: /Conferma: elimina la cartella/ }).click();
       const names = await page
-        .locator('[data-testid=folder-list] .lib-folder button')
+        .locator('[data-testid=folder-list] .pin-folder-name')
         .allInnerTexts();
       assert.deepEqual(names.sort(), ['Banche e posta', 'Cina'].sort());
       const l = await lib(page);
