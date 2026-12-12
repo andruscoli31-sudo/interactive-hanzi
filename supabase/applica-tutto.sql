@@ -355,5 +355,14 @@ create unique index saves_sentence_uq on public.saves (
   sentence
 ) where kind = 'sentence' and deleted_at is null;
 
+-- ===== 20261212000006_occurrences_dedup_segment_ref.sql =====
+-- Migrazione 6: l'indice di deduplicazione delle occorrenze usa segment_ref (testo), come l'archivio locale.
+drop index if exists public.occurrences_dedup_uq;
+create unique index occurrences_dedup_uq on public.occurrences (
+  user_id, lexical_item_id, content_id,
+  coalesce(segment_ref, ''),
+  coalesce(timestamp_ms, -1)
+) where deleted_at is null;
+
 commit;
 notify pgrst, 'reload schema';

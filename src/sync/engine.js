@@ -56,7 +56,7 @@ export function naturalKey(table, r) {
       return k ? `k|${k}` : null;
     }
     case 'occurrences':
-      return `${r.lexical_item_id}|${r.content_id}|${r.timestamp_ms ?? -1}`;
+      return `${r.lexical_item_id}|${r.content_id}|${r.segment_ref ?? ''}|${r.timestamp_ms ?? -1}`;
     case 'saves':
       return r.kind === 'word'
         ? `w|${r.lexical_item_id}`
