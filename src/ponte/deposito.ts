@@ -107,7 +107,10 @@ export class Ponte {
     esito: EsitoArrivo,
     lemmaId: string | null,
   ): Promise<void> {
-    const il = new Date().toISOString();
+    // Sempre dopo le risposte già date agli stessi arrivi, anche con l'orologio fermo o tornato indietro.
+    const prima = await this.db.ricevute.where('arrivoId').anyOf(arrivoIds).toArray();
+    const ultima = Math.max(0, ...prima.map((r) => Date.parse(r.il)));
+    const il = new Date(Math.max(Date.now(), ultima + 1)).toISOString();
     await this.db.ricevute.bulkAdd(
       arrivoIds.map((arrivoId) => ({
         id: nuovoId(),

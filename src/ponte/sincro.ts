@@ -19,13 +19,28 @@ export interface RigaLocale {
   dati: unknown;
   /** Data di modifica scritta nella riga, se c'è. */
   aggiornato?: string;
+  /** La riga non cambia mai dopo la creazione: se è già nota non si ricontrolla. */
+  fissa?: boolean;
+}
+export interface Chiave {
+  tabella: string;
+  id: string;
 }
 /** Come il motore legge e scrive i dati di un'app. */
 export interface Porta {
   app: string;
-  leggi(): Promise<RigaLocale[]>;
+  /**
+   * Tutte le righe, oppure soltanto quelle indicate. `nota` dice se una riga è già sul server: di quelle fisse
+   * basta la chiave, senza rileggerne i dati.
+   */
+  leggi(
+    solo?: readonly Chiave[],
+    nota?: (tabella: string, id: string) => boolean,
+  ): Promise<RigaLocale[]>;
   /** Applica in una sola transazione le righe arrivate; può fonderle a modo suo. */
   applica(righe: RigaRemota[]): Promise<void>;
+  /** Dopo l'ultimo blocco scaricato e prima dell'invio: sistema doppioni e storie intrecciate. */
+  fine?(): Promise<void>;
 }
 export interface Remoto {
   utente(): Promise<string | null>;
@@ -85,6 +100,8 @@ export interface EsitoSincro {
   inviate: number;
 }
 const BLOCCO = 400;
+/** Millisecondi di lavoro di fila prima di lasciare il passo ai tocchi. */
+const RESPIRO = 8;
 const chiave = (t: string, id: string) => `${t}\u0000${id}`;
 
 export class MotoreSincro {
@@ -146,6 +163,8 @@ export class MotoreSincro {
       await this.segna('cursore', cursore);
       if (righe.length < BLOCCO) break;
     }
+    // Si ripete a ogni giro: se il precedente si è interrotto a metà, qui si finisce il lavoro.
+    await this.porta.fine?.();
 
     const modifiche = await this.modifiche(eliminaTutto);
     for (let i = 0; i < modifiche.length; i += BLOCCO) {
@@ -168,17 +187,27 @@ export class MotoreSincro {
   }
 
   /** Righe locali cambiate, nuove o eliminate dall'ultimo giro. */
-  async modifiche(eliminaTutto = false): Promise<RigaRemota[]> {
-    const note = new Map((await this.db.impronte.toArray()).map((x) => [x.k, x]));
-    const locali = await this.porta.leggi();
+  async modifiche(eliminaTutto = false, solo?: readonly Chiave[]): Promise<RigaRemota[]> {
+    const impronte = solo
+      ? (await this.db.impronte.bulkGet(solo.map((r) => chiave(r.tabella, r.id)))).filter(
+          (x): x is Impronta => !!x,
+        )
+      : await this.db.impronte.toArray();
+    const note = new Map(impronte.map((x) => [x.k, x]));
+    const locali = await this.porta.leggi(solo, (t, id) => !!note.get(chiave(t, id))?.h);
     const ora = this.ora().toISOString();
     const out: RigaRemota[] = [];
     const viste = new Set<string>();
+    let inizio = performance.now();
     for (const r of locali) {
+      if (performance.now() - inizio > RESPIRO) {
+        await new Promise((ok) => setTimeout(ok));
+        inizio = performance.now();
+      }
       const k = chiave(r.tabella, r.id);
       viste.add(k);
       const n = note.get(k);
-      if (n && n.h === impronta(r.dati)) continue;
+      if (n && ((r.fissa && n.h !== '') || n.h === impronta(r.dati))) continue;
       // Riga mai vista: vale la sua data (o la più vecchia possibile); riga cambiata: vale adesso.
       const suo =
         r.aggiornato && !Number.isNaN(Date.parse(r.aggiornato))
@@ -222,10 +251,14 @@ export class MotoreSincro {
 
   /** Applica le righe del server, tranne quelle che qui sono state modificate più di recente. */
   private async fondi(righe: RigaRemota[]): Promise<number> {
-    const mie = new Map((await this.modifiche(true)).map((r) => [chiave(r.tabella, r.id), r]));
-    const daApplicare = righe.filter((r) => {
+    const mie = new Map(
+      (await this.modifiche(true, righe)).map((r) => [chiave(r.tabella, r.id), r]),
+    );
+    const note = await this.db.impronte.bulkGet(righe.map((r) => chiave(r.tabella, r.id)));
+    const daApplicare = righe.filter((r, i) => {
       const mia = mie.get(chiave(r.tabella, r.id));
-      if (!mia) return true;
+      // Identica a quella che c'è già (di solito l'ha mandata questo dispositivo): niente da riscrivere.
+      if (!mia) return note[i]?.h !== (r.eliminato ? '' : impronta(r.dati));
       if (canonico(mia.dati) === canonico(r.dati) && mia.eliminato === r.eliminato) return true;
       return Date.parse(r.aggiornato) >= Date.parse(mia.aggiornato);
     });
@@ -244,10 +277,16 @@ export function portaDexie(
 ): Porta {
   return {
     app,
-    async leggi() {
+    async leggi(solo) {
       const out: RigaLocale[] = [];
       for (const [t, o] of Object.entries(tabelle)) {
-        for (const r of (await db.table(t).toArray()) as Record<string, unknown>[]) {
+        const righe = (
+          solo
+            ? await db.table(t).bulkGet(solo.filter((x) => x.tabella === t).map((x) => x.id))
+            : await db.table(t).toArray()
+        ) as (Record<string, unknown> | undefined)[];
+        for (const r of righe) {
+          if (!r) continue;
           out.push({
             tabella: t,
             id: String(r[o.chiave ?? 'id']),

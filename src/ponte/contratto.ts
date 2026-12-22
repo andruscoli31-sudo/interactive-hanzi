@@ -88,6 +88,8 @@ export interface Vetrina {
   voci: {
     id: string;
     titolo: string;
+    /** Facoltativo: i testi scritti da una versione precedente non l'hanno. */
+    pinyin?: string;
     editore: string;
     tipo: string;
     img: string | null;
