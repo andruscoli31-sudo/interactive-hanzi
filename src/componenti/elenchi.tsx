@@ -3,11 +3,10 @@ import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { Contenuto } from '../dati/tipi';
-import { nudo } from '../dati/azioni';
 import { crea, useComuni } from '../dati/stato';
 import { nomeLivello } from '../core/livello';
 import { orario } from '../core/sottotitoli';
-import { Foto, Titolo, nomeTipo } from './base';
+import { Foto, Titolo } from './base';
 
 /** Contenuto di cui si sta scegliendo la raccolta. */
 export const daRaccogliere = crea<Contenuto | null>(null);
@@ -17,11 +16,14 @@ export function VaiA({
   className,
   children,
   punto,
+  nome,
 }: {
   c: Contenuto;
   className?: string;
   children: ReactNode;
   punto?: { ms?: number; riga?: number };
+  /** Nome letto dallo schermo, se il testo visibile non basta. */
+  nome?: string;
 }) {
   const t = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lungo = useRef(false);
@@ -35,7 +37,7 @@ export function VaiA({
       to={`/leggi/${encodeURIComponent(c.id)}${q.size ? `?${q}` : ''}`}
       state={{ da: l.pathname + l.search }}
       className={className}
-      aria-label={`${nudo(c.titolo)}, ${nomeTipo(c)}, ${c.editore}`}
+      aria-label={nome}
       onPointerDown={() => {
         lungo.current = false;
         t.current = setTimeout(() => {

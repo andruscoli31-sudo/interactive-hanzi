@@ -256,7 +256,7 @@ function Leggio({
             className="tondo"
             aria-pressed={comuni.pinyin}
             onClick={() => cambiaComuni({ pinyin: !comuni.pinyin })}
-            aria-label="Pinyin"
+            aria-label="pīn, pinyin"
           >
             <span className="sigla">pīn</span>
           </button>
@@ -358,7 +358,7 @@ function Leggio({
                       onClick={() => (successo('riproduci'), P.vaiRiga(k, true))}
                       aria-label={
                         r.da !== undefined
-                          ? `Riproduci da ${orario(r.da)}`
+                          ? `${orario(r.da)}, riproduci da qui`
                           : `Leggi da qui, riga ${k + 1}`
                       }
                     >
@@ -683,7 +683,11 @@ function Comandi({
         </div>
       )}
       <div className="riga">
-        <button className="tondo" onClick={velocita} aria-label={`Velocità ${s.velocita}`}>
+        <button
+          className="tondo"
+          onClick={velocita}
+          aria-label={`Velocità ${String(s.velocita).replace('.', ',')}×`}
+        >
           <span className="sigla">{String(s.velocita).replace('.', ',')}×</span>
         </button>
         <button

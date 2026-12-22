@@ -24,14 +24,14 @@ export async function cercaYoutube(q: string): Promise<Contenuto[]> {
     const b = (await r.json().catch(() => null)) as {
       ok?: boolean;
       error?: string;
-      items?: Trovato[];
+      results?: Trovato[];
       message?: string;
     } | null;
     if (r.status === 404 || b?.error === 'not_configured')
       throw new RicercaSpenta('La ricerca su YouTube non è ancora attiva.');
-    if (!b?.ok || !b.items)
+    if (!b?.ok || !b.results)
       throw new Error(b?.message ?? 'YouTube non ha risposto: riprova tra poco.');
-    voci = b.items;
+    voci = b.results;
     sessionStorage.setItem(chiave, JSON.stringify(voci));
   }
   return Promise.all(

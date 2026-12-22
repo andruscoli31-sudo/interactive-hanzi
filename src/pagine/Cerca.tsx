@@ -91,6 +91,11 @@ export function Cerca() {
           del dizionario sono in inglese; le tue schede di Studio si trovano anche in italiano.
         </p>
       )}
+      {t && t === d && !lemmi.length && !voci.length && !contenuti.length && (
+        <p className="blocco">
+          Non trovo «{t}» né nel dizionario né tra i contenuti. Prova con meno lettere, o in cinese.
+        </p>
+      )}
       {t && lemmi.length > 0 && (
         <section className="blocco">
           <h2>In Hanzi Studio</h2>

@@ -1463,7 +1463,12 @@ details.gruppo > div {
 }
 .passo.in-alto {
   bottom: auto;
-  top: calc(env(safe-area-inset-top, 0px) + 4rem);
+  top: calc(env(safe-area-inset-top, 0px) + 0.6rem);
+  z-index: 55;
+}
+/* Durante il percorso il foglio lascia spazio al consiglio, che resta sopra. */
+#root:has(.passo.in-alto) .foglio {
+  max-height: 66dvh;
 }
 .leggenda {
   display: grid;

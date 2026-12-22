@@ -1,36 +1,42 @@
-name: Test e deploy su GitHub Pages
+# Pubblica l'app su GitHub Pages a ogni modifica di main e ogni 4 ore, con i contenuti nuovi delle fonti.
+name: Pubblica
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 */4 * * *'
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
-  test:
+  pubblica:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.pagine.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npm run lint
-      - run: npm test
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir dist && node scripts/build-precache.mjs && cp -r index.html manifest.webmanifest sw.js precache-manifest.json src icons demo dist/ && mkdir dist/styleguide && cp design/* dist/styleguide/
+      - run: npm run verifica
+      # Se le fonti non rispondono si pubblica con i contenuti dell'ultima volta.
+      - run: npm run catalogo
+      - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
-      - id: deployment
+      - id: pagine
         uses: actions/deploy-pages@v4
+      # GitHub spegne le esecuzioni programmate dopo 60 giorni senza modifiche: questa chiamata le tiene accese.
+      - if: github.event_name == 'schedule'
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/enable"
+        env: { GH_TOKEN: '${{ github.token }}' }

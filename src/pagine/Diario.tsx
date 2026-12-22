@@ -184,16 +184,14 @@ export function Diario() {
               <button
                 className="btn testo"
                 onClick={() =>
-                  void db.note
-                    .delete(n.id)
-                    .then(
-                      () =>
-                        avvisa('Appunto tolto', {
-                          nome: 'Annulla',
-                          fai: () => void db.note.put(n),
-                        }),
-                      errore,
-                    )
+                  void db.note.delete(n.id).then(
+                    () =>
+                      avvisa('Appunto tolto', {
+                        nome: 'Annulla',
+                        fai: () => void db.note.put(n),
+                      }),
+                    errore,
+                  )
                 }
               >
                 Togli

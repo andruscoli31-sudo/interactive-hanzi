@@ -133,32 +133,6 @@
       "max": 6
     },
     {
-      "id": "yt-duchinese",
-      "nome": "Du Chinese",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCwZq7MvS8QpvbGfuh7Ifcbw",
-      "sito": "https://www.youtube.com/channel/UCwZq7MvS8QpvbGfuh7Ifcbw",
-      "editore": "Du Chinese",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-xiaoguachinese",
-      "nome": "Xiaogua Chinese",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCc-YIMz_tv1K_FKE4noY_Cw",
-      "sito": "https://www.youtube.com/channel/UCc-YIMz_tv1K_FKE4noY_Cw",
-      "editore": "Xiaogua Chinese",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-chinahistorytalks",
       "nome": "CCTV百家讲坛 Lecture Room",
       "tipo": "video",
@@ -259,19 +233,6 @@
       "editore": "Mandarin Click",
       "paese": "CN",
       "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-chinesezerotohero",
-      "nome": "Chinese Zero to Hero",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCQ3IlLg5VGeydxtswBoyt6A",
-      "sito": "https://www.youtube.com/channel/UCQ3IlLg5VGeydxtswBoyt6A",
-      "editore": "Chinese Zero to Hero",
-      "paese": "CN",
-      "livello": "A1–C1",
       "studenti": true,
       "max": 6
     },
@@ -419,19 +380,6 @@
       "max": 6
     },
     {
-      "id": "yt-chinesewithjessie",
-      "nome": "Chinese with Jessie",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCI_EXjUIOC1caoKECKrOT7Q",
-      "sito": "https://www.youtube.com/channel/UCI_EXjUIOC1caoKECKrOT7Q",
-      "editore": "Chinese with Jessie",
-      "paese": "CN",
-      "livello": "A1–A2",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-chinese9339",
       "nome": "Speak Chinese with Da Peng 大鹏说中文",
       "tipo": "video",
@@ -458,19 +406,6 @@
       "max": 6
     },
     {
-      "id": "yt-comprehensiblechinese",
-      "nome": "Tingting Comprehensible Chinese",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsl1lX__xQ2IGf8c9r6xH8A",
-      "sito": "https://www.youtube.com/channel/UCsl1lX__xQ2IGf8c9r6xH8A",
-      "editore": "Tingting Comprehensible Chinese",
-      "paese": "CN",
-      "livello": "A1–A2",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-mediastorm6801",
       "nome": "影视飓风 MediaStorm",
       "tipo": "video",
@@ -493,45 +428,6 @@
       "editore": "滇西小哥 Dianxi Xiaoge",
       "paese": "CN",
       "livello": "B1–C1",
-      "studenti": false,
-      "max": 6
-    },
-    {
-      "id": "yt-lazy-chinese",
-      "nome": "Lazy Chinese",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCjSFDgRCzh_1ZPhxChVgK7Q",
-      "sito": "https://www.youtube.com/channel/UCjSFDgRCzh_1ZPhxChVgK7Q",
-      "editore": "Lazy Chinese",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-easymandarin",
-      "nome": "Easy Mandarin",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCw837dYLZNGdhk5G5zjySIg",
-      "sito": "https://www.youtube.com/channel/UCw837dYLZNGdhk5G5zjySIg",
-      "editore": "Easy Mandarin",
-      "paese": "CN",
-      "livello": "B1–C1",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-blondieinchina",
-      "nome": "Blondie in China",
-      "tipo": "video",
-      "tema": "viaggi",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCISrVZmDM4x-Rq9mmNUw7Zw",
-      "sito": "https://www.youtube.com/channel/UCISrVZmDM4x-Rq9mmNUw7Zw",
-      "editore": "Blondie in China",
-      "paese": "Global",
-      "livello": "A1–B1",
       "studenti": false,
       "max": 6
     },
@@ -627,19 +523,6 @@
       "max": 6
     },
     {
-      "id": "yt-mandarincorner2",
-      "nome": "Mandarin Corner",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC2fAiRQHRQT9aj9P_ijYeow",
-      "sito": "https://www.youtube.com/channel/UC2fAiRQHRQT9aj9P_ijYeow",
-      "editore": "Mandarin Corner",
-      "paese": "CN",
-      "livello": "A1–C1",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-chinesemandarincherry",
       "nome": "Chinese Mandarin Cherry",
       "tipo": "video",
@@ -647,19 +530,6 @@
       "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCN9Otl_f67SWjW5S_YLcSXg",
       "sito": "https://www.youtube.com/channel/UCN9Otl_f67SWjW5S_YLcSXg",
       "editore": "Chinese Mandarin Cherry",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-blablachinese7526",
-      "nome": "BlaBla Chinese",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC9cxiLPlL29mxFHgQegTlPQ",
-      "sito": "https://www.youtube.com/channel/UC9cxiLPlL29mxFHgQegTlPQ",
-      "editore": "BlaBla Chinese",
       "paese": "CN",
       "livello": "A1–B1",
       "studenti": true,
@@ -679,32 +549,6 @@
       "max": 6
     },
     {
-      "id": "yt-cantotomando",
-      "nome": "Canto to Mando",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCR89oo3MbaDC0yrr6LJZgzA",
-      "sito": "https://www.youtube.com/channel/UCR89oo3MbaDC0yrr6LJZgzA",
-      "editore": "Canto to Mando",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-chinesepodtv",
-      "nome": "ChinesePod",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCRY8eBLd9tPFw5-JY7S7O8Q",
-      "sito": "https://www.youtube.com/channel/UCRY8eBLd9tPFw5-JY7S7O8Q",
-      "editore": "ChinesePod",
-      "paese": "CN",
-      "livello": "A1–C1",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-dashumandarin",
       "nome": "Dashu Mandarin 大叔中文",
       "tipo": "video",
@@ -714,19 +558,6 @@
       "editore": "Dashu Mandarin 大叔中文",
       "paese": "CN",
       "livello": "B1–C1",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-hackingchinese",
-      "nome": "Hacking Chinese",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCvBmje-WnV2so3SG7F-axHw",
-      "sito": "https://www.youtube.com/channel/UCvBmje-WnV2so3SG7F-axHw",
-      "editore": "Hacking Chinese",
-      "paese": "CN",
-      "livello": "A1–C1",
       "studenti": true,
       "max": 6
     },
@@ -744,32 +575,6 @@
       "max": 6
     },
     {
-      "id": "yt-mandarinblueprint",
-      "nome": "Mandarin Blueprint",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCc5ueW8aqO73Q6MevB8L5PA",
-      "sito": "https://www.youtube.com/channel/UCc5ueW8aqO73Q6MevB8L5PA",
-      "editore": "Mandarin Blueprint",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-mandarinmonkey",
-      "nome": "Mandarin Monkey",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC74G8nF0GZncPg_vv8cSXkQ",
-      "sito": "https://www.youtube.com/channel/UC74G8nF0GZncPg_vv8cSXkQ",
-      "editore": "Mandarin Monkey",
-      "paese": "TW",
-      "livello": "B1–B2",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-skritterhq",
       "nome": "Skritter",
       "tipo": "video",
@@ -779,32 +584,6 @@
       "editore": "Skritter",
       "paese": "CN",
       "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-unconventionalchinese",
-      "nome": "Unconventional Chinese",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCxqLWT3swHvP9_4bv7Qssxw",
-      "sito": "https://www.youtube.com/channel/UCxqLWT3swHvP9_4bv7Qssxw",
-      "editore": "Unconventional Chinese",
-      "paese": "CN",
-      "livello": "B1–B2",
-      "studenti": true,
-      "max": 6
-    },
-    {
-      "id": "yt-willhartmandarin",
-      "nome": "Will Hart 何威",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC7LmgMa8XhIusF7RI7YI_KQ",
-      "sito": "https://www.youtube.com/channel/UC7LmgMa8XhIusF7RI7YI_KQ",
-      "editore": "Will Hart 何威",
-      "paese": "CN",
-      "livello": "B1–C1",
       "studenti": true,
       "max": 6
     },
@@ -882,19 +661,6 @@
       "sito": "https://www.youtube.com/channel/UCg0NEYEic019u0gp5UwRFmQ",
       "editore": "RFI 华语",
       "paese": "Global",
-      "livello": "B2–C1",
-      "studenti": false,
-      "max": 6
-    },
-    {
-      "id": "yt-taiwanplusnews",
-      "nome": "TaiwanPlus News",
-      "tipo": "video",
-      "tema": "notizie",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCCJBSLNtozkO-NqjpPZujiQ",
-      "sito": "https://www.youtube.com/channel/UCCJBSLNtozkO-NqjpPZujiQ",
-      "editore": "TaiwanPlus News",
-      "paese": "TW",
       "livello": "B2–C1",
       "studenti": false,
       "max": 6
@@ -1089,19 +855,6 @@
       "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCPwxSX0DYDMQxCvgfeVDv_g",
       "sito": "https://www.youtube.com/channel/UCPwxSX0DYDMQxCvgfeVDv_g",
       "editore": "蔡阿嘎",
-      "paese": "TW",
-      "livello": "B2–C1",
-      "studenti": false,
-      "max": 6
-    },
-    {
-      "id": "yt-thisgroupofpeople",
-      "nome": "這群人 TGOP",
-      "tipo": "video",
-      "tema": "commedia",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC6FcYHEm7SO1jpu5TKjNXEA",
-      "sito": "https://www.youtube.com/channel/UC6FcYHEm7SO1jpu5TKjNXEA",
-      "editore": "這群人 TGOP",
       "paese": "TW",
       "livello": "B2–C1",
       "studenti": false,
@@ -1576,19 +1329,6 @@
       "max": 6
     },
     {
-      "id": "yt-everydaychinese",
-      "nome": "Everyday Chinese",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCSXriUqkzZmAQklQ0N9XFVw",
-      "sito": "https://www.youtube.com/channel/UCSXriUqkzZmAQklQ0N9XFVw",
-      "editore": "Everyday Chinese",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-learnchineseonline",
       "nome": "Learn Chinese Online",
       "tipo": "video",
@@ -1745,19 +1485,6 @@
       "max": 6
     },
     {
-      "id": "yt-crazielaoshi",
-      "nome": "Crazie Laoshi",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCpsy7Un_RbnwPOcPhUMUt4g",
-      "sito": "https://www.youtube.com/channel/UCpsy7Un_RbnwPOcPhUMUt4g",
-      "editore": "Crazie Laoshi",
-      "paese": "CN",
-      "livello": "A1–A2",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-yixi2028",
       "nome": "一席 YiXi",
       "tipo": "video",
@@ -1784,19 +1511,6 @@
       "max": 6
     },
     {
-      "id": "yt-mandarincompanion",
-      "nome": "Mandarin Companion",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCEMjz6grJabXyE_bBv-TuGw",
-      "sito": "https://www.youtube.com/channel/UCEMjz6grJabXyE_bBv-TuGw",
-      "editore": "Mandarin Companion",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-yoyochinese",
       "nome": "Yoyo Chinese",
       "tipo": "video",
@@ -1820,19 +1534,6 @@
       "paese": "CN",
       "livello": "B1–C1",
       "studenti": false,
-      "max": 6
-    },
-    {
-      "id": "yt-ltlchinese",
-      "nome": "Chinese with LTL",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC-phspvnr3ohyDieHzjWfvQ",
-      "sito": "https://www.youtube.com/channel/UC-phspvnr3ohyDieHzjWfvQ",
-      "editore": "Chinese with LTL",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
       "max": 6
     },
     {
@@ -1992,19 +1693,6 @@
       "max": 6
     },
     {
-      "id": "yt-mandarincorner",
-      "nome": "Mandarin Corner (Main)",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC3B-DH5W60TfVs1AKw_P1kw",
-      "sito": "https://www.youtube.com/channel/UC3B-DH5W60TfVs1AKw_P1kw",
-      "editore": "Mandarin Corner (Main)",
-      "paese": "CN",
-      "livello": "A1–C1",
-      "studenti": true,
-      "max": 6
-    },
-    {
       "id": "yt-sheephoho",
       "nome": "绵羊料理 MianYang LiaoLi",
       "tipo": "video",
@@ -2041,19 +1729,6 @@
       "paese": "CN",
       "livello": "A1–B1",
       "studenti": false,
-      "max": 6
-    },
-    {
-      "id": "yt-thatsmandarin",
-      "nome": "That's Mandarin",
-      "tipo": "video",
-      "tema": "impara",
-      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCFCnsesKQqyQEeuoeRso7gg",
-      "sito": "https://www.youtube.com/channel/UCFCnsesKQqyQEeuoeRso7gg",
-      "editore": "That's Mandarin",
-      "paese": "CN",
-      "livello": "A1–B1",
-      "studenti": true,
       "max": 6
     },
     {
@@ -2149,48 +1824,6 @@
       "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/b9/35/37/b9353735-2dca-b032-c3c8-c5d58c5c8fd0/mza_14525636893400573869.jpg/600x600bb.jpg"
     },
     {
-      "id": "pod-chineseclass101-podcast",
-      "nome": "ChineseClass101 Podcast",
-      "tipo": "podcast",
-      "tema": "impara",
-      "feed": "https://www.chineseclass101.com/wp-feed-audio-video.php",
-      "sito": "https://podcasts.apple.com/podcast/id317130752",
-      "editore": "ChineseClass101 Podcast",
-      "paese": "CN",
-      "livello": "A1–A2",
-      "studenti": true,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/14/08/78/1408787b-4841-6003-ec68-f4d0a3a624b1/mza_899279384578965985.jpg/600x600bb.jpg"
-    },
-    {
-      "id": "pod-chinesepod-beginner",
-      "nome": "ChinesePod - Beginner",
-      "tipo": "podcast",
-      "tema": "impara",
-      "feed": "https://anchor.fm/s/109bf914/podcast/rss",
-      "sito": "https://podcasts.apple.com/podcast/id1489328856",
-      "editore": "ChinesePod - Beginner",
-      "paese": "CN",
-      "livello": "A1–A2",
-      "studenti": true,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/51/52/af/5152affe-7fd1-4937-6a8b-5fdc9861f116/mza_5926757141302167004.jpg/600x600bb.jpg"
-    },
-    {
-      "id": "pod-chinesepod-intermediate",
-      "nome": "ChinesePod - Intermediate",
-      "tipo": "podcast",
-      "tema": "impara",
-      "feed": "https://anchor.fm/s/317bc3a8/podcast/rss",
-      "sito": "https://podcasts.apple.com/podcast/id1529834171",
-      "editore": "ChinesePod - Intermediate",
-      "paese": "CN",
-      "livello": "B1–B2",
-      "studenti": true,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/61/94/19/61941919-19f3-0265-1351-4e1d736ca131/mza_14358318248869581979.jpg/600x600bb.jpg"
-    },
-    {
       "id": "pod-cozy-mandarin",
       "nome": "Cozy Mandarin",
       "tipo": "podcast",
@@ -2203,20 +1836,6 @@
       "studenti": true,
       "max": 5,
       "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/8b/5f/a9/8b5fa9ac-a2cd-6833-6dbb-c3eb5b3f42c3/mza_17028861745693539845.jpg/600x600bb.jpg"
-    },
-    {
-      "id": "pod-dashu-mandarin-podcast",
-      "nome": "Dashu Mandarin Podcast",
-      "tipo": "podcast",
-      "tema": "impara",
-      "feed": "https://anchor.fm/s/88ca316c/podcast/rss",
-      "sito": "https://podcasts.apple.com/podcast/id1614411825",
-      "editore": "Dashu Mandarin Podcast",
-      "paese": "CN",
-      "livello": "B1–C1",
-      "studenti": true,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/ee/ab/78/eeab78e0-92ef-3b0e-49d3-0a4f83805d09/mza_4798560325187208688.jpg/600x600bb.jpg"
     },
     {
       "id": "pod-easy-mandarin-news",
@@ -2259,20 +1878,6 @@
       "studenti": true,
       "max": 5,
       "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts124/v4/4d/1c/f9/4d1cf93a-4748-bd5b-eb6b-45cee4f56e7b/mza_12069485076955438993.jpg/600x600bb.jpg"
-    },
-    {
-      "id": "pod-i-m-learning-mandarin",
-      "nome": "I'm Learning Mandarin",
-      "tipo": "podcast",
-      "tema": "impara",
-      "feed": "https://anchor.fm/s/647cc43c/podcast/rss",
-      "sito": "https://podcasts.apple.com/podcast/id1581738411",
-      "editore": "I'm Learning Mandarin",
-      "paese": "CN",
-      "livello": "A1–C1",
-      "studenti": true,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/49/40/09/49400939-7a48-b9c6-3997-ed8ed2e2994b/mza_14339012555053594060.jpg/600x600bb.jpg"
     },
     {
       "id": "pod-lazy-chinese-podcast",
@@ -2443,20 +2048,6 @@
       "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/8f/95/6c/8f956cfd-d4f4-1cfa-bf97-8c38b480297b/mza_18249530676929980802.jpg/600x600bb.jpg"
     },
     {
-      "id": "pod-melnyks-chinese",
-      "nome": "Melnyks Chinese",
-      "tipo": "podcast",
-      "tema": "impara",
-      "feed": "https://www.melnyks.com/feed/podcast/",
-      "sito": "https://podcasts.apple.com/podcast/id119843495",
-      "editore": "Melnyks Chinese",
-      "paese": "CN",
-      "livello": "A1–A2",
-      "studenti": true,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/f1/89/77/f189778f-88be-ba30-ee33-30b4fef876af/mza_941260229949329506.png/600x600bb.jpg"
-    },
-    {
       "id": "pod-moonlight-mandarin",
       "nome": "Moonlight Mandarin",
       "tipo": "podcast",
@@ -2553,20 +2144,6 @@
       "studenti": true,
       "max": 5,
       "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/cb/55/87/cb5587e8-a648-9451-032a-841f83f92559/mza_11875489314234051938.jpg/600x600bb.jpg"
-    },
-    {
-      "id": "pod-you-can-learn-chinese",
-      "nome": "You Can Learn Chinese",
-      "tipo": "podcast",
-      "tema": "impara",
-      "feed": "https://anchor.fm/s/f047cea8/podcast/rss",
-      "sito": "https://podcasts.apple.com/podcast/id1451549039",
-      "editore": "You Can Learn Chinese",
-      "paese": "CN",
-      "livello": "A1–C1",
-      "studenti": true,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/af/30/e2/af30e256-f42f-098b-c76c-d0122a0122f2/mza_5145035581046964581.jpeg/600x600bb.jpg"
     },
     {
       "id": "pod-yoyo-mo-slow-chinese",
@@ -2723,20 +2300,6 @@
       "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/6e/d0/de/6ed0dedb-d782-a562-e40b-043ce20441d3/mza_5066303992234991879.jpeg/600x600bb.jpg"
     },
     {
-      "id": "pod-theweirdo",
-      "nome": "不合时宜 TheWeirdo",
-      "tipo": "podcast",
-      "tema": "vita",
-      "feed": "https://feed.xyzfm.space/ww7cqnybekty",
-      "sito": "https://podcasts.apple.com/podcast/id1487143507",
-      "editore": "不合时宜 TheWeirdo",
-      "paese": "CN",
-      "livello": "B2–C1",
-      "studenti": false,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts114/v4/12/9b/31/129b31cc-166a-1799-7085-9e1f0fe5c215/mza_4089001267238303775.png/600x600bb.jpg"
-    },
-    {
       "id": "pod-1625856906",
       "nome": "不明白播客",
       "tipo": "podcast",
@@ -2763,20 +2326,6 @@
       "studenti": false,
       "max": 5,
       "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/77/78/92/77789215-5d34-7ab7-c5a7-10c98272e7b6/mza_4912387649739782493.jpeg/600x600bb.jpg"
-    },
-    {
-      "id": "pod-1493417568",
-      "nome": "井户端会议",
-      "tipo": "podcast",
-      "tema": "vita",
-      "feed": "https://feed.xyzfm.space/68acw4ke4frl",
-      "sito": "https://podcasts.apple.com/podcast/id1493417568",
-      "editore": "井户端会议",
-      "paese": "CN",
-      "livello": "B2–C1",
-      "studenti": false,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/39/8c/8b/398c8b3d-0852-7406-bc3a-cf2f2cb98072/mza_9566519173523636264.jpg/600x600bb.jpg"
     },
     {
       "id": "pod-morning-taiwan-glocal-news",
@@ -2961,20 +2510,6 @@
       "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/89/4f/09/894f095e-f5e2-e25a-3d96-63b93824a89a/mza_2142082596257955114.jpeg/600x600bb.jpg"
     },
     {
-      "id": "pod-1493503146",
-      "nome": "忽左忽右",
-      "tipo": "podcast",
-      "tema": "storia",
-      "feed": "https://feed.xyzfm.space/cv4bkgpuglwp",
-      "sito": "https://podcasts.apple.com/podcast/id1493503146",
-      "editore": "忽左忽右",
-      "paese": "CN",
-      "livello": "B2–C1",
-      "studenti": false,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/57/ff/ae/57ffae55-7f91-adfe-b34b-e5621f6a4f75/mza_14365442965271077171.png/600x600bb.jpg"
-    },
-    {
       "id": "pod-one-call-away",
       "nome": "打个电话给你 One Call Away",
       "tipo": "podcast",
@@ -3071,20 +2606,6 @@
       "studenti": false,
       "max": 5,
       "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/da/78/b5/da78b512-2cc8-b1c4-72d5-bd662eee56eb/mza_11522024847893340272.jpg/600x600bb.jpg"
-    },
-    {
-      "id": "pod-1559695855",
-      "nome": "知行小酒馆",
-      "tipo": "podcast",
-      "tema": "vita",
-      "feed": "https://feed.xyzfm.space/j8yp8gxkmgqr",
-      "sito": "https://podcasts.apple.com/podcast/id1559695855",
-      "editore": "知行小酒馆",
-      "paese": "CN",
-      "livello": "B2–C1",
-      "studenti": false,
-      "max": 5,
-      "immagine": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/b3/96/fc/b396fcc5-6e2b-d34e-8d3d-c849c43b6215/mza_4090324763067558601.jpeg/600x600bb.jpg"
     },
     {
       "id": "pod-1555601768",
@@ -3404,19 +2925,6 @@
       "paese": "CN",
       "livello": "B2–C1",
       "studenti": false,
-      "max": 8
-    },
-    {
-      "id": "blog-mandarinbean",
-      "nome": "Mandarin Bean",
-      "tipo": "blog",
-      "tema": "impara",
-      "feed": "https://mandarinbean.com/feed/",
-      "sito": "https://mandarinbean.com/",
-      "editore": "Mandarin Bean",
-      "paese": "Global",
-      "livello": "A1–B2",
-      "studenti": true,
       "max": 8
     },
     {

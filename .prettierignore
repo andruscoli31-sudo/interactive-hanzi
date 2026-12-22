@@ -1,7 +1,6 @@
 node_modules
 dist
 package-lock.json
-CLAUDE.md
 src/fonts
 src/styles/fonts.css
 src/vendor
@@ -10,3 +9,10 @@ android
 dist-apk
 precache-manifest.json
 docs/mockups/
+supabase/da-incollare
+e2e/catalogo-finto.json
+public/data
+public/dict
+catalogo
+src/test/v1.json
+supabase/archivio-v1

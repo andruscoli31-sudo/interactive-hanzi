@@ -15,6 +15,7 @@ Deno.serve((req) =>
     requireKey: Deno.env.get('APP_PUBLIC_KEY') || undefined, // la chiave pubblica dell'app: filtro minimo contro usi casuali
     allowedOrigins,
     cache,
+    cacheTtlMs: 24 * 3600_000, // ogni ricerca costa 100 unità su 10.000 al giorno: le uguali valgono un giorno
     rate,
   }),
 );

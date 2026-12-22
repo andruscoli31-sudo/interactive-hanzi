@@ -197,13 +197,14 @@ function Apertura({ r }: { r: Consiglio }) {
     if ([...(t + p.t)].length > 11) break;
     t += p.t;
   }
+  const verbo = r.c.video ? 'Guarda' : r.c.audio ? 'Ascolta' : 'Leggi';
   // Prima la copertina grande; se manca, quella piccola senza le fasce nere.
   const [piccola, setPiccola] = useState(false);
   const img =
     r.c.video && !piccola ? `https://i.ytimg.com/vi/${r.c.video}/hq720.jpg` : (r.c.img ?? '');
   return (
     <div className="apertura">
-      <VaiA c={r.c} className="porta">
+      <VaiA c={r.c} className="porta" nome={nudo(r.c.titolo)}>
         <img
           className={piccola ? 'fasce' : undefined}
           src={img}
@@ -229,8 +230,8 @@ function Apertura({ r }: { r: Consiglio }) {
             {r.c.editore}
           </span>
         </p>
-        <VaiA c={r.c} className="btn pieno">
-          <span>{r.c.video ? 'Guarda' : r.c.audio ? 'Ascolta' : 'Leggi'}</span>
+        <VaiA c={r.c} className="btn pieno" nome={`${verbo}: ${nudo(r.c.titolo)}`}>
+          <span>{verbo}</span>
         </VaiA>
       </div>
     </div>

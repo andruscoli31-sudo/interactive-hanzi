@@ -1,0 +1,132 @@
+{
+  "versione": 1,
+  "aggiornato": "2026-12-20T09:00:00.000Z",
+  "fonti": [
+    {
+      "id": "f-video",
+      "nome": "Fonte video",
+      "tipo": "video",
+      "tema": "cucina",
+      "feed": "https://example.com/video.xml",
+      "sito": "https://example.com/",
+      "editore": "Editore di prova",
+      "paese": "CN",
+      "livello": "A2",
+      "studenti": true
+    },
+    {
+      "id": "f-musica",
+      "nome": "Fonte musica",
+      "tipo": "musica",
+      "tema": "musica",
+      "feed": "https://example.com/musica.xml",
+      "sito": "https://example.com/",
+      "editore": "Editore di prova",
+      "paese": "CN",
+      "livello": "A2",
+      "studenti": true
+    },
+    {
+      "id": "f-podcast",
+      "nome": "Fonte podcast",
+      "tipo": "podcast",
+      "tema": "vita",
+      "feed": "https://example.com/podcast.xml",
+      "sito": "https://example.com/",
+      "editore": "Editore di prova",
+      "paese": "CN",
+      "livello": "A2",
+      "studenti": true
+    },
+    {
+      "id": "f-notizie",
+      "nome": "Fonte notizie",
+      "tipo": "notizie",
+      "tema": "notizie",
+      "feed": "https://example.com/notizie.xml",
+      "sito": "https://example.com/",
+      "editore": "Editore di prova",
+      "paese": "CN",
+      "livello": "A2",
+      "studenti": false
+    },
+    {
+      "id": "f-blog",
+      "nome": "Fonte blog",
+      "tipo": "blog",
+      "tema": "cultura",
+      "feed": "https://example.com/blog.xml",
+      "sito": "https://example.com/",
+      "editore": "Editore di prova",
+      "paese": "CN",
+      "livello": "A2",
+      "studenti": true
+    }
+  ],
+  "voci": [
+    {
+      "id": "v-prova000001",
+      "f": "f-video",
+      "t": ["在家|zài jiā", "做|zuò", "火锅|huǒ guō"],
+      "u": "https://www.youtube.com/watch?v=prova000001",
+      "q": "2026-12-20T08:00:00.000Z",
+      "l": 2,
+      "v": "prova000001",
+      "s": 90
+    },
+    {
+      "id": "v-prova000002",
+      "f": "f-video",
+      "t": ["坐|zuò", "火车|huǒ chē", "去|qù", "北京|běi jīng"],
+      "u": "https://www.youtube.com/watch?v=prova000002",
+      "q": "2026-12-20T08:00:00.000Z",
+      "l": 1,
+      "v": "prova000002"
+    },
+    {
+      "id": "v-prova000003",
+      "f": "f-musica",
+      "t": ["下雨|xià yǔ", "的|de", "晚上|wǎn shang"],
+      "u": "https://www.youtube.com/watch?v=prova000003",
+      "q": "2026-12-20T08:00:00.000Z",
+      "l": 3,
+      "v": "prova000003"
+    },
+    {
+      "id": "p-prova1",
+      "f": "f-podcast",
+      "t": ["早上|zǎo shang", "喝|hē", "什么|shén me", "茶|chá"],
+      "u": "https://example.com/p-prova1",
+      "q": "2026-12-20T08:00:00.000Z",
+      "l": 1,
+      "a": "https://example.com/puntata.mp3",
+      "s": 300
+    },
+    {
+      "id": "n-prova1",
+      "f": "f-notizie",
+      "t": ["今年|jīn nián", "的|de", "雪|xuě", "很|hěn", "大|dà"],
+      "u": "https://example.com/n-prova1",
+      "q": "2026-12-20T08:00:00.000Z",
+      "l": 2,
+      "e": [
+        "昨天|zuó tiān",
+        "晚上|wǎn shang",
+        "北京|běi jīng",
+        "下|xià",
+        "了|le",
+        "大|dà",
+        "雪|xuě",
+        "。"
+      ]
+    },
+    {
+      "id": "b-prova1",
+      "f": "f-blog",
+      "t": ["茶馆|chá guǎn", "里|lǐ", "的|de", "故事|gù shi"],
+      "u": "https://example.com/b-prova1",
+      "q": "2026-12-20T08:00:00.000Z",
+      "l": 4
+    }
+  ]
+}

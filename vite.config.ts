@@ -96,7 +96,7 @@ export default defineConfig({
   worker: { format: 'es' },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx,js}'],
     setupFiles: ['src/test/avvio.ts'],
   },
 });

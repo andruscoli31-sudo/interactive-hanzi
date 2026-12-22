@@ -27,7 +27,7 @@ export default ts.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['scripts/**', '*.{js,ts}', 'e2e/**'],
+    files: ['scripts/**', '*.{js,ts}', 'e2e/**', 'src/**/*.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

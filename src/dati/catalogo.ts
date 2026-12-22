@@ -300,14 +300,15 @@ export async function scaricaFeed(url: string): Promise<{ nome: string; voci: Vo
       };
       if (!b.ok || !b.items?.length) continue;
       const x = (v: unknown) => (typeof v === 'string' ? v : '');
+      const media = (i: Record<string, unknown>) => (i.media ?? {}) as Record<string, unknown>;
       return {
         nome: b.feed?.title ?? 'Fonte',
         voci: b.items.map((i) => ({
           titolo: x(i.title),
           url: x(i.url),
           estratto: x(i.excerpt).slice(0, 170),
-          img: x(i.image) || null,
-          audio: x(i.audio) || null,
+          img: x(media(i).image) || null,
+          audio: x(media(i).type).startsWith('audio/') ? x(media(i).url) || null : null,
           quando: x(i.published_at) || new Date().toISOString(),
         })),
       };
