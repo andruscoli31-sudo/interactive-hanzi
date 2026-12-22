@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sfondo d'avvio con il tema scuro del telefono. -->
+<resources>
+    <color name="carta">#171512</color>
+</resources>

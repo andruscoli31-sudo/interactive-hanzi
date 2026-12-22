@@ -4,7 +4,7 @@ import { livelloFonte } from '../core/consigli';
 import { livelloTesto } from '../core/livello';
 import { hasZh } from '../core/pinyin';
 import { annota, indiceHsk } from '../app/lessico';
-import { chiavePubblica, SUPABASE_URL } from '../app/accesso';
+import { chiavePubblica, nellApk, SUPABASE_URL } from '../app/accesso';
 import { crea, db } from './stato';
 import type { Contenuto, Fonte, Riga, Testo, Tipo } from './tipi';
 
@@ -58,15 +58,25 @@ export const espandi = (t: readonly string[]): Parola[] =>
     return i > 0 && hasZh(x) ? { t: x.slice(0, i), p: x.slice(i + 1).split(' ') } : { t: x, p: [] };
   });
 
+interface Novita {
+  aggiornato: string;
+  fonti: Fonte[];
+  voci: VoceCompatta[];
+}
+/** L'APK contiene il catalogo del giorno in cui è stata fatta: quello nuovo si legge dal sito, se c'è rete. */
+const SITO = 'https://andruscoli31-sudo.github.io/interactive-hanzi/data/';
+
 export async function caricaCatalogo(): Promise<void> {
   const base = `${import.meta.env.BASE_URL}data/`;
-  const json = async <T>(f: string): Promise<T> => {
-    const r = await fetch(base + f);
+  const json = async <T>(f: string, da = base): Promise<T> => {
+    const r = await fetch(da + f);
     if (!r.ok) throw new Error(f);
     return r.json() as Promise<T>;
   };
   const [cat, let_] = await Promise.allSettled([
-    json<{ aggiornato: string; fonti: Fonte[]; voci: VoceCompatta[] }>('catalogo.json'),
+    nellApk()
+      ? json<Novita>('catalogo.json', SITO).catch(() => json<Novita>('catalogo.json'))
+      : json<Novita>('catalogo.json'),
     json<LetturaCompatta[]>('letture.json'),
   ]);
   const c = { ...catalogo.get(), pronto: true, errore: null as string | null };

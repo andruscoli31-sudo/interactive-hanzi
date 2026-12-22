@@ -4,8 +4,8 @@ package-lock.json
 src/fonts
 src/styles/fonts.css
 src/vendor
-www
-android
+apk/www
+apk/android
 dist-apk
 precache-manifest.json
 docs/mockups/

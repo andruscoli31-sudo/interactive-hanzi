@@ -30,3 +30,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: prove-browser, path: test-results }
+  # Le due app vere sulla stessa origine, come su GitHub Pages.
+  ponte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: interactive }
+      - uses: actions/checkout@v4
+        with: { repository: andruscoli31-sudo/hanzi-studio, path: studio }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run build
+        working-directory: studio
+        env: { VITE_BASE: /hanzi-studio/ }
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+        working-directory: interactive
+      - run: npx playwright test -c playwright.ponte.config.ts --trace off
+        working-directory: interactive
+        env: { STUDIO_DIST: '${{ github.workspace }}/studio/dist' }

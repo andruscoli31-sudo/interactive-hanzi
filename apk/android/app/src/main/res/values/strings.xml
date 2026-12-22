@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Nomi mostrati dal telefono: uno per icona. -->
+<resources>
+    <string name="app_name">Hanzi</string>
+    <string name="studio">Hanzi Studio</string>
+    <string name="interactive">Interactive Hanzi</string>
+    <string name="title_activity_main">Hanzi</string>
+    <string name="package_name">app.hanzi.insieme</string>
+    <string name="custom_url_scheme">hanzi</string>
+</resources>
