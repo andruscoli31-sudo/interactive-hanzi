@@ -100,6 +100,20 @@ await finche(
   'un solo caricamento: nessuna pagina vuota prima',
   nellaPagina(`performance.getEntriesByType('navigation').length === 1 && history.length <= 2`),
 );
+console.log(sh('dumpsys webviewupdate | grep -i "current webview package"').trim());
+await finche(
+  'l’intestazione di Studio sta sotto l’ora',
+  nellaPagina(`(() => {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px)';
+  document.body.append(d);
+  const ora = d.offsetHeight;
+  d.remove();
+  const alti = [...document.querySelectorAll('.shell__header a, .shell__header button')].map((e) => e.getBoundingClientRect().top);
+  return alti.length > 2 && Math.min(...alti) >= ora && 'spazio per l’ora: ' + ora + 'px';
+})()`),
+);
+console.log(await js(`getComputedStyle(document.querySelector('.shell__header')).paddingTop`));
 scatta('1-studio');
 await js(`localStorage.setItem('prova-apk', 'da Studio')`);
 await finche(

@@ -106,3 +106,22 @@ test('senza rete: app, letture e dizionario funzionano', async ({ page, context 
   await page.getByRole('button', { name: 'Manda a Hanzi Studio' }).click();
   await expect.poll(() => leggiPonte(page, 'arrivi').then((x) => x.length)).toBe(1);
 });
+
+test('il testo che scorre non passa sotto l’ora del telefono', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 44, bottom: 24 } });
+  await page.goto('letture');
+  await expect(page.locator('.testata').first()).toBeVisible();
+  expect((await page.locator('.testata').first().boundingBox())!.y).toBeGreaterThanOrEqual(44);
+  await page.evaluate(() => window.scrollTo(0, 500));
+  const fascia = await page.evaluate(() => {
+    const s = getComputedStyle(document.querySelector('.telaio')!, '::before');
+    return [
+      s.position,
+      s.top,
+      s.height,
+      s.backgroundColor === getComputedStyle(document.body).backgroundColor,
+    ];
+  });
+  expect(fascia).toEqual(['fixed', '0px', '44px', true]);
+});

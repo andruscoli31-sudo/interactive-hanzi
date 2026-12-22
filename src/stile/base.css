@@ -138,6 +138,15 @@ img {
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
     calc(var(--sotto) + var(--mini) + 1.5rem) env(safe-area-inset-left, 0px);
 }
+/* Il testo che scorre non passa sotto l'ora e le icone del telefono. */
+.telaio::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 25;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--fondo);
+}
 .con-mini {
   --mini: 4rem;
 }
