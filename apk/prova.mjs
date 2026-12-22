@@ -121,6 +121,17 @@ await finche(
   nellaPagina(`!('serviceWorker' in navigator) && 'speechSynthesis' in window`),
 );
 
+// Avvio a freddo ripetuto: la prima pagina non deve dipendere dalla velocità del telefono.
+for (const n of ['Interactive', 'Studio', 'Interactive', 'Studio']) {
+  sh(`am force-stop ${APP}`);
+  icona(n);
+  const base = n === 'Studio' ? '/hanzi-studio/' : '/interactive-hanzi/';
+  await finche(
+    `avvio a freddo di ${n}`,
+    nellaPagina(`location.pathname === '${base}' && ${TESTO}`),
+  );
+}
+
 icona('Interactive');
 await finche(
   'l’icona Interactive apre Interactive Hanzi',

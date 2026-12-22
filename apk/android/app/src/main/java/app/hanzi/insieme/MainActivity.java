@@ -27,8 +27,8 @@ public class MainActivity extends BridgeActivity {
         String dove = destinazione(getIntent());
         // Un solo caricamento, già sulla sezione giusta: niente pagina vuota nella cronologia.
         config = new CapConfig.Builder(this)
-            .setStartPath(dove == null ? STUDIO : dove)
-            .setBackgroundColor(getString(R.color.carta))
+            .setStartPath(primaPagina(dove == null ? STUDIO : dove))
+            .setBackgroundColor(String.format("#%06X", getColor(R.color.carta) & 0xFFFFFF))
             .create();
         super.onCreate(stato);
         bridge.setWebViewClient(new DueApp(bridge));
@@ -56,6 +56,15 @@ public class MainActivity extends BridgeActivity {
         String ora = bridge.getWebView().getUrl();
         boolean stessa = ora != null && ora.startsWith(ORIGINE + dove);
         if (!stessa) bridge.getWebView().loadUrl(ORIGINE + dove);
+    }
+
+    /**
+     * La prima richiesta può partire prima che DueApp sia al suo posto: si apre quindi un file che esiste davvero
+     * e nativo.js rimette subito l'indirizzo giusto, prima che l'app lo legga.
+     */
+    private static String primaPagina(String dove) {
+        String base = dove.startsWith(INTERACTIVE) ? INTERACTIVE : STUDIO;
+        return base + "index.html?_vai=" + Uri.encode(dove);
     }
 
     /** Percorso da aprire per questo avvio; null = il ritorno dall'accesso, che resta sulla pagina aperta. */
