@@ -9,8 +9,8 @@ export default ts.config(
   {
     ignores: [
       'dist',
-      'www',
-      'android',
+      'apk/www',
+      'apk/android',
       'node_modules',
       'supabase',
       'public',
@@ -27,7 +27,7 @@ export default ts.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['scripts/**', '*.{js,ts}', 'e2e/**', 'src/**/*.js'],
+    files: ['scripts/**', '*.{js,ts}', 'e2e/**', 'e2e-ponte/**', 'apk/*.{js,mjs}', 'src/**/*.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

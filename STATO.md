@@ -9,13 +9,16 @@ Aggiornato: 22 dicembre 2026. Con «continua» si riparte dalla prima voce apert
 - Ponte e sincronizzazione lato Interactive, file SQL provato su Postgres.
 - Migrazione della prima versione, uso senza rete, accessibilità (axe) su 12 schermate.
 - Catalogo automatico, controlli e pubblicazione con GitHub Actions.
-
-## In corso
-
-- Hanzi Studio: arrivi, «Visto nel mondo reale», collegamenti, sincronizzazione tra dispositivi.
+- Hanzi Studio 0.9.0: arrivi, «Visto nel mondo reale», collegamenti con ritorno al punto, novità spiegate, sincronizzazione tra dispositivi.
+- Prove con le due app vere insieme (`e2e-ponte/`), anche nei controlli automatici dei due repository.
+- APK unica con due icone (`apk/`): si compila.
+- Le due app sono online; il giro parola mandata, arrivata, accettata è stato provato sul sito vero.
 
 ## Da fare
 
-- APK unica con due icone.
-- Prova del ponte con le due app vere insieme.
-- Verifica dal vivo e consegna.
+- Passi di `DA_FARE_ANDREA.md`: chiave vecchia, SQL, indirizzi di ritorno, funzioni, firma dell'APK, prova sul telefono.
+- Dopo l'SQL: controllare la prima sincronizzazione vera tra due dispositivi.
+
+## Non provato
+
+Accesso reale con Google ed email, Supabase reale, telefono vero, audio in sottofondo, riproduzione vera di YouTube.

@@ -1,0 +1,8 @@
+{
+  "appId": "app.hanzi.insieme",
+  "appName": "Hanzi",
+  "webDir": "www",
+  "server": { "androidScheme": "https", "hostname": "localhost" },
+  "android": { "allowMixedContent": false },
+  "backgroundColor": "#f1e9d8"
+}

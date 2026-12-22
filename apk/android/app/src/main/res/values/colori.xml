@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carta e vermiglio di Studio, verde tè di Interactive. -->
+<resources>
+    <color name="colorPrimary">#1F6153</color>
+    <color name="colorPrimaryDark">#174A3F</color>
+    <color name="colorAccent">#D32A24</color>
+    <color name="carta">#F1E9D8</color>
+</resources>

@@ -1,17 +1,17 @@
 node_modules
 dist
-www
+apk/www
 .env*
-android/build
-android/app/build
-android/.gradle
-android/local.properties
-android/capacitor-cordova-android-plugins
+apk/android/build
+apk/android/app/build
+apk/android/.gradle
+apk/android/local.properties
+apk/android/capacitor-cordova-android-plugins
+*.p12
+*.keystore
 dist-apk
-android/app/src/main/assets/public
-android/app/src/main/assets/capacitor.config.json
-android/app/src/main/assets/capacitor.plugins.json
-android/.idea
+apk/android/app/src/main/assets
+apk/android/.idea
 
 precache-manifest.json
 

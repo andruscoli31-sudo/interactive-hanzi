@@ -42,3 +42,12 @@ Scelte fatte durante la costruzione di Interactive Hanzi 2 (dicembre 2026), con 
 24. **Cache del service worker con nome proprio**, perché Studio è sulla stessa origine.
 25. **Accesso «implicit»**: è l'unico che permette di aprire il link dell'email su un browser diverso da quello che l'ha chiesto.
 26. **Font Kai caricato solo se scelto**: pesa molto.
+
+## Collegamento con Studio e APK
+
+27. **I ripassi si sommano.** Studio passa da «un solo dispositivo primario» a dispositivi alla pari: le risposte si uniscono e gli stati si ricalcolano in ordine di data. È la regola che la specifica di Studio indicava come punto d'arrivo.
+28. **L'inglese del dizionario non diventa mai traduzione italiana.** Una parola accettata senza italiano resta tra le bozze, con l'inglese indicato come tale.
+29. **Si torna alla stessa carta.** Uscendo a metà ripasso Studio salva le carte che restano e le risposte già date, per 6 ore.
+30. **Una APK, due icone, nuovo identificativo** (`app.hanzi.insieme`): stessa origine per le due app, quindi il ponte funziona come sul sito. La vecchia APK resta installata a parte con i suoi dati.
+31. **La chiave di firma sta nei segreti di GitHub**, non nel repository. Senza chiave l'APK si compila ma non si pubblica: una firma casuale impedirebbe gli aggiornamenti.
+32. **Nell'APK niente service worker**: i file sono già sul telefono. Le novità si leggono dal sito.
