@@ -1,0 +1,71 @@
+# Poesie antiche di pubblico dominio; traduzione italiana di servizio scritta per l'app. @id|livello|tema|titolo|titolo italiano|autore
+@jingyesi|3|letteratura|静夜思|Pensiero in una notte quieta|李白 (Li Bai, Tang)
+床前明月光， = Davanti al letto il chiarore della luna,
+疑是地上霜。 = che pare brina sulla terra.
+举头望明月， = Alzo la testa e guardo la luna chiara,
+低头思故乡。 = l'abbasso e penso al mio paese.
+@chunxiao|3|letteratura|春晓|Alba di primavera|孟浩然 (Meng Haoran, Tang)
+春眠不觉晓， = Sonno di primavera, non mi accorgo dell'alba:
+处处闻啼鸟。 = da ogni parte si sentono uccelli.
+夜来风雨声， = Nella notte, rumore di vento e di pioggia:
+花落知多少。 = chissà quanti fiori sono caduti.
+@guanque|4|letteratura|登鹳雀楼|Salendo alla Torre delle Cicogne|王之涣 (Wang Zhihuan, Tang)
+白日依山尽， = Il sole bianco si spegne dietro i monti,
+黄河入海流。 = il Fiume Giallo scorre dentro il mare.
+欲穷千里目， = Se vuoi arrivare con lo sguardo a mille miglia,
+更上一层楼。 = sali ancora di un piano.
+@jiangxue|5|letteratura|江雪|Neve sul fiume|柳宗元 (Liu Zongyuan, Tang)
+千山鸟飞绝， = Su mille monti nessun volo d'uccelli,
+万径人踪灭。 = su diecimila sentieri nessuna orma.
+孤舟蓑笠翁， = Una barca sola, un vecchio col mantello di paglia
+独钓寒江雪。 = pesca da solo nella neve del fiume gelato.
+@luzhai|5|letteratura|鹿柴|Il recinto dei cervi|王维 (Wang Wei, Tang)
+空山不见人， = Monte deserto, non si vede nessuno,
+但闻人语响。 = si sente soltanto un'eco di voci.
+返景入深林， = La luce che torna entra nel bosco fitto
+复照青苔上。 = e brilla ancora sul muschio verde.
+@xiangsi|4|letteratura|相思|Nostalgia|王维 (Wang Wei, Tang)
+红豆生南国， = I semi rossi nascono nel sud,
+春来发几枝。 = a primavera quanti rami mettono?
+愿君多采撷， = Ti prego, raccoglierne tanti:
+此物最相思。 = sono loro a dire meglio la nostalgia.
+@minnong|4|letteratura|悯农|Compassione per i contadini|李绅 (Li Shen, Tang)
+锄禾日当午， = Zappa il grano sotto il sole di mezzogiorno,
+汗滴禾下土。 = il sudore gocciola sulla terra.
+谁知盘中餐， = Chi pensa, davanti al cibo nel piatto,
+粒粒皆辛苦。 = che ogni chicco è fatica?
+@lushan|5|letteratura|望庐山瀑布|Guardando la cascata del monte Lu|李白 (Li Bai, Tang)
+日照香炉生紫烟， = Il sole sul Picco dell'Incensiere fa nascere fumi viola,
+遥看瀑布挂前川。 = da lontano vedo la cascata appesa davanti al fiume.
+飞流直下三千尺， = Un volo d'acqua dritto per tremila piedi:
+疑是银河落九天。 = forse è la Via Lattea che cade dal nono cielo.
+@fengqiao|6|letteratura|枫桥夜泊|Attracco notturno al Ponte degli Aceri|张继 (Zhang Ji, Tang)
+月落乌啼霜满天， = La luna cala, gracchia un corvo, il cielo è pieno di brina;
+江枫渔火对愁眠。 = aceri sul fiume, lumi di pescatori: di fronte, il mio sonno triste.
+姑苏城外寒山寺， = Fuori dalle mura di Suzhou, dal Tempio della Montagna Fredda,
+夜半钟声到客船。 = a mezzanotte la campana arriva fino alla barca del viaggiatore.
+@qingming|5|letteratura|清明|Giorno dei morti|杜牧 (attribuita a Du Mu, Tang)
+清明时节雨纷纷， = Ai giorni di Qingming la pioggia cade fitta,
+路上行人欲断魂。 = chi va per strada ha l'anima spezzata.
+借问酒家何处有？ = Scusate, dov'è che si trova un'osteria?
+牧童遥指杏花村。 = Il pastorello indica lontano: il Villaggio dei Fiori d'Albicocco.
+@yongliu|5|letteratura|咏柳|Al salice|贺知章 (He Zhizhang, Tang)
+碧玉妆成一树高， = Vestito di giada verde per tutta l'altezza,
+万条垂下绿丝绦。 = pendono diecimila nastri di seta.
+不知细叶谁裁出， = Chi avrà ritagliato foglie così sottili?
+二月春风似剪刀。 = Il vento di febbraio è come una forbice.
+@shanxing|5|letteratura|山行|Camminando in montagna|杜牧 (Du Mu, Tang)
+远上寒山石径斜， = Lontano, sul monte freddo, sale obliquo un sentiero di pietra;
+白云生处有人家。 = dove nascono le nuvole bianche c'è una casa.
+停车坐爱枫林晚， = Fermo il carro perché amo gli aceri a sera:
+霜叶红于二月花。 = le foglie nella brina sono più rosse dei fiori di febbraio.
+@denggao|6|letteratura|登幽州台歌|Canto della terrazza di Youzhou|陈子昂 (Chen Zi'ang, Tang)
+前不见古人， = Davanti a me non vedo gli antichi,
+后不见来者。 = dietro non vedo chi verrà.
+念天地之悠悠， = Penso al cielo e alla terra senza fine,
+独怆然而涕下。 = e da solo, in pena, lascio cadere le lacrime.
+@meihua|4|letteratura|梅花|Fiori di pruno|王安石 (Wang Anshi, Song)
+墙角数枝梅， = Nell'angolo del muro qualche ramo di pruno
+凌寒独自开。 = sfida il gelo e fiorisce da solo.
+遥知不是雪， = Da lontano so che non è neve:
+为有暗香来。 = mi arriva un profumo nascosto.

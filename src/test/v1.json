@@ -1,0 +1,276 @@
+{
+ "_commento": "Dati inventati, prodotti dal codice della versione 1",
+ "chiavi": {
+  "ih.library": "{\"contents\":[{\"id\":\"00000000-0000-4000-8000-000000001001\",\"created_at\":1796979600000,\"updated_at\":1796979600000,\"version\":1,\"deleted_at\":null,\"source_key\":\"yt-dQw4w9WgXcQ\",\"type\":\"video\",\"title\":\"学做饺子\",\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"},{\"id\":\"00000000-0000-4000-8000-000000001006\",\"created_at\":1796979600002,\"updated_at\":1796979600002,\"version\":1,\"deleted_at\":null,\"source_key\":\"https://example.org/notizia\",\"type\":\"news\",\"title\":\"城市的雨天\",\"url\":\"https://example.org/notizia\"},{\"id\":\"00000000-0000-4000-8000-000000001009\",\"created_at\":1796979600003,\"updated_at\":1796979600003,\"version\":1,\"deleted_at\":null,\"source_key\":\"https://example.org/canzone\",\"type\":\"music\",\"title\":\"月亮之歌\",\"url\":\"https://example.org/canzone\"}],\"lexical_items\":[{\"id\":\"00000000-0000-4000-8000-000000001002\",\"created_at\":1796979600000,\"updated_at\":1796979600000,\"version\":1,\"deleted_at\":null,\"characters\":\"饺子\",\"pinyin\":\"jiǎozi\",\"pinyin_key\":\"jiao3zi5\",\"meaning\":\"dumpling\",\"notes\":null},{\"id\":\"00000000-0000-4000-8000-000000001008\",\"created_at\":1796979600003,\"updated_at\":1796979600003,\"version\":1,\"deleted_at\":null,\"characters\":\"月亮\",\"pinyin\":\"yuèliang\",\"pinyin_key\":\"yue4liang5\",\"meaning\":\"the moon\",\"notes\":null}],\"occurrences\":[{\"id\":\"00000000-0000-4000-8000-000000001003\",\"created_at\":1796979600000,\"updated_at\":1796979600000,\"version\":1,\"deleted_at\":null,\"lexical_item_id\":\"00000000-0000-4000-8000-000000001002\",\"content_id\":\"00000000-0000-4000-8000-000000001001\",\"segment_ref\":\"3\",\"sentence\":\"我喜欢吃饺子。\",\"timestamp_ms\":12500,\"context\":\"Mi piacciono i ravioli.\"},{\"id\":\"00000000-0000-4000-8000-000000001005\",\"created_at\":1796979600001,\"updated_at\":1796979600001,\"version\":1,\"deleted_at\":null,\"lexical_item_id\":\"00000000-0000-4000-8000-000000001002\",\"content_id\":\"00000000-0000-4000-8000-000000001001\",\"segment_ref\":\"7\",\"sentence\":\"饺子很好吃。\",\"timestamp_ms\":33000,\"context\":null}],\"saves\":[{\"id\":\"00000000-0000-4000-8000-000000001004\",\"created_at\":1796979600000,\"updated_at\":1796979600000,\"version\":1,\"deleted_at\":null,\"kind\":\"word\",\"lexical_item_id\":\"00000000-0000-4000-8000-000000001002\",\"occurrence_id\":\"00000000-0000-4000-8000-000000001003\",\"content_id\":\"00000000-0000-4000-8000-000000001001\",\"sentence\":\"我喜欢吃饺子。\",\"timestamp_ms\":12500,\"segment_ref\":\"3\",\"translation\":\"Mi piacciono i ravioli.\",\"note\":null},{\"id\":\"00000000-0000-4000-8000-000000001007\",\"created_at\":1796979600002,\"updated_at\":1796979600002,\"version\":1,\"deleted_at\":null,\"kind\":\"sentence\",\"lexical_item_id\":null,\"occurrence_id\":null,\"content_id\":\"00000000-0000-4000-8000-000000001006\",\"sentence\":\"外面下雨了。\",\"timestamp_ms\":null,\"segment_ref\":\"0\",\"translation\":null,\"note\":null}],\"collections\":[{\"id\":\"00000000-0000-4000-8000-000000001012\",\"created_at\":1796979600005,\"updated_at\":1796979600005,\"version\":1,\"deleted_at\":null,\"parent_id\":null,\"name\":\"Cucina\",\"position\":0},{\"id\":\"00000000-0000-4000-8000-000000001013\",\"created_at\":1796979600006,\"updated_at\":1796979600006,\"version\":1,\"deleted_at\":null,\"parent_id\":\"00000000-0000-4000-8000-000000001012\",\"name\":\"Ravioli\",\"position\":0}],\"collection_contents\":[{\"collection_id\":\"00000000-0000-4000-8000-000000001013\",\"content_id\":\"00000000-0000-4000-8000-000000001001\",\"position\":0,\"added_at\":1796979600007}],\"collection_lexical_items\":[],\"drafts\":[{\"id\":\"00000000-0000-4000-8000-000000001010\",\"created_at\":1796979600003,\"updated_at\":1796979600003,\"version\":1,\"deleted_at\":null,\"kind\":\"word\",\"lexical_item_id\":\"00000000-0000-4000-8000-000000001008\",\"occurrence_id\":null,\"content_id\":\"00000000-0000-4000-8000-000000001009\",\"text\":null,\"position\":0},{\"id\":\"00000000-0000-4000-8000-000000001011\",\"created_at\":1796979600004,\"updated_at\":1796979600004,\"version\":1,\"deleted_at\":null,\"kind\":\"note\",\"lexical_item_id\":null,\"occurrence_id\":null,\"content_id\":null,\"text\":\"Riascoltare il ritornello\",\"position\":1}]}",
+  "ih.feed": "{\"sources\":[{\"id\":\"00000000-0000-4000-8000-000000001014\",\"created_at\":1796979600000,\"updated_at\":1796979600000,\"version\":1,\"deleted_at\":null,\"kind\":\"rss\",\"title\":\"BBC 中文\",\"url\":\"https://feeds.bbci.co.uk/zhongwen/simp/rss.xml\",\"category\":\"news\",\"enabled\":true,\"last_fetched_at\":null,\"metadata\":{}},{\"id\":\"00000000-0000-4000-8000-000000001015\",\"created_at\":1796979600000,\"updated_at\":1796979600000,\"version\":1,\"deleted_at\":null,\"kind\":\"rss\",\"title\":\"Blog mio\",\"url\":\"https://example.org/feed.xml\",\"category\":\"blog\",\"enabled\":true,\"last_fetched_at\":null,\"metadata\":{}}],\"items\":[]}",
+  "ih.opened": "{\"v\":1,\"entries\":{\"yt:dQw4w9WgXcQ\":{\"first_opened_at\":1796979600009,\"last_opened_at\":1796979600009,\"count\":1},\"u:https://example.org/altro\":{\"first_opened_at\":1796979600009,\"last_opened_at\":1796979600009,\"count\":1}}}",
+  "ih.lyrics": "{\"https://example.org/canzone\":{\"text\":\"月亮出来了\\n星星也出来了\",\"at\":1796979600000}}",
+  "ih.settings": "{\"appearance\":{\"theme\":\"light\",\"accent\":\"pink\",\"textSize\":\"lg\",\"motion\":true},\"reading\":{\"pinyin\":false,\"transcriptSize\":\"md\",\"rate\":0.75},\"content\":{\"types\":[\"video\",\"news\"],\"interests\":[\"cucina\",\"storia\"],\"cooldownDays\":14}}",
+  "ih.pinyin": "off"
+ },
+ "backup": {
+  "app": "interactive-hanzi",
+  "format": 1,
+  "exported_at": "2026-12-11T09:00:00.000Z",
+  "data": {
+   "library": {
+    "contents": [
+     {
+      "id": "00000000-0000-4000-8000-000000001001",
+      "created_at": 1796979600000,
+      "updated_at": 1796979600000,
+      "version": 1,
+      "deleted_at": null,
+      "source_key": "yt-dQw4w9WgXcQ",
+      "type": "video",
+      "title": "学做饺子",
+      "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000001006",
+      "created_at": 1796979600002,
+      "updated_at": 1796979600002,
+      "version": 1,
+      "deleted_at": null,
+      "source_key": "https://example.org/notizia",
+      "type": "news",
+      "title": "城市的雨天",
+      "url": "https://example.org/notizia"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000001009",
+      "created_at": 1796979600003,
+      "updated_at": 1796979600003,
+      "version": 1,
+      "deleted_at": null,
+      "source_key": "https://example.org/canzone",
+      "type": "music",
+      "title": "月亮之歌",
+      "url": "https://example.org/canzone"
+     }
+    ],
+    "lexical_items": [
+     {
+      "id": "00000000-0000-4000-8000-000000001002",
+      "created_at": 1796979600000,
+      "updated_at": 1796979600000,
+      "version": 1,
+      "deleted_at": null,
+      "characters": "饺子",
+      "pinyin": "jiǎozi",
+      "pinyin_key": "jiao3zi5",
+      "meaning": "dumpling",
+      "notes": null
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000001008",
+      "created_at": 1796979600003,
+      "updated_at": 1796979600003,
+      "version": 1,
+      "deleted_at": null,
+      "characters": "月亮",
+      "pinyin": "yuèliang",
+      "pinyin_key": "yue4liang5",
+      "meaning": "the moon",
+      "notes": null
+     }
+    ],
+    "occurrences": [
+     {
+      "id": "00000000-0000-4000-8000-000000001003",
+      "created_at": 1796979600000,
+      "updated_at": 1796979600000,
+      "version": 1,
+      "deleted_at": null,
+      "lexical_item_id": "00000000-0000-4000-8000-000000001002",
+      "content_id": "00000000-0000-4000-8000-000000001001",
+      "segment_ref": "3",
+      "sentence": "我喜欢吃饺子。",
+      "timestamp_ms": 12500,
+      "context": "Mi piacciono i ravioli."
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000001005",
+      "created_at": 1796979600001,
+      "updated_at": 1796979600001,
+      "version": 1,
+      "deleted_at": null,
+      "lexical_item_id": "00000000-0000-4000-8000-000000001002",
+      "content_id": "00000000-0000-4000-8000-000000001001",
+      "segment_ref": "7",
+      "sentence": "饺子很好吃。",
+      "timestamp_ms": 33000,
+      "context": null
+     }
+    ],
+    "saves": [
+     {
+      "id": "00000000-0000-4000-8000-000000001004",
+      "created_at": 1796979600000,
+      "updated_at": 1796979600000,
+      "version": 1,
+      "deleted_at": null,
+      "kind": "word",
+      "lexical_item_id": "00000000-0000-4000-8000-000000001002",
+      "occurrence_id": "00000000-0000-4000-8000-000000001003",
+      "content_id": "00000000-0000-4000-8000-000000001001",
+      "sentence": "我喜欢吃饺子。",
+      "timestamp_ms": 12500,
+      "segment_ref": "3",
+      "translation": "Mi piacciono i ravioli.",
+      "note": null
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000001007",
+      "created_at": 1796979600002,
+      "updated_at": 1796979600002,
+      "version": 1,
+      "deleted_at": null,
+      "kind": "sentence",
+      "lexical_item_id": null,
+      "occurrence_id": null,
+      "content_id": "00000000-0000-4000-8000-000000001006",
+      "sentence": "外面下雨了。",
+      "timestamp_ms": null,
+      "segment_ref": "0",
+      "translation": null,
+      "note": null
+     }
+    ],
+    "collections": [
+     {
+      "id": "00000000-0000-4000-8000-000000001012",
+      "created_at": 1796979600005,
+      "updated_at": 1796979600005,
+      "version": 1,
+      "deleted_at": null,
+      "parent_id": null,
+      "name": "Cucina",
+      "position": 0
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000001013",
+      "created_at": 1796979600006,
+      "updated_at": 1796979600006,
+      "version": 1,
+      "deleted_at": null,
+      "parent_id": "00000000-0000-4000-8000-000000001012",
+      "name": "Ravioli",
+      "position": 0
+     }
+    ],
+    "collection_contents": [
+     {
+      "collection_id": "00000000-0000-4000-8000-000000001013",
+      "content_id": "00000000-0000-4000-8000-000000001001",
+      "position": 0,
+      "added_at": 1796979600007
+     }
+    ],
+    "collection_lexical_items": [],
+    "drafts": [
+     {
+      "id": "00000000-0000-4000-8000-000000001010",
+      "created_at": 1796979600003,
+      "updated_at": 1796979600003,
+      "version": 1,
+      "deleted_at": null,
+      "kind": "word",
+      "lexical_item_id": "00000000-0000-4000-8000-000000001008",
+      "occurrence_id": null,
+      "content_id": "00000000-0000-4000-8000-000000001009",
+      "text": null,
+      "position": 0
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000001011",
+      "created_at": 1796979600004,
+      "updated_at": 1796979600004,
+      "version": 1,
+      "deleted_at": null,
+      "kind": "note",
+      "lexical_item_id": null,
+      "occurrence_id": null,
+      "content_id": null,
+      "text": "Riascoltare il ritornello",
+      "position": 1
+     }
+    ]
+   },
+   "settings": {
+    "appearance": {
+     "theme": "light",
+     "accent": "pink",
+     "textSize": "lg",
+     "motion": true
+    },
+    "reading": {
+     "pinyin": false,
+     "transcriptSize": "md",
+     "rate": 0.75
+    },
+    "content": {
+     "types": [
+      "video",
+      "news"
+     ],
+     "interests": [
+      "cucina",
+      "storia"
+     ],
+     "cooldownDays": 14
+    }
+   },
+   "reader": null,
+   "pinyin": "off",
+   "feed": {
+    "sources": [
+     {
+      "id": "00000000-0000-4000-8000-000000001014",
+      "created_at": 1796979600000,
+      "updated_at": 1796979600000,
+      "version": 1,
+      "deleted_at": null,
+      "kind": "rss",
+      "title": "BBC 中文",
+      "url": "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml",
+      "category": "news",
+      "enabled": true,
+      "last_fetched_at": null,
+      "metadata": {}
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000001015",
+      "created_at": 1796979600000,
+      "updated_at": 1796979600000,
+      "version": 1,
+      "deleted_at": null,
+      "kind": "rss",
+      "title": "Blog mio",
+      "url": "https://example.org/feed.xml",
+      "category": "blog",
+      "enabled": true,
+      "last_fetched_at": null,
+      "metadata": {}
+     }
+    ],
+    "items": []
+   },
+   "opened": {
+    "v": 1,
+    "entries": {
+     "yt:dQw4w9WgXcQ": {
+      "first_opened_at": 1796979600009,
+      "last_opened_at": 1796979600009,
+      "count": 1
+     },
+     "u:https://example.org/altro": {
+      "first_opened_at": 1796979600009,
+      "last_opened_at": 1796979600009,
+      "count": 1
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,118 @@
+# Letture graduate scritte per Interactive Hanzi. Formato: @id|livello|tema|titolo cinese|titolo italiano, poi una riga «cinese = italiano» per frase.
+@tazza|1|vita|一杯茶|Una tazza di tè
+今天是星期天。 = Oggi è domenica.
+我在家，不去学校。 = Sono a casa, non vado a scuola.
+妈妈问我：“你想喝什么？” = La mamma mi chiede: «Che cosa vuoi bere?»
+我说：“我想喝茶。” = Dico: «Voglio bere il tè».
+妈妈给我一杯热茶。 = La mamma mi dà una tazza di tè caldo.
+茶很好喝。 = Il tè è buonissimo.
+外面下雨，家里很好。 = Fuori piove, in casa si sta bene.
+@gatto|1|vita|小猫在哪儿？|Dov'è il gattino?
+我有一只小猫。 = Ho un gattino.
+它叫米米，今年两岁。 = Si chiama Mimi e ha due anni.
+今天早上，米米不见了。 = Stamattina Mimi è sparito.
+它在桌子下面吗？不在。 = È sotto il tavolo? No.
+它在床上吗？也不在。 = È sul letto? Nemmeno lì.
+我打开书包，看见了两只眼睛。 = Apro lo zaino e vedo due occhi.
+米米想和我一起去学校！ = Mimi vuole venire a scuola con me!
+@mercato|1|cucina|买苹果|Comprare le mele
+我去商店买东西。 = Vado al negozio a fare la spesa.
+“苹果多少钱？” = «Quanto costano le mele?»
+“五块钱一斤。” = «Cinque yuan al mezzo chilo.»
+“太贵了，三块可以吗？” = «Troppo care, tre yuan vanno bene?»
+“四块，我再给你一个。” = «Quattro, e gliene do una in più.»
+“好，谢谢你！” = «D'accordo, grazie!»
+回家以后，我和爸爸一起吃苹果。 = Tornato a casa, mangio le mele con papà.
+@treno|2|viaggi|第一次坐火车|Il primo viaggio in treno
+去年夏天，我第一次在中国坐火车。 = L'estate scorsa ho preso il treno in Cina per la prima volta.
+从北京到西安，要坐五个小时左右。 = Da Pechino a Xi'an ci vogliono circa cinque ore.
+我旁边坐着一位老奶奶。 = Accanto a me era seduta una vecchia signora.
+她听说我是意大利人，非常高兴。 = Quando ha saputo che ero italiano, si è rallegrata moltissimo.
+她请我吃水果，还教我说西安话。 = Mi ha offerto della frutta e mi ha insegnato qualche parola del dialetto di Xi'an.
+我听不懂，可是我们一直在笑。 = Io non capivo, ma abbiamo riso tutto il tempo.
+下车的时候，她说：“下次来我家吃面条！” = Alla discesa mi ha detto: «La prossima volta vieni a casa mia a mangiare gli spaghetti!»
+@ombrello|2|vita|两把雨伞|Due ombrelli
+下班的时候，外面下大雨。 = All'uscita dal lavoro fuori pioveva forte.
+我没带雨伞，站在门口等。 = Non avevo l'ombrello e aspettavo sulla porta.
+一个同事走过来，给了我一把伞。 = Un collega si è avvicinato e mi ha dato un ombrello.
+“你用吧，我有两把。”他说。 = «Usalo tu, io ne ho due», ha detto.
+我说了谢谢，就走了。 = L'ho ringraziato e sono andata via.
+走到车站，我看见他在雨里跑。 = Arrivata alla fermata, l'ho visto correre sotto la pioggia.
+原来他只有一把伞。 = In realtà di ombrelli ne aveva uno solo.
+@ravioli|2|cucina|学做饺子|Imparare a fare i ravioli
+周末我去朋友家学做饺子。 = Nel fine settimana sono andato da un amico a imparare a fare i ravioli.
+他先洗菜，我来切肉。 = Lui prima ha lavato le verdure, io ho tagliato la carne.
+他包的饺子又小又漂亮。 = I suoi ravioli erano piccoli e belli.
+我包的饺子有的大，有的小，有的还站不起来。 = I miei erano alcuni grandi, alcuni piccoli, e certi non stavano nemmeno in piedi.
+朋友的妈妈笑着说：“样子不重要，好吃就行。” = La mamma del mio amico ha detto ridendo: «La forma non conta, basta che siano buoni».
+那天晚上，我一个人吃了三十个。 = Quella sera ne ho mangiati trenta da solo.
+@insonnia|3|vita|睡不着的城市|La città che non dorme
+我刚搬到上海的时候，常常睡不着。 = Appena trasferito a Shanghai, spesso non riuscivo a dormire.
+晚上十二点，楼下还有人吃烧烤。 = A mezzanotte sotto casa c'era ancora gente che mangiava spiedini.
+有一天，我干脆穿上衣服，下楼走走。 = Un giorno mi sono semplicemente vestito e sono sceso a fare due passi.
+卖烧烤的老板是四川人，每天工作到早上三点。 = Il padrone della griglia era del Sichuan e lavorava ogni giorno fino alle tre.
+他说：“城市睡了，我的一天才开始。” = Diceva: «Quando la città dorme, la mia giornata comincia».
+从那以后，睡不着的时候，我就去找他聊天。 = Da allora, quando non dormivo, andavo a chiacchierare con lui.
+后来我睡得很好，可是有时候还是会下楼。 = Poi ho ripreso a dormire bene, eppure ogni tanto scendo ancora.
+@lettera|3|storia|爷爷的信|La lettera del nonno
+整理房间的时候，我发现了一个旧盒子。 = Riordinando la stanza ho trovato una vecchia scatola.
+盒子里有一封信，是爷爷五十年前写给奶奶的。 = Dentro c'era una lettera scritta dal nonno alla nonna cinquant'anni fa.
+那时候他们还没结婚，爷爷在很远的地方工作。 = Allora non erano ancora sposati e il nonno lavorava molto lontano.
+信上只有三句话。 = Nella lettera c'erano solo tre frasi.
+“这里的月亮很圆。我吃得很饱。你不用担心。” = «Qui la luna è tonda. Mangio a sufficienza. Non preoccuparti.»
+我问奶奶：“他为什么不写‘我想你’？” = Ho chiesto alla nonna: «Perché non ha scritto "mi manchi"?»
+奶奶笑了：“他写了，你没看懂。” = La nonna ha sorriso: «L'ha scritto. Sei tu che non l'hai capito».
+@taxi|3|viaggi|出租车司机的地图|La mappa del tassista
+在成都，我遇到一位特别的出租车司机。 = A Chengdu ho incontrato un tassista speciale.
+他的车里没有导航，只有一张自己画的地图。 = Nella sua auto non c'era il navigatore, solo una mappa disegnata da lui.
+地图上没有银行和商店，只有好吃的东西。 = Sulla mappa non c'erano banche né negozi, solo cose buone da mangiare.
+哪家面最香，哪家豆花最辣，他都记得清清楚楚。 = Dove gli spaghetti sono più profumati, dove il tofu è più piccante: ricordava tutto con precisione.
+我说我要去博物馆，他看了看表。 = Gli ho detto che andavo al museo e lui ha guardato l'orologio.
+“博物馆不会跑，可是这家的包子十点就卖完了。” = «Il museo non scappa, ma i baozi di questo posto finiscono alle dieci.»
+于是我们先去吃了包子。 = E così siamo andati prima a mangiare i baozi.
+@parco|4|vita|公园里的相亲角|L'angolo dei matrimoni
+每到周末，上海人民公园就特别热闹。 = Ogni fine settimana il Parco del Popolo di Shanghai si anima.
+很多父母拿着写满信息的纸，替孩子找对象。 = Molti genitori, con fogli pieni di informazioni, cercano un partner per i figli.
+纸上写着年龄、身高、工作和收入。 = Sui fogli ci sono età, altezza, lavoro e reddito.
+有意思的是，孩子们往往根本不知道这件事。 = La cosa curiosa è che spesso i figli non ne sanno assolutamente nulla.
+一位阿姨告诉我，她已经来了三年了。 = Una signora mi ha raccontato che ci va da tre anni.
+“找到合适的人了吗？”我问。 = «Ha trovato la persona giusta?», le ho chiesto.
+“女儿还没有，不过我交了不少朋友。” = «Per mia figlia no, ma io ho fatto un sacco di amicizie.»
+@carattere|4|cultura|一个写错的字|Un carattere sbagliato
+我的中文老师从来不用红笔改作业。 = Il mio insegnante di cinese non corregge mai i compiti in rosso.
+有一次，我把“休息”写成了“体息”。 = Una volta ho scritto «体息» invece di «休息».
+他没有批评我，只是在旁边画了一棵树。 = Non mi ha rimproverato: ha solo disegnato un albero accanto.
+“一个人靠着树，才是‘休’。”他解释说。 = «Una persona appoggiata a un albero: questo è "riposare"», ha spiegato.
+从此以后，我再也没有写错过这个字。 = Da allora non ho più sbagliato quel carattere.
+每次累了，我都会想起那棵小小的树。 = Ogni volta che sono stanco, ripenso a quel piccolo albero.
+@librerie|4|cultura|半夜还开着的书店|La libreria aperta di notte
+这条街上有一家二十四小时营业的书店。 = In questa via c'è una libreria aperta ventiquattr'ore su ventiquattro.
+白天，顾客大多是学生和游客。 = Di giorno i clienti sono per lo più studenti e turisti.
+到了半夜，来的人就完全不一样了。 = A notte fonda arrivano persone del tutto diverse.
+有刚下班的护士，也有赶不上末班车的年轻人。 = Infermiere appena smontate dal turno, ragazzi che hanno perso l'ultimo autobus.
+老板从来不赶人，还给每张桌子准备了热水。 = Il proprietario non manda mai via nessuno e su ogni tavolo mette dell'acqua calda.
+有人问他，这样做生意不会亏钱吗？ = Qualcuno gli ha chiesto se così non ci rimettesse.
+他说：“亏一点儿没关系，晚上总得有个地方亮着灯。” = Ha risposto: «Pazienza se ci rimetto un po': di notte ci vuole pure un posto con la luce accesa».
+@ponte|5|storia|没有钉子的桥|Il ponte senza chiodi
+在中国南方的山区，保存着许多古老的木桥。 = Nelle montagne del sud della Cina si conservano molti antichi ponti di legno.
+这些桥上盖着屋顶，看起来像一座长长的房子。 = Sono coperti da un tetto e sembrano lunghe case.
+令人惊讶的是，工匠建桥时不用一颗钉子。 = Sorprende che gli artigiani li costruissero senza un solo chiodo.
+他们把木头互相交叉，利用重量使结构更加稳定。 = Incrociavano le travi e usavano il peso per rendere la struttura più stabile.
+对村民来说，桥不仅是过河的路，也是休息、聊天和做买卖的地方。 = Per gli abitanti il ponte non era solo un passaggio, ma anche un luogo per riposare, parlare e commerciare.
+如今，懂得这种技术的老人越来越少了。 = Oggi gli anziani che conoscono questa tecnica sono sempre meno.
+幸运的是，有些年轻人又开始跟着他们学习。 = Per fortuna alcuni giovani hanno ricominciato a imparare da loro.
+@silenzio|5|vita|不说话的午餐|Il pranzo in silenzio
+公司附近新开了一家面馆，店员全都是听障人士。 = Vicino all'ufficio ha aperto un locale di spaghetti dove tutto il personale è sordo.
+墙上贴着简单的手势，教客人怎样点菜。 = Alla parete ci sono gesti semplici che insegnano ai clienti a ordinare.
+起初大家都有些紧张，生怕做错动作。 = All'inizio eravamo tutti un po' tesi, per paura di sbagliare i gesti.
+慢慢地，我们发现沉默并不尴尬。 = Poco a poco abbiamo scoperto che il silenzio non è imbarazzante.
+没有音乐，也没有人大声打电话，连面条的味道都变得更清楚了。 = Senza musica e senza nessuno che grida al telefono, persino il sapore degli spaghetti è più nitido.
+临走时，我用刚学会的手势说了一声“谢谢”。 = Uscendo ho detto «grazie» con il gesto appena imparato.
+@te|6|cultura|一片叶子的旅程|Il viaggio di una foglia
+据说，茶最初并不是饮料，而是一种药。 = Si dice che il tè in origine non fosse una bevanda ma una medicina.
+到了唐代，陆羽写出《茶经》，喝茶才逐渐成为一门艺术。 = In epoca Tang Lu Yu scrisse «Il canone del tè» e berlo divenne poco a poco un'arte.
+后来，马帮驮着茶叶翻山越岭，把它运往西藏。 = Più tardi le carovane di cavalli lo portarono attraverso le montagne fino al Tibet.
+途中日晒雨淋，茶叶不断发酵，反而产生了独特的香味。 = Lungo la via, tra sole e pioggia, le foglie fermentavano e prendevano così un aroma unico.
+商人们漂洋过海，又把茶带到了欧洲。 = I mercanti, attraversati i mari, lo portarono anche in Europa.
+有趣的是，世界各地对茶的称呼，大多来自两个发音。 = È curioso che quasi tutti i nomi del tè nel mondo derivino da due pronunce.
+由陆路传播的叫“cha”，由海路传播的叫“te”。 = Dove arrivò via terra si chiama «cha», dove arrivò via mare «te».

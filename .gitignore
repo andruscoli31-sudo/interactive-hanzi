@@ -14,3 +14,9 @@ android/app/src/main/assets/capacitor.plugins.json
 android/.idea
 
 precache-manifest.json
+
+# generati da `npm run catalogo` (titoli e anteprime delle fonti: non si versionano)
+public/data/catalogo.json
+public/data/esito-fonti.json
+test-results
+playwright-report

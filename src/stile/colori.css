@@ -1,0 +1,127 @@
+/* Colori della casa del tè: giada e legno di cachi, con cinque temi e la versione notturna. I contrasti sono provati in src/test/colori.test.ts. */
+:root {
+  --fondo: #e7ede4;
+  --carta: #f3f6ef;
+  --rialzo: #ffffff;
+  --testo: #15241f;
+  --testo2: #465a52;
+  --filo: #b9c7bb;
+  --insegna: #1f6153;
+  --su-insegna: #f0f5ea;
+  --accento: #1f6153;
+  --cachi: #b14a21;
+  --su-cachi: #ffffff;
+  --velo: rgb(21 36 31 / 45%);
+  --errore: #a32020;
+  --t1: #b3261e;
+  --t2: #8a5a00;
+  --t3: #1d6b3a;
+  --t4: #234e9c;
+  --t5: #5b6660;
+  color-scheme: light;
+}
+:root[data-colore='cobalto'] {
+  --fondo: #e4eaf2;
+  --carta: #f1f5fa;
+  --testo: #14203a;
+  --testo2: #465271;
+  --filo: #b6c1d6;
+  --insegna: #234a92;
+  --su-insegna: #f0f4fc;
+  --accento: #234a92;
+}
+:root[data-colore='peonia'] {
+  --fondo: #f5e6e8;
+  --carta: #fbf3f4;
+  --testo: #3a1420;
+  --testo2: #6f4550;
+  --filo: #dabbc2;
+  --insegna: #9c2550;
+  --su-insegna: #fdf0f3;
+  --accento: #9c2550;
+  --cachi: #9a4a12;
+}
+:root[data-colore='prugna'] {
+  --fondo: #ebe6f0;
+  --carta: #f6f2f9;
+  --testo: #271a3a;
+  --testo2: #584a6b;
+  --filo: #c5b9d3;
+  --insegna: #5b3585;
+  --su-insegna: #f6f0fc;
+  --accento: #5b3585;
+}
+:root[data-colore='terracotta'] {
+  --fondo: #f4e8dc;
+  --carta: #fbf4ec;
+  --testo: #35200f;
+  --testo2: #6a4f3a;
+  --filo: #d9c1a9;
+  --insegna: #93401c;
+  --su-insegna: #fdf2e8;
+  --accento: #93401c;
+  --cachi: #1f6153;
+}
+:root[data-tema='scuro'] {
+  --fondo: #10211c;
+  --carta: #182e27;
+  --rialzo: #203a32;
+  --testo: #e8f0e2;
+  --testo2: #a9bdb0;
+  --filo: #355147;
+  --insegna: #2a7362;
+  --su-insegna: #f2f8ec;
+  --accento: #8fcfb6;
+  --cachi: #f09a6c;
+  --su-cachi: #2a1206;
+  --velo: rgb(0 0 0 / 60%);
+  --errore: #ff9d93;
+  --t1: #ff9d93;
+  --t2: #f0c060;
+  --t3: #8ddba6;
+  --t4: #9dbcff;
+  --t5: #b8c4bd;
+  color-scheme: dark;
+}
+:root[data-tema='scuro'][data-colore='cobalto'] {
+  --fondo: #111b30;
+  --carta: #1a2742;
+  --rialzo: #243354;
+  --testo: #e6ecf8;
+  --testo2: #aab7d3;
+  --filo: #384a70;
+  --insegna: #33599f;
+  --accento: #a2c0ff;
+}
+:root[data-tema='scuro'][data-colore='peonia'] {
+  --fondo: #2a1019;
+  --carta: #3a1a25;
+  --rialzo: #4a2431;
+  --testo: #fbe9ed;
+  --testo2: #d9b0bb;
+  --filo: #6b3a4a;
+  --insegna: #a53560;
+  --accento: #ffa9c1;
+}
+:root[data-tema='scuro'][data-colore='prugna'] {
+  --fondo: #1d142b;
+  --carta: #2b1f3e;
+  --rialzo: #382a50;
+  --testo: #f0e9f8;
+  --testo2: #c3b3d6;
+  --filo: #53416d;
+  --insegna: #6b4599;
+  --accento: #d0b3f5;
+}
+:root[data-tema='scuro'][data-colore='terracotta'] {
+  --fondo: #27170d;
+  --carta: #362215;
+  --rialzo: #452e1e;
+  --testo: #f8ebdf;
+  --testo2: #d6b89f;
+  --filo: #654833;
+  --insegna: #9a4a25;
+  --accento: #ffb48c;
+  --cachi: #8fcfb6;
+  --su-cachi: #0d211b;
+}
