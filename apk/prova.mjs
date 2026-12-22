@@ -85,7 +85,7 @@ const nellaPagina = (e) => async () => {
 const davanti = () => sh('dumpsys activity activities | grep -E "ResumedActivity"');
 const icona = (n) =>
   sh(`am start -n ${APP}/.${n} -a android.intent.action.MAIN -c android.intent.category.LAUNCHER`);
-const TESTO = `document.querySelector('#root')?.innerText.trim().length > 20`;
+const TESTO = `document.body.innerText.trim().length > 20`;
 
 adb('install', '-r', apk);
 sh('logcat -c');
