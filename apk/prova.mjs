@@ -115,7 +115,6 @@ await finche(
 );
 console.log(await js(`getComputedStyle(document.querySelector('.shell__header')).paddingTop`));
 scatta('1-studio');
-await js(`localStorage.setItem('prova-apk', 'da Studio')`);
 await finche(
   'niente service worker, voce presente',
   nellaPagina(`!('serviceWorker' in navigator) && 'speechSynthesis' in window`),
@@ -131,6 +130,14 @@ for (const n of ['Interactive', 'Studio', 'Interactive', 'Studio']) {
     nellaPagina(`location.pathname === '${base}' && ${TESTO}`),
   );
 }
+
+icona('Studio');
+await finche(
+  'Studio riapre con i suoi dati',
+  nellaPagina(`location.pathname.startsWith('/hanzi-studio/') && ${TESTO}`),
+  90,
+);
+await js(`localStorage.setItem('prova-apk', 'da Studio')`);
 
 icona('Interactive');
 await finche(
