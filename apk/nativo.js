@@ -9,6 +9,26 @@
     /* resta: l'app funziona lo stesso */
   }
 
+  // Ora e icone del telefono: chiare sullo sfondo scuro, scure su quello chiaro, secondo il tema dell'app e non del telefono.
+  const barre = () => {
+    const [r, g, b] = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) ?? []).map(
+      Number,
+    );
+    if (b === undefined) return;
+    const scuro = 0.299 * r + 0.587 * g + 0.114 * b < 128;
+    void P.SystemBars?.setStyle({ style: scuro ? 'DARK' : 'LIGHT' }).catch(() => {});
+  };
+  addEventListener('load', () => {
+    barre();
+    new MutationObserver(() => setTimeout(barre, 400)).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-tema', 'class', 'style'],
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () =>
+      setTimeout(barre, 400),
+    );
+  });
+
   // La WebView di Android non ha la voce del browser: si offre la stessa interfaccia sopra il motore del telefono.
   if (P.TextToSpeech && !('speechSynthesis' in window)) {
     let giro = 0;
