@@ -1,5 +1,12 @@
 // Aggiunto alle pagine solo dentro l'APK: voce sintetica, salvataggio dei file e niente service worker (i file sono già sul telefono).
 (() => {
+  // Prima pagina dell'APK: index.html?_vai=/sezione/… diventa l'indirizzo vero (vedi MainActivity).
+  if (location.pathname.endsWith('/index.html')) {
+    const vai = new URLSearchParams(location.search).get('_vai');
+    const base = location.pathname.slice(0, -'index.html'.length);
+    history.replaceState(null, '', vai?.startsWith(base) ? vai : base);
+  }
+
   const P = globalThis.Capacitor?.Plugins;
   if (!globalThis.Capacitor?.isNativePlatform?.() || !P) return;
 

@@ -115,11 +115,29 @@ await finche(
 );
 console.log(await js(`getComputedStyle(document.querySelector('.shell__header')).paddingTop`));
 scatta('1-studio');
-await js(`localStorage.setItem('prova-apk', 'da Studio')`);
 await finche(
   'niente service worker, voce presente',
   nellaPagina(`!('serviceWorker' in navigator) && 'speechSynthesis' in window`),
 );
+
+// Avvio a freddo ripetuto: la prima pagina non deve dipendere dalla velocità del telefono.
+for (const n of ['Interactive', 'Studio', 'Interactive', 'Studio']) {
+  sh(`am force-stop ${APP}`);
+  icona(n);
+  const base = n === 'Studio' ? '/hanzi-studio/' : '/interactive-hanzi/';
+  await finche(
+    `avvio a freddo di ${n}`,
+    nellaPagina(`location.pathname === '${base}' && ${TESTO}`),
+  );
+}
+
+icona('Studio');
+await finche(
+  'Studio riapre con i suoi dati',
+  nellaPagina(`location.pathname.startsWith('/hanzi-studio/') && ${TESTO}`),
+  90,
+);
+await js(`localStorage.setItem('prova-apk', 'da Studio')`);
 
 icona('Interactive');
 await finche(
