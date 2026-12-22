@@ -1,0 +1,33 @@
+# Brani di pubblico dominio con traduzione italiana di servizio scritta per l'app. @id|livello|tema|titolo|titolo italiano|autore
+@lunyu|6|letteratura|论语选读|Dai Dialoghi di Confucio|孔子 e discepoli (V sec. a.C.)
+学而时习之，不亦说乎？ = Imparare e a tempo debito ripassare: non è una gioia?
+有朋自远方来，不亦乐乎？ = Avere amici che vengono da lontano: non è una felicità?
+三人行，必有我师焉。 = Tra tre che camminano insieme, c'è di certo un mio maestro.
+温故而知新，可以为师矣。 = Chi ripassa l'antico e comprende il nuovo può essere maestro.
+学而不思则罔，思而不学则殆。 = Studiare senza pensare è smarrirsi, pensare senza studiare è pericoloso.
+知之为知之，不知为不知，是知也。 = Sapere di sapere ciò che si sa, e di non sapere ciò che non si sa: questo è sapere.
+己所不欲，勿施于人。 = Non fare agli altri ciò che non vuoi per te.
+@daodejing|7|letteratura|道德经选读|Dal Daodejing|老子 (attribuito a Laozi)
+道可道，非常道。 = La Via che si può dire non è la Via costante.
+名可名，非常名。 = Il nome che si può nominare non è il nome costante.
+上善若水。 = Il bene più alto è come l'acqua.
+水善利万物而不争。 = L'acqua giova a tutte le cose e non contende.
+千里之行，始于足下。 = Un viaggio di mille miglia comincia sotto i piedi.
+知人者智，自知者明。 = Chi conosce gli altri è sapiente, chi conosce sé è illuminato.
+大器晚成，大音希声。 = Il grande vaso si compie tardi, il grande suono si ode appena.
+@zhuangzi|7|letteratura|庄周梦蝶|Zhuangzi sogna la farfalla|庄子 (Zhuangzi, IV sec. a.C.)
+昔者庄周梦为胡蝶，栩栩然胡蝶也。 = Una volta Zhuang Zhou sognò di essere una farfalla, una farfalla che volava leggera.
+自喻适志与，不知周也。 = Contenta di sé, non sapeva di essere Zhou.
+俄然觉，则蘧蘧然周也。 = D'un tratto si svegliò, ed era proprio Zhou.
+不知周之梦为胡蝶与，胡蝶之梦为周与？ = Non sapeva se Zhou avesse sognato di essere farfalla, o la farfalla sognasse di essere Zhou.
+@guxiang|6|letteratura|故乡（结尾）|Il paese natale (finale)|鲁迅 (Lu Xun, 1921)
+我在朦胧中，眼前展开一片海边碧绿的沙地来，上面深蓝的天空中挂着一轮金黄的圆月。 = Nel dormiveglia mi si aprì davanti una distesa verde smeraldo in riva al mare, e sopra, nel cielo blu scuro, una luna tonda e dorata.
+我想：希望是本无所谓有，无所谓无的。 = Pensai: della speranza non si può dire che ci sia, né che non ci sia.
+这正如地上的路；其实地上本没有路，走的人多了，也便成了路。 = È proprio come le strade sulla terra: in origine la terra non ha strade, ma quando molti ci camminano, una strada si fa.
+@loushi|7|letteratura|陋室铭|Iscrizione per una povera stanza|刘禹锡 (Liu Yuxi, Tang)
+山不在高，有仙则名。 = Non conta che il monte sia alto: se c'è un immortale è famoso.
+水不在深，有龙则灵。 = Non conta che l'acqua sia profonda: se c'è un drago è prodigiosa.
+斯是陋室，惟吾德馨。 = Questa è una povera stanza, ma la mia virtù la profuma.
+苔痕上阶绿，草色入帘青。 = Il muschio sale verde sui gradini, il colore dell'erba entra azzurro dalla tenda.
+谈笑有鸿儒，往来无白丁。 = Vi si parla e si ride con grandi eruditi, non vi passano ignoranti.
+孔子云：何陋之有？ = Disse Confucio: «Che cosa c'è di povero?»

@@ -1,0 +1,65 @@
+# Chengyu raccontati per l'app: le storie sono tradizionali, i testi sono scritti qui. @id|livello|tema|chengyu|significato italiano
+@huashe|3|cultura|画蛇添足|Disegnare il serpente e aggiungere le zampe: rovinare tutto per eccesso
+几个人只有一壶酒，不够大家喝。 = Alcune persone avevano una sola brocca di vino, non bastava per tutti.
+他们决定比赛画蛇，谁先画完，谁喝酒。 = Decisero una gara: chi disegnava per primo un serpente beveva.
+有一个人画得最快。 = Uno fu il più veloce.
+他看别人还没画完，就给蛇画上了脚。 = Vedendo che gli altri non avevano finito, disegnò al serpente le zampe.
+这时候，另一个人也画完了，拿走了酒。 = In quel momento un altro finì e prese il vino.
+他说：“蛇没有脚，你画的不是蛇。” = Disse: «I serpenti non hanno zampe: il tuo non è un serpente».
+@shouzhu|3|cultura|守株待兔|Stare vicino al ceppo ad aspettare la lepre: sperare nella fortuna senza far nulla
+从前有一个农民，每天在地里工作。 = C'era una volta un contadino che ogni giorno lavorava nei campi.
+有一天，一只兔子跑得太快，撞在树上死了。 = Un giorno una lepre che correva troppo forte sbatté contro un albero e morì.
+农民很高兴，晚上吃了兔子肉。 = Il contadino, contento, quella sera mangiò la lepre.
+从那天起，他不再工作，天天坐在树下等兔子。 = Da quel giorno non lavorò più: sedeva sotto l'albero ad aspettare lepri.
+兔子没有来，他的地里长满了草。 = Lepri non ne vennero, e il campo si riempì d'erbacce.
+@jingdi|3|cultura|井底之蛙|La rana in fondo al pozzo: chi ha una visione ristretta
+一只青蛙住在井里。 = Una rana viveva in un pozzo.
+它觉得自己的家是世界上最好的地方。 = Pensava che la sua casa fosse il posto più bello del mondo.
+有一天，来了一只大海龟。 = Un giorno arrivò una grande tartaruga marina.
+青蛙问：“大海有我的井这么大吗？” = La rana chiese: «Il mare è grande come il mio pozzo?»
+海龟说：“海大得看不到边。” = La tartaruga rispose: «Il mare è così grande che non se ne vede la fine».
+青蛙听了，半天说不出话来。 = Sentito questo, la rana rimase a lungo senza parole.
+@saiweng|5|cultura|塞翁失马|Il vecchio della frontiera perde il cavallo: una disgrazia può essere una fortuna
+边境上住着一位老人，他的马跑丢了。 = Alla frontiera viveva un vecchio a cui scappò il cavallo.
+邻居来安慰他，他却说：“也许这是好事。” = I vicini vennero a consolarlo, ma lui disse: «Forse è un bene».
+几个月后，那匹马带着一匹好马回来了。 = Mesi dopo il cavallo tornò portando con sé un ottimo destriero.
+大家祝贺他，他说：“也许这是坏事。” = Tutti si congratularono e lui: «Forse è un male».
+果然，他的儿子骑马时摔断了腿。 = Infatti il figlio, cavalcando, si ruppe una gamba.
+后来发生战争，年轻人都要去打仗，他的儿子却因为腿伤留在了家里。 = Poi scoppiò la guerra e i giovani dovettero partire; suo figlio, ferito, restò a casa.
+@yugong|4|cultura|愚公移山|Il vecchio sciocco sposta le montagne: la costanza vince tutto
+愚公家的门口有两座大山，出门很不方便。 = Davanti alla casa di Yugong c'erano due grandi montagne, uscire era scomodo.
+他决定带着全家把山搬走。 = Decise di spostarle con tutta la famiglia.
+有人笑他：“你已经九十岁了，怎么搬得完？” = Qualcuno rise: «Hai novant'anni, come pensi di finire?»
+愚公说：“我死了，还有儿子；儿子死了，还有孙子。” = Yugong disse: «Morto io c'è mio figlio; morto lui, i nipoti».
+“山不会再长高，为什么搬不完呢？” = «La montagna non cresce più: perché non dovremmo riuscirci?»
+@duiniu|4|cultura|对牛弹琴|Suonare la cetra al bue: parlare a chi non può capire
+古时候有一位音乐家，琴弹得非常好。 = Anticamente c'era un musicista che suonava benissimo la cetra.
+一天，他看见一头牛在吃草，就给它弹了一首名曲。 = Un giorno vide un bue che brucava e gli suonò un brano famoso.
+牛连头也不抬，继续吃草。 = Il bue non alzò nemmeno la testa e continuò a mangiare.
+音乐家又弹出蚊子和小牛的声音。 = Il musicista allora imitò il suono delle zanzare e di un vitellino.
+牛马上竖起耳朵，认真地听了起来。 = Il bue drizzò subito le orecchie e si mise ad ascoltare con attenzione.
+@wangyang|3|cultura|亡羊补牢|Riparare l'ovile dopo aver perso la pecora: meglio tardi che mai
+一个人养了很多羊。 = Un uomo allevava molte pecore.
+一天早上，他发现少了一只。 = Una mattina si accorse che ne mancava una.
+原来羊圈破了一个洞，狼晚上进来了。 = Nell'ovile c'era un buco e di notte era entrato il lupo.
+邻居说：“快修一修吧！” = Il vicino disse: «Riparalo, presto!»
+他说：“羊已经没了，还修什么？” = Rispose: «La pecora ormai non c'è più, che lo riparo a fare?»
+第二天，又少了一只羊。 = Il giorno dopo ne mancava un'altra.
+他赶快把洞修好，从此再也没有丢过羊。 = Allora si affrettò a chiudere il buco, e non perse più pecore.
+@zixiang|4|cultura|自相矛盾|Lancia e scudo: contraddirsi da soli
+一个商人在街上卖矛和盾。 = Un mercante vendeva per strada lance e scudi.
+他举起盾说：“我的盾最坚固，什么都刺不破！” = Alzò lo scudo: «Il mio scudo è il più solido, niente può trapassarlo!»
+然后他又举起矛说：“我的矛最锋利，什么都能刺破！” = Poi alzò la lancia: «La mia lancia è la più affilata, trapassa ogni cosa!»
+有人问他：“用你的矛刺你的盾，会怎么样？” = Uno gli chiese: «E se usi la tua lancia contro il tuo scudo?»
+商人红着脸，一句话也说不出来。 = Il mercante, rosso in viso, non seppe dire una parola.
+@bamiao|3|cultura|拔苗助长|Tirare le piantine per farle crescere: la fretta rovina
+有个农民觉得他的苗长得太慢了。 = Un contadino trovava che le sue piantine crescessero troppo lentamente.
+他想了一个办法：把每棵苗都拔高一点儿。 = Gli venne un'idea: tirarle su tutte un pochino.
+晚上回到家，他说：“今天累死了，不过苗都长高了！” = La sera a casa disse: «Sono stanco morto, ma le piantine sono cresciute!»
+儿子跑到地里一看，苗全都死了。 = Il figlio corse nel campo a vedere: erano tutte morte.
+@zhaosan|5|cultura|朝三暮四|Tre al mattino e quattro la sera: cambiare continuamente idea
+有个老人养了一群猴子，每天喂它们橡子。 = Un vecchio allevava un branco di scimmie e le nutriva di ghiande.
+后来粮食不够，他对猴子说：“早上三个，晚上四个，行吗？” = Quando il cibo scarseggiò disse loro: «Tre al mattino e quattro la sera, va bene?»
+猴子们气得又跳又叫。 = Le scimmie, furiose, saltavano e gridavano.
+老人想了想，说：“那就早上四个，晚上三个吧。” = Il vecchio ci pensò: «Allora quattro al mattino e tre la sera».
+猴子们听了，高兴得在地上打滚。 = Le scimmie, sentendolo, si rotolarono a terra dalla gioia.
