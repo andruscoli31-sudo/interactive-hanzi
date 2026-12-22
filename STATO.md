@@ -11,7 +11,7 @@ Aggiornato: 22 dicembre 2026. Con «continua» si riparte dalla prima voce apert
 - Catalogo automatico, controlli e pubblicazione con GitHub Actions.
 - Hanzi Studio 0.9.0: arrivi, «Visto nel mondo reale», collegamenti con ritorno al punto, novità spiegate, sincronizzazione tra dispositivi.
 - Prove con le due app vere insieme (`e2e-ponte/`), anche nei controlli automatici dei due repository.
-- APK unica con due icone (`apk/`): si compila.
+- APK unica con due icone (`apk/`): compilata e provata su un Android 15 emulato a ogni pubblicazione (`apk/prova.mjs`).
 - Le due app sono online; il giro parola mandata, arrivata, accettata è stato provato sul sito vero.
 
 ## Da fare
@@ -21,4 +21,4 @@ Aggiornato: 22 dicembre 2026. Con «continua» si riparte dalla prima voce apert
 
 ## Non provato
 
-Accesso reale con Google ed email, Supabase reale, telefono vero, audio in sottofondo, riproduzione vera di YouTube.
+Accesso reale con Google ed email, Supabase reale, telefono vero (l'APK solo su emulatore), audio in sottofondo, riproduzione vera di YouTube.
