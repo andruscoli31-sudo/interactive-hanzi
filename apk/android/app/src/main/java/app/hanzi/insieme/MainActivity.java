@@ -7,9 +7,11 @@ import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import com.getcapacitor.CapConfig;
 import java.util.Map;
 
 public class MainActivity extends BridgeActivity {
@@ -18,17 +20,36 @@ public class MainActivity extends BridgeActivity {
     private static final String STUDIO = "/hanzi-studio/";
     private static final String INTERACTIVE = "/interactive-hanzi/";
 
+    private boolean avviata = false;
+
     @Override
     public void onCreate(Bundle stato) {
+        String dove = destinazione(getIntent());
+        // Un solo caricamento, già sulla sezione giusta: niente pagina vuota nella cronologia.
+        config = new CapConfig.Builder(this)
+            .setStartPath(dove == null ? STUDIO : dove)
+            .setBackgroundColor(getString(R.color.carta))
+            .create();
         super.onCreate(stato);
         bridge.setWebViewClient(new DueApp(bridge));
-        String dove = destinazione(getIntent());
-        bridge.getWebView().loadUrl(ORIGINE + (dove == null ? STUDIO : dove));
+        getOnBackPressedDispatcher().addCallback(
+            this,
+            new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    if (bridge.getWebView().canGoBack()) bridge.getWebView().goBack();
+                    else moveTaskToBack(true);
+                }
+            }
+        );
+        avviata = true;
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // Capacitor lo chiama anche durante l'avvio, quando la pagina giusta sta già arrivando.
+        if (!avviata) return;
         String dove = destinazione(intent);
         if (dove == null) return;
         // Toccando l'icona della sezione già aperta si resta dove si era.

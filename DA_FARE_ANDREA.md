@@ -63,7 +63,7 @@ Il limite gratuito di YouTube è di 100 ricerche al giorno. L'app riusa le rispo
 
 Su iPhone: Safari, pulsante **Condividi**, **Aggiungi alla schermata Home**. Lì le due icone possono avere archivi separati: per farle parlare serve l'accesso (punti 2 e 3).
 
-**L'APK unica con due icone** (solo Android, facoltativa):
+**L'APK unica con due icone** (solo Android, facoltativa). La prima, `hanzi.apk`, te l'ho mandata in chat: puoi aprirla subito sul telefono (punto 4). I punti da 1 a 3 servono per gli aggiornamenti.
 
 1. Salva la chiave di firma. Ti ho mandato in chat due file: `chiave-base64.txt` e `password.txt`. Tienili anche in un posto sicuro: senza, le APK future non aggiornano quella installata.
 2. Apri <https://github.com/andruscoli31-sudo/interactive-hanzi/settings/secrets/actions>, **New repository secret**: nome `CHIAVE_APK_BASE64`, valore il contenuto di `chiave-base64.txt`. Poi un secondo: nome `CHIAVE_APK_PASSWORD`, valore il contenuto di `password.txt`.
