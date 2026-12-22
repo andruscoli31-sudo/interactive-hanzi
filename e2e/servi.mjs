@@ -29,7 +29,7 @@ createServer((q, r) => {
   const rel = normalize(p.slice(base.length)).replace(/^(\.\.[/\\])+/, '');
   let f = join(APP[base], rel);
   if (base === '/interactive-hanzi/' && rel === 'data/catalogo.json')
-    f = join(qui, 'catalogo-finto.json');
+    f = process.env.CATALOGO ?? join(qui, 'catalogo-finto.json');
   let stato = 200;
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
   if (!existsSync(f)) {

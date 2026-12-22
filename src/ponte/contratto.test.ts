@@ -75,7 +75,9 @@ describe('deposito del ponte', () => {
   });
   it('invia senza doppioni, Studio risponde, Interactive vede l’esito', async () => {
     p = new Ponte('prova-ponte');
-    const { id: _i, v: _v, creatoIl: _c, dispositivo: _d, ...dati } = arrivi[0];
+    const { tipo, zh, pinyin, glossaEn, significatoIt, frase, frasePinyin, fraseIt, fonte } =
+      arrivi[0];
+    const dati = { tipo, zh, pinyin, glossaEn, significatoIt, frase, frasePinyin, fraseIt, fonte };
     expect((await p.invia(dati)).nuovo).toBe(true);
     const bis = await p.invia(dati);
     expect(bis.nuovo).toBe(false);
