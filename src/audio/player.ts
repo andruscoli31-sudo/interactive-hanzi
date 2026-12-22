@@ -17,7 +17,19 @@ export interface StatoPlayer {
   riga: number;
   errore: string | null;
 }
-const VUOTO: StatoPlayer = { contenuto: null, motore: null, attivo: false, pronto: false, ms: 0, durata: 0, velocita: 1, a: null, b: null, riga: -1, errore: null };
+const VUOTO: StatoPlayer = {
+  contenuto: null,
+  motore: null,
+  attivo: false,
+  pronto: false,
+  ms: 0,
+  durata: 0,
+  velocita: 1,
+  a: null,
+  b: null,
+  riga: -1,
+  errore: null,
+};
 export const player = crea<StatoPlayer>(VUOTO);
 const metti = (p: Partial<StatoPlayer>) => player.set({ ...player.get(), ...p });
 
@@ -87,8 +99,13 @@ function batti() {
     }
   }
   ultimo = ora;
-  if (s.motore === 'youtube' && yt && s.pronto) metti({ ms: yt.getCurrentTime() * 1000, durata: (yt.getDuration() || 0) * 1000 });
-  else if (s.motore === 'audio' && audio) metti({ ms: audio.currentTime * 1000, durata: (Number.isFinite(audio.duration) ? audio.duration : (s.contenuto.durata ?? 0)) * 1000 });
+  if (s.motore === 'youtube' && yt && s.pronto)
+    metti({ ms: yt.getCurrentTime() * 1000, durata: (yt.getDuration() || 0) * 1000 });
+  else if (s.motore === 'audio' && audio)
+    metti({
+      ms: audio.currentTime * 1000,
+      durata: (Number.isFinite(audio.duration) ? audio.duration : (s.contenuto.durata ?? 0)) * 1000,
+    });
   const n = player.get();
   if (!n.attivo) return;
   if (finoA !== null && n.ms >= finoA - 30) {
@@ -138,7 +155,13 @@ export function impostaRighe(r: readonly Riga[]): void {
 
 export async function apriVideo(c: Contenuto, posto: HTMLElement, inizio: number): Promise<void> {
   pulisciTutto();
-  player.set({ ...VUOTO, contenuto: c, motore: 'youtube', ms: inizio, velocita: impostazioni.get().velocita });
+  player.set({
+    ...VUOTO,
+    contenuto: c,
+    motore: 'youtube',
+    ms: inizio,
+    velocita: impostazioni.get().velocita,
+  });
   try {
     await caricaApi();
   } catch (e) {
@@ -153,7 +176,13 @@ export async function apriVideo(c: Contenuto, posto: HTMLElement, inizio: number
     videoId: c.video,
     width: '100%',
     height: '100%',
-    playerVars: { playsinline: 1, rel: 0, cc_load_policy: 0, start: Math.floor(inizio / 1000), origin: location.origin },
+    playerVars: {
+      playsinline: 1,
+      rel: 0,
+      cc_load_policy: 0,
+      start: Math.floor(inizio / 1000),
+      origin: location.origin,
+    },
     events: {
       onReady: () => {
         yt?.setPlaybackRate(player.get().velocita);
@@ -165,7 +194,12 @@ export async function apriVideo(c: Contenuto, posto: HTMLElement, inizio: number
         metti({ attivo: e.data === 1 || e.data === 3 });
       },
       onError: (e: { data: number }) =>
-        metti({ errore: e.data === 101 || e.data === 150 || e.data === 153 ? 'non-incorporabile' : 'Questo video non è più disponibile.' }),
+        metti({
+          errore:
+            e.data === 101 || e.data === 150 || e.data === 153
+              ? 'non-incorporabile'
+              : 'Questo video non è più disponibile.',
+        }),
     },
   });
   avviaOrologio();
@@ -183,7 +217,15 @@ export function apriAudio(c: Contenuto, inizio: number): void {
   a.defaultPlaybackRate = v;
   a.playbackRate = v;
   a.volume = impostazioni.get().volMedia / 100;
-  player.set({ ...VUOTO, contenuto: c, motore: 'audio', pronto: true, ms: inizio, durata: (c.durata ?? 0) * 1000, velocita: v });
+  player.set({
+    ...VUOTO,
+    contenuto: c,
+    motore: 'audio',
+    pronto: true,
+    ms: inizio,
+    durata: (c.durata ?? 0) * 1000,
+    velocita: v,
+  });
   a.onloadedmetadata = () => {
     if (inizio) a.currentTime = inizio / 1000;
   };
@@ -193,7 +235,12 @@ export function apriAudio(c: Contenuto, inizio: number): void {
     metti({ attivo: false });
     suPosizione(c, 0, true);
   };
-  a.onerror = () => a.getAttribute('src') && metti({ attivo: false, errore: 'L’audio non si carica: controlla la connessione o aprilo sul sito.' });
+  a.onerror = () =>
+    a.getAttribute('src') &&
+    metti({
+      attivo: false,
+      errore: 'L’audio non si carica: controlla la connessione o aprilo sul sito.',
+    });
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: c.titolo.map((p) => p.t).join(''),
@@ -214,7 +261,14 @@ export function apriVoce(c: Contenuto, riga: number): void {
   const s = player.get();
   if (s.contenuto?.id === c.id && s.motore === 'voce') return;
   pulisciTutto();
-  player.set({ ...VUOTO, contenuto: c, motore: 'voce', pronto: true, riga: Math.max(0, riga), velocita: impostazioni.get().velVoce });
+  player.set({
+    ...VUOTO,
+    contenuto: c,
+    motore: 'voce',
+    pronto: true,
+    riga: Math.max(0, riga),
+    velocita: impostazioni.get().velVoce,
+  });
   avviaOrologio();
 }
 async function leggiDa(i: number) {

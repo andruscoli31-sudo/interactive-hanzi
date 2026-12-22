@@ -69,7 +69,10 @@ export class Ponte {
   // ---------- Interactive scrive ----------
   /** Aggiunge un arrivo. Lo stesso incontro (parola, contenuto, punto) non si ripete. */
   async invia(
-    dati: Omit<Arrivo, 'id' | 'v' | 'creatoIl' | 'dispositivo'> & { id?: string; creatoIl?: string },
+    dati: Omit<Arrivo, 'id' | 'v' | 'creatoIl' | 'dispositivo'> & {
+      id?: string;
+      creatoIl?: string;
+    },
   ): Promise<{ arrivo: Arrivo; nuovo: boolean }> {
     const a = leggiArrivo({
       ...dati,
@@ -99,7 +102,11 @@ export class Ponte {
   }
 
   // ---------- Studio scrive ----------
-  async rispondi(arrivoIds: readonly string[], esito: EsitoArrivo, lemmaId: string | null): Promise<void> {
+  async rispondi(
+    arrivoIds: readonly string[],
+    esito: EsitoArrivo,
+    lemmaId: string | null,
+  ): Promise<void> {
     const il = new Date().toISOString();
     await this.db.ricevute.bulkAdd(
       arrivoIds.map((arrivoId) => ({

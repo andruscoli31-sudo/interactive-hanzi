@@ -1,7 +1,13 @@
 // Stato condiviso dell'app: impostazioni, preferenze comuni con Studio, archivio e ponte. Un solo punto di scrittura.
 import { useSyncExternalStore } from 'react';
 import { Ponte } from '../ponte/deposito';
-import { ascoltaComuni, COMUNI_PREDEFINITE, leggiComuni, pulisciComuni, scriviComuni } from '../ponte/comuni';
+import {
+  ascoltaComuni,
+  COMUNI_PREDEFINITE,
+  leggiComuni,
+  pulisciComuni,
+  scriviComuni,
+} from '../ponte/comuni';
 import type { Comuni } from '../ponte/comuni';
 import { InteractiveDb } from './db';
 import { FUORI_PROFILO, PREDEFINITE, pulisci } from './impostazioni';
@@ -28,7 +34,15 @@ export function crea<T>(iniziale: T) {
   };
 }
 export type Deposito<T> = ReturnType<typeof crea<T>>;
-export const usa = <T>(d: Deposito<T>): T => useSyncExternalStore((f) => { const via = d.ascolta(f); return () => void via(); }, d.get, d.get);
+export const useDeposito = <T>(d: Deposito<T>): T =>
+  useSyncExternalStore(
+    (f) => {
+      const via = d.ascolta(f);
+      return () => void via();
+    },
+    d.get,
+    d.get,
+  );
 
 const CHIAVE = 'ih2.impostazioni';
 const CHIAVE_PROFILI = 'ih2.profili';
@@ -54,7 +68,8 @@ export const comuni = crea<Comuni>(comuniIniziali());
 
 function comuniIniziali(): Comuni {
   const c = leggiComuni();
-  if (c?.insieme === false) return pulisciComuni({ ...leggi(CHIAVE_MIE) as object, insieme: false });
+  if (c?.insieme === false)
+    return pulisciComuni({ ...(leggi(CHIAVE_MIE) as object), insieme: false });
   return c ?? COMUNI_PREDEFINITE;
 }
 ascoltaComuni(() => {
@@ -62,12 +77,16 @@ ascoltaComuni(() => {
   applicaAspetto();
 });
 
-export const usaImpostazioni = (): Impostazioni => usa(impostazioni);
-export const usaComuni = (): Comuni => usa(comuni);
+export const useImpostazioni = (): Impostazioni => useDeposito(impostazioni);
+export const useComuni = (): Comuni => useDeposito(comuni);
 
 function copiaNelDb() {
   void db.preferenze
-    .put({ id: 'interactive', dati: { impostazioni: impostazioni.get(), profili: profili.get() }, aggiornato: new Date().toISOString() })
+    .put({
+      id: 'interactive',
+      dati: { impostazioni: impostazioni.get(), profili: profili.get() },
+      aggiornato: new Date().toISOString(),
+    })
     .catch(() => undefined);
 }
 export function cambia(parte: Partial<Impostazioni>): void {
@@ -97,7 +116,11 @@ export function applicaProfilo(p: Profilo): void {
   cambia(v);
 }
 export function ripristina(chiavi: readonly (keyof Impostazioni)[]): void {
-  cambia(Object.fromEntries(chiavi.map((k) => [k, structuredClone(PREDEFINITE[k])])) as Partial<Impostazioni>);
+  cambia(
+    Object.fromEntries(
+      chiavi.map((k) => [k, structuredClone(PREDEFINITE[k])]),
+    ) as Partial<Impostazioni>,
+  );
 }
 /** Impostazioni arrivate da un altro dispositivo. */
 export async function rileggiDalDb(): Promise<void> {
@@ -118,7 +141,9 @@ export function applicaAspetto(): void {
   const i = impostazioni.get();
   const c = comuni.get();
   const r = document.documentElement;
-  const scuro = c.tema === 'dark' || (c.tema === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const scuro =
+    c.tema === 'dark' ||
+    (c.tema === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   r.dataset.tema = scuro ? 'scuro' : 'chiaro';
   r.dataset.colore = i.colore;
   r.dataset.carattere = i.carattere;
@@ -127,6 +152,9 @@ export function applicaAspetto(): void {
   r.style.fontSize = `${c.testo}%`;
   r.style.setProperty('--corpo', `${i.corpo / 16}rem`);
   r.style.setProperty('--interlinea', String(i.interlinea));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(r).getPropertyValue('--fondo').trim());
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', getComputedStyle(r).getPropertyValue('--fondo').trim());
 }
-if (typeof matchMedia !== 'undefined') matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applicaAspetto);
+if (typeof matchMedia !== 'undefined')
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applicaAspetto);

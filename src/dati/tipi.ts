@@ -1,7 +1,17 @@
 // Tipi dei dati di Interactive Hanzi: contenuti, testi, progressi, raccolte, fonti, note.
 import type { Parola } from '../core/annota.ts';
 
-export type Tipo = 'video' | 'musica' | 'notizie' | 'blog' | 'podcast' | 'lettura' | 'poesia' | 'chengyu' | 'classico' | 'testo';
+export type Tipo =
+  | 'video'
+  | 'musica'
+  | 'notizie'
+  | 'blog'
+  | 'podcast'
+  | 'lettura'
+  | 'poesia'
+  | 'chengyu'
+  | 'classico'
+  | 'testo';
 export interface Fonte {
   id: string;
   nome: string;

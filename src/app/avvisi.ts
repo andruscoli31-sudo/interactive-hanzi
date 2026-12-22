@@ -12,7 +12,8 @@ export function avvisa(testo: string, azione?: Avviso['azione']): void {
   clearTimeout(t);
   t = setTimeout(() => avviso.set(null), azione ? 7000 : 3500);
 }
-export const errore = (e: unknown): void => avvisa(e instanceof Error ? e.message : 'Qualcosa non ha funzionato. Riprova.');
+export const errore = (e: unknown): void =>
+  avvisa(e instanceof Error ? e.message : 'Qualcosa non ha funzionato. Riprova.');
 
 export type Evento = 'parola' | 'inviata' | 'riproduci' | 'traduzione';
 const ascolti = new Set<(e: Evento) => void>();

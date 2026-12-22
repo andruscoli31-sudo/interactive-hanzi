@@ -28,13 +28,16 @@ export interface Significati {
 }
 export const annota = (testi: string[]): Promise<Parola[][]> => chiedi({ cosa: 'annota', testi });
 export const vociDi = (parola: string): Promise<Significati> => chiedi({ cosa: 'voci', parola });
-export const cercaNelDizionario = (testo: string): Promise<Voce[]> => chiedi({ cosa: 'cerca', testo });
+export const cercaNelDizionario = (testo: string): Promise<Voce[]> =>
+  chiedi({ cosa: 'cerca', testo });
 
 let hsk: Promise<IndiceHsk> | null = null;
 export const indiceHsk = (): Promise<IndiceHsk> =>
   (hsk ??= fetch(`${import.meta.env.BASE_URL}dict/hsk.json`)
     .then((r) => r.json() as Promise<Record<string, string[]>>)
-    .then((o) => new Map(Object.entries(o).flatMap(([l, p]) => p.map((x) => [x, Number(l)] as const))))
+    .then(
+      (o) => new Map(Object.entries(o).flatMap(([l, p]) => p.map((x) => [x, Number(l)] as const))),
+    )
     .catch(() => {
       hsk = null;
       return new Map<string, number>();

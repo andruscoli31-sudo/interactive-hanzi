@@ -56,4 +56,4 @@ export function copertura(
 }
 
 export const nomeLivello = (l: number): string =>
-  l <= 0 ? '—' : l >= 7 ? 'HSK 7–9' : `HSK ${l}`;
+  l <= 0 ? '—' : l >= 7 ? 'HSK\u00a07–9' : `HSK\u00a0${l}`;

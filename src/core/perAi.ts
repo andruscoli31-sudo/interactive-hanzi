@@ -23,7 +23,9 @@ export function leggiRispostaAi(testo: string, attese: number): EsitoAi {
     const n = Number(m[1]);
     if (n >= 1 && n <= attese) traduzioni.set(n - 1, m[2].replace(/\*\*/g, ''));
   }
-  const mancanti = Array.from({ length: attese }, (_, i) => i + 1).filter((n) => !traduzioni.has(n - 1));
+  const mancanti = Array.from({ length: attese }, (_, i) => i + 1).filter(
+    (n) => !traduzioni.has(n - 1),
+  );
   const errore = traduzioni.size
     ? null
     : 'Non trovo righe numerate. La risposta deve essere del tipo «1. traduzione», una riga per numero.';

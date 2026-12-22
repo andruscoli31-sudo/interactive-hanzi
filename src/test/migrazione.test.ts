@@ -25,8 +25,19 @@ describe('migrazione dalla versione 1', () => {
   });
   it('trasforma parole (con tutti i contesti), frasi e bozze in arrivi validi per Studio', () => {
     const a = daBrowser().arrivi;
-    expect(a.map((x) => [x.tipo, x.zh])).toEqual([['frase', '外面下雨了。'], ['parola', '饺子'], ['parola', '饺子'], ['parola', '月亮']]);
-    expect(a[1]).toMatchObject({ pinyin: 'jiǎo zi', glossaEn: 'dumpling', frase: '我喜欢吃饺子。', fraseIt: 'Mi piacciono i ravioli.', fonte: { contenutoId: 'v-dQw4w9WgXcQ', ms: 12500 } });
+    expect(a.map((x) => [x.tipo, x.zh])).toEqual([
+      ['frase', '外面下雨了。'],
+      ['parola', '饺子'],
+      ['parola', '饺子'],
+      ['parola', '月亮'],
+    ]);
+    expect(a[1]).toMatchObject({
+      pinyin: 'jiǎo zi',
+      glossaEn: 'dumpling',
+      frase: '我喜欢吃饺子。',
+      fraseIt: 'Mi piacciono i ravioli.',
+      fonte: { contenutoId: 'v-dQw4w9WgXcQ', ms: 12500 },
+    });
     for (const x of a) expect(leggiArrivo(x)).toEqual(x);
   });
   it('il file di backup dà lo stesso risultato (tranne i testi, che la versione 1 non salvava nel backup)', () => {
@@ -35,7 +46,9 @@ describe('migrazione dalla versione 1', () => {
   });
   it('ripeterla dà gli stessi identificativi, e dati rovinati non la bloccano', () => {
     expect(daBrowser()).toEqual(daBrowser());
-    expect(quantiV1(leggiV1({ library: { contents: [null, 3, {}], saves: 'x' }, feed: 7 }))).toBe(0);
+    expect(quantiV1(leggiV1({ library: { contents: [null, 3, {}], saves: 'x' }, feed: 7 }))).toBe(
+      0,
+    );
     expect(quantiV1(leggiV1(null))).toBe(0);
   });
 });

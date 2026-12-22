@@ -4,14 +4,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { nomeLivello } from '../core/livello';
 import { catalogo } from '../dati/catalogo';
-import { usa } from '../dati/stato';
+import { useDeposito } from '../dati/stato';
 import { TEMI, TIPI } from '../dati/tipi';
 import type { Contenuto, Tipo } from '../dati/tipi';
 import { useContesto } from '../app/agganci';
 import { valuta } from '../core/consigli';
 import { Dritta, Scelte } from '../componenti/base';
 import { Dorso, Pezzo } from '../componenti/elenchi';
-import { usaVisibili } from './Sala';
+import { useVisibili } from './Sala';
 
 export function Scopri() {
   const [q, setQ] = useSearchParams();
@@ -20,8 +20,8 @@ export function Scopri() {
   const fonte = q.get('fonte') ?? '';
   const ordine = q.get('ordine') ?? 'nuovi';
   const livello = Number(q.get('livello') ?? 0);
-  const cat = usa(catalogo);
-  const visibili = usaVisibili();
+  const cat = useDeposito(catalogo);
+  const visibili = useVisibili();
   const x = useContesto();
   const [n, setN] = useState(29);
   const metti = (k: string, v: string) => {
@@ -32,12 +32,33 @@ export function Scopri() {
     setN(29);
   };
   const lista = useMemo(() => {
-    const f = visibili.filter((c) => !c.fonteId.startsWith('app-') && (!tipo || c.tipo === tipo) && (!tema || c.tema === tema) && (!fonte || c.fonteId === fonte) && (!livello || c.livello === livello || (livello === 7 && c.livello > 7)));
-    if (ordine === 'per-me') return f.map((c) => valuta(c, x)).sort((a, b) => b.punti - a.punti).map((r) => r.c);
-    if (ordine === 'facili') return f.map((c) => valuta(c, x)).sort((a, b) => b.percento - a.percento || b.c.quando.localeCompare(a.c.quando)).map((r) => r.c);
+    const f = visibili.filter(
+      (c) =>
+        !c.fonteId.startsWith('app-') &&
+        (!tipo || c.tipo === tipo) &&
+        (!tema || c.tema === tema) &&
+        (!fonte || c.fonteId === fonte) &&
+        (!livello || c.livello === livello || (livello === 7 && c.livello > 7)),
+    );
+    if (ordine === 'per-me')
+      return f
+        .map((c) => valuta(c, x))
+        .sort((a, b) => b.punti - a.punti)
+        .map((r) => r.c);
+    if (ordine === 'facili')
+      return f
+        .map((c) => valuta(c, x))
+        .sort((a, b) => b.percento - a.percento || b.c.quando.localeCompare(a.c.quando))
+        .map((r) => r.c);
     return mescola(f.sort((a, b) => b.quando.localeCompare(a.quando)));
   }, [visibili, tipo, tema, fonte, livello, ordine, x]);
-  const temi = useMemo(() => [...new Set(visibili.filter((c) => !tipo || c.tipo === tipo).map((c) => c.tema))].filter((t) => TEMI[t]), [visibili, tipo]);
+  const temi = useMemo(
+    () =>
+      [...new Set(visibili.filter((c) => !tipo || c.tipo === tipo).map((c) => c.tema))].filter(
+        (t) => TEMI[t],
+      ),
+    [visibili, tipo],
+  );
   const f = cat.fonti.get(fonte);
   const tipi: Tipo[] = ['video', 'musica', 'podcast', 'notizie', 'blog'];
   return (
@@ -51,24 +72,49 @@ export function Scopri() {
           <Plus aria-hidden />
         </Link>
       </header>
-      <Dritta id="scopri">Qui arrivano ogni poche ore le novità di oltre duecento fonti. «Per me» mette davanti quello che contiene le tue parole.</Dritta>
+      <Dritta id="scopri">
+        Qui arrivano ogni poche ore le novità di oltre duecento fonti. «Per me» mette davanti quello
+        che contiene le tue parole.
+      </Dritta>
       <div className="blocco pila" style={{ marginBottom: '1.4rem' }}>
-        <Scelte nome="Tipo" scorre valori={[['', 'Tutto'], ...tipi.map((t) => [t, TIPI[t]] as const)]} valore={tipo} cambia={(v) => metti('tipo', v)} />
+        <Scelte
+          nome="Tipo"
+          scorre
+          valori={[['', 'Tutto'], ...tipi.map((t) => [t, TIPI[t]] as const)]}
+          valore={tipo}
+          cambia={(v) => metti('tipo', v)}
+        />
         <div className="riga">
-          <select aria-label="Argomento" value={tema} onChange={(e) => metti('tema', e.target.value)}>
-            <option value="">Ogni argomento</option>
+          <select
+            aria-label="Argomento"
+            value={tema}
+            onChange={(e) => metti('tema', e.target.value)}
+          >
+            <option value="">Argomento</option>
             {temi.map((t) => (
-              <option key={t} value={t}>{TEMI[t]}</option>
+              <option key={t} value={t}>
+                {TEMI[t]}
+              </option>
             ))}
           </select>
-          <select aria-label="Livello" value={livello} onChange={(e) => metti('livello', e.target.value === '0' ? '' : e.target.value)}>
-            <option value={0}>Ogni livello</option>
+          <select
+            aria-label="Livello"
+            value={livello}
+            onChange={(e) => metti('livello', e.target.value === '0' ? '' : e.target.value)}
+          >
+            <option value={0}>Livello</option>
             {[1, 2, 3, 4, 5, 6, 7].map((l) => (
-              <option key={l} value={l}>{nomeLivello(l)}</option>
+              <option key={l} value={l}>
+                {nomeLivello(l)}
+              </option>
             ))}
           </select>
-          <select aria-label="Ordine" value={ordine} onChange={(e) => metti('ordine', e.target.value === 'nuovi' ? '' : e.target.value)}>
-            <option value="nuovi">Più recenti</option>
+          <select
+            aria-label="Ordine"
+            value={ordine}
+            onChange={(e) => metti('ordine', e.target.value === 'nuovi' ? '' : e.target.value)}
+          >
+            <option value="nuovi">Recenti</option>
             <option value="per-me">Per me</option>
             <option value="facili">Più facili</option>
           </select>
@@ -77,15 +123,23 @@ export function Scopri() {
           <div className="riga">
             <p style={{ flex: 1 }}>
               <b>{f.nome}</b>
-              <span className="grigio piccolo" style={{ display: 'block' }}>{[f.orientamento, f.livello].filter(Boolean).join(', ')}</span>
+              <span className="grigio piccolo" style={{ display: 'block' }}>
+                {[f.orientamento, f.livello].filter(Boolean).join(', ')}
+              </span>
             </p>
-            <a className="btn testo" href={f.sito} target="_blank" rel="noreferrer">Sito</a>
-            <button className="btn testo" onClick={() => metti('fonte', '')}>Tutte le fonti</button>
+            <a className="btn testo" href={f.sito} target="_blank" rel="noreferrer">
+              Sito
+            </a>
+            <button className="btn testo" onClick={() => metti('fonte', '')}>
+              Tutte le fonti
+            </button>
           </div>
         )}
       </div>
       {!cat.pronto ? (
-        <p className="vuoto grigio" role="status">Apparecchio…</p>
+        <p className="vuoto grigio" role="status">
+          Apparecchio…
+        </p>
       ) : lista.length ? (
         <>
           <div className="griglia">
@@ -97,13 +151,19 @@ export function Scopri() {
         </>
       ) : (
         <div className="vuoto">
-          <span className="segno" lang="zh">空</span>
+          <span className="segno" lang="zh">
+            空
+          </span>
           <p>{cat.errore ?? 'Con questi filtri non c’è nulla. Togline uno.'}</p>
-          <button className="btn vuoto" onClick={() => setQ({}, { replace: true })}>Togli i filtri</button>
+          <button className="btn vuoto" onClick={() => setQ({}, { replace: true })}>
+            Togli i filtri
+          </button>
         </div>
       )}
       <div className="blocco" style={{ marginTop: '2.5rem' }}>
-        <Link className="btn vuoto largo" to="/libreria">Quasi 700 altri posti dove trovare cinese</Link>
+        <Link className="btn vuoto largo" to="/libreria">
+          Quasi 700 altri posti dove trovare cinese
+        </Link>
       </div>
     </div>
   );
@@ -123,25 +183,33 @@ function Altri({ vedi }: { vedi: () => void }) {
   const [el, setEl] = useState<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (!el || typeof IntersectionObserver === 'undefined') return;
-    const o = new IntersectionObserver((e) => e[0].isIntersecting && vedi(), { rootMargin: '800px' });
+    const o = new IntersectionObserver((e) => e[0].isIntersecting && vedi(), {
+      rootMargin: '800px',
+    });
     o.observe(el);
     return () => o.disconnect();
   }, [el, vedi]);
   return (
     <div className="vuoto">
-      <button ref={setEl} className="btn vuoto" onClick={vedi}>Mostra altri</button>
+      <button ref={setEl} className="btn vuoto" onClick={vedi}>
+        Mostra altri
+      </button>
     </div>
   );
 }
 
 const GRUPPI: [Tipo, string, string][] = [
-  ['lettura', 'Letture graduate', 'Storie brevi dal livello 1 al 6, con la traduzione riga per riga.'],
+  [
+    'lettura',
+    'Letture graduate',
+    'Storie brevi dal livello 1 al 6, con la traduzione riga per riga.',
+  ],
   ['chengyu', 'Chengyu, i modi di dire', 'Quattro caratteri e la storia da cui vengono.'],
   ['poesia', 'Poesia antica', 'Versi che ogni studente cinese sa a memoria.'],
   ['classico', 'Classici', 'Brani celebri, da Confucio a Lu Xun.'],
 ];
 export function Letture() {
-  const { letture, pronto } = usa(catalogo);
+  const { letture, pronto } = useDeposito(catalogo);
   const x = useContesto();
   return (
     <div className="pagina">
@@ -151,7 +219,9 @@ export function Letture() {
           <Plus aria-hidden />
         </Link>
       </header>
-      <Dritta id="letture">Tutte le letture funzionano anche senza rete. La voce che le legge è sintetica.</Dritta>
+      <Dritta id="letture">
+        Tutte le letture funzionano anche senza rete. La voce che le legge è sintetica.
+      </Dritta>
       {!pronto && <p className="vuoto grigio">Apparecchio…</p>}
       {GRUPPI.map(([t, nome, aiuto]) => (
         <section key={t} style={{ marginBottom: 'var(--aria)' }}>
@@ -164,7 +234,17 @@ export function Letture() {
               .filter((c) => c.tipo === t)
               .sort((a, b) => a.livello - b.livello)
               .map((c) => (
-                <Dorso key={c.id} c={c} note={x.progressi.get(c.id)?.finito ? 'già letta' : t === 'poesia' || t === 'classico' ? c.editore : nomeLivello(c.livello)} />
+                <Dorso
+                  key={c.id}
+                  c={c}
+                  note={
+                    x.progressi.get(c.id)?.finito
+                      ? 'già letta'
+                      : t === 'poesia' || t === 'classico'
+                        ? c.editore
+                        : nomeLivello(c.livello)
+                  }
+                />
               ))}
           </div>
         </section>
@@ -196,7 +276,9 @@ export function Libreria() {
       .then(setVoci, () => setVoci([]));
   }, []);
   const cat = useMemo(() => [...new Set((voci ?? []).map((v) => v.c))].sort(), [voci]);
-  const lista = (voci ?? []).filter((v) => (t ? `${v.n} ${v.d}`.toLowerCase().includes(t.toLowerCase()) : v.c === c)).sort((a, b) => Number(b.t) - Number(a.t));
+  const lista = (voci ?? [])
+    .filter((v) => (t ? `${v.n} ${v.d}`.toLowerCase().includes(t.toLowerCase()) : v.c === c))
+    .sort((a, b) => Number(b.t) - Number(a.t));
   return (
     <div className="pagina">
       <header className="testata">
@@ -204,8 +286,20 @@ export function Libreria() {
       </header>
       <div className="blocco pila">
         <p>Siti, canali e strumenti da aprire fuori dall’app.</p>
-        <input type="search" aria-label="Cerca nella libreria" placeholder="Cerca" value={t} onChange={(e) => setT(e.target.value)} />
-        <Scelte nome="Categoria" scorre valori={cat.map((k) => [k, k] as const)} valore={t ? '' : c} cambia={(v) => (setT(''), setC(v))} />
+        <input
+          type="search"
+          aria-label="Cerca nella libreria"
+          placeholder="Cerca"
+          value={t}
+          onChange={(e) => setT(e.target.value)}
+        />
+        <Scelte
+          nome="Categoria"
+          scorre
+          valori={cat.map((k) => [k, k] as const)}
+          valore={t ? '' : c}
+          cambia={(v) => (setT(''), setC(v))}
+        />
         {voci?.length === 0 && <p>La libreria si carica solo con la connessione.</p>}
         <ul className="elenco">
           {lista.slice(0, 120).map((v) => (
@@ -214,9 +308,17 @@ export function Libreria() {
                 <span className="cresce">
                   <b>{v.n}</b>
                   <span className="grigio piccolo" style={{ display: 'block' }}>
-                    {[v.l, v.k ? 'a pagamento' : v.f ? 'in parte a pagamento' : 'gratis', v.r ? 'serve un account' : ''].filter(Boolean).join(', ')}
+                    {[
+                      v.l,
+                      v.k ? 'a pagamento' : v.f ? 'in parte a pagamento' : 'gratis',
+                      v.r ? 'serve un account' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
                   </span>
-                  <span className="piccolo taglia2" lang="en">{v.d}</span>
+                  <span className="piccolo taglia2" lang="en">
+                    {v.d}
+                  </span>
                 </span>
                 <ExternalLink aria-hidden />
               </a>
@@ -224,7 +326,11 @@ export function Libreria() {
           ))}
         </ul>
         <p className="grigio piccolo">
-          Elenco e descrizioni in inglese dal progetto <a href="https://github.com/topics/chinese-immersion" target="_blank" rel="noreferrer">chinese-immersion-library</a> (CC0).
+          Elenco e descrizioni in inglese dal progetto{' '}
+          <a href="https://github.com/topics/chinese-immersion" target="_blank" rel="noreferrer">
+            chinese-immersion-library
+          </a>{' '}
+          (CC0).
         </p>
       </div>
     </div>

@@ -135,7 +135,8 @@ img {
 /* ---------- telaio ---------- */
 .telaio {
   min-height: 100dvh;
-  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) calc(var(--sotto) + var(--mini) + 1.5rem) env(safe-area-inset-left, 0px);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    calc(var(--sotto) + var(--mini) + 1.5rem) env(safe-area-inset-left, 0px);
 }
 .con-mini {
   --mini: 4rem;
@@ -350,6 +351,10 @@ textarea {
   border-radius: 0.6rem;
   background: var(--rialzo);
   font-size: max(1rem, 16px);
+}
+select {
+  padding-inline: 0.6rem 0.2rem;
+  text-overflow: ellipsis;
 }
 textarea {
   min-height: 9rem;
@@ -628,6 +633,14 @@ input[type='range'] {
   height: 100%;
   object-fit: cover;
 }
+/* Le copertine 4:3 di YouTube hanno due fasce nere: si ritagliano. */
+.portata .foto .fasce,
+.dischi .foto .fasce,
+.mini .foto .fasce,
+.pezzo .foto .fasce,
+.porta .fasce {
+  transform: scale(1.36);
+}
 .foto .segno {
   font: 700 2.4rem/1 var(--zh-insegna);
 }
@@ -681,7 +694,7 @@ input[type='range'] {
   height: 2.5rem;
 }
 .cartellino .py {
-  margin-right: 0.15rem;
+  margin-top: 0.5rem;
 }
 .cartellino.debole {
   background: var(--insegna);
@@ -828,8 +841,11 @@ input[type='range'] {
     border-radius: 16rem 0 0 0;
   }
   .insegna {
-    font-size: 2.2rem;
-    padding: 1.6rem 0.8rem;
+    font-size: 2rem;
+    padding: 1.4rem 0.8rem;
+  }
+  .apertura .sotto-porta {
+    padding-left: 8.5rem;
   }
   .menu {
     display: grid;
@@ -866,7 +882,7 @@ input[type='range'] {
   min-width: 0;
 }
 .pezzo .foto {
-  aspect-ratio: 4/3;
+  aspect-ratio: 16/10;
   margin-bottom: 0.55rem;
 }
 .griglia > :nth-child(7n + 1) {
@@ -893,7 +909,7 @@ input[type='range'] {
   background: var(--carta);
   padding: 1.1rem var(--passo);
 }
-.vuoto {
+.vuoto:not(.btn) {
   padding: 2.5rem var(--passo);
   text-align: center;
   display: grid;
@@ -997,7 +1013,7 @@ input[type='range'] {
   padding: 1rem var(--passo) 0.6rem;
 }
 .intesta h1 {
-  font: 600 1.45rem/1.6 var(--zh);
+  font: 600 1.45rem/1.95 var(--zh);
   letter-spacing: 0;
 }
 .righe {
@@ -1053,7 +1069,8 @@ input[type='range'] {
   z-index: 25;
   background: var(--insegna);
   color: var(--su-insegna);
-  padding: 0.35rem max(0.6rem, env(safe-area-inset-left, 0px)) calc(0.35rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.35rem max(0.6rem, env(safe-area-inset-left, 0px))
+    calc(0.35rem + env(safe-area-inset-bottom, 0px));
 }
 .comandi .riga {
   justify-content: space-between;
@@ -1401,7 +1418,8 @@ details.gruppo > div {
   flex-direction: column;
   max-width: 34rem;
   margin: 0 auto;
-  padding: calc(1rem + env(safe-area-inset-top, 0px)) var(--passo) calc(1.2rem + env(safe-area-inset-bottom, 0px));
+  padding: calc(1rem + env(safe-area-inset-top, 0px)) var(--passo)
+    calc(1.2rem + env(safe-area-inset-bottom, 0px));
 }
 .benvenuto .centro {
   flex: 1;

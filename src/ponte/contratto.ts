@@ -110,7 +110,8 @@ export function leggiArrivo(x: unknown): Arrivo | null {
   if (!a.creatoIl || Number.isNaN(Date.parse(a.creatoIl))) return null;
   const f = (a.fonte ?? {}) as Partial<FonteArrivo>;
   const url = testo(f.url, 600);
-  const num = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? Math.round(n) : null);
+  const num = (n: unknown) =>
+    typeof n === 'number' && Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
   return {
     id: testo(a.id, 120),
     v: 1,
@@ -163,7 +164,11 @@ export interface GruppoArrivi {
   zh: string;
   arrivi: Arrivo[];
 }
-const senzaSpazi = (s: string) => s.normalize('NFC').toLowerCase().replace(/[\s'’]/g, '');
+const senzaSpazi = (s: string) =>
+  s
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[\s'’]/g, '');
 
 /** Stessa parola con la stessa lettura incontrata più volte = un solo gruppo con più contesti. */
 export function raggruppa(arrivi: readonly Arrivo[]): GruppoArrivi[] {
@@ -180,15 +185,24 @@ export function raggruppa(arrivi: readonly Arrivo[]): GruppoArrivi[] {
 export type StatoInvio = 'in arrivo' | 'accettata' | 'scartata';
 export function statoInvio(arrivoId: string, m: ReadonlyMap<string, Ricevuta>): StatoInvio {
   const e = m.get(arrivoId)?.esito;
-  return e === 'accettato' || e === 'contesto' ? 'accettata' : e === 'scartato' ? 'scartata' : 'in arrivo';
+  return e === 'accettato' || e === 'contesto'
+    ? 'accettata'
+    : e === 'scartato'
+      ? 'scartata'
+      : 'in arrivo';
 }
 
 // ---------- indirizzi tra le due app ----------
 
 /** Base dell'altra app: stessa origine, sia su GitHub Pages sia nell'APK. */
-const con = (base: string, percorso: string, q: Record<string, string | number | null | undefined>): string => {
+const con = (
+  base: string,
+  percorso: string,
+  q: Record<string, string | number | null | undefined>,
+): string => {
   const p = new URLSearchParams();
-  for (const [k, v] of Object.entries(q)) if (v !== null && v !== undefined && v !== '') p.set(k, String(v));
+  for (const [k, v] of Object.entries(q))
+    if (v !== null && v !== undefined && v !== '') p.set(k, String(v));
   const s = p.toString();
   return `${base}${percorso}${s ? `?${s}` : ''}`;
 };
@@ -196,11 +210,20 @@ const con = (base: string, percorso: string, q: Record<string, string | number |
 export const linkParola = (zh: string, da?: string): string =>
   con(PERCORSO_INTERACTIVE, `parola/${encodeURIComponent(zh)}`, { da });
 /** Apre un contenuto al punto esatto. */
-export const linkContenuto = (id: string, punto: { ms?: number | null; riga?: number | null } = {}, da?: string): string =>
-  con(PERCORSO_INTERACTIVE, `leggi/${encodeURIComponent(id)}`, { ms: punto.ms, riga: punto.riga, da });
+export const linkContenuto = (
+  id: string,
+  punto: { ms?: number | null; riga?: number | null } = {},
+  da?: string,
+): string =>
+  con(PERCORSO_INTERACTIVE, `leggi/${encodeURIComponent(id)}`, {
+    ms: punto.ms,
+    riga: punto.riga,
+    da,
+  });
 export const linkLemma = (lemmaId: string, da?: string): string =>
   con(PERCORSO_STUDIO, `archivio/lemma/${encodeURIComponent(lemmaId)}`, { da });
-export const linkInArrivo = (da?: string): string => con(PERCORSO_STUDIO, 'bozze', { vista: 'arrivi', da });
+export const linkInArrivo = (da?: string): string =>
+  con(PERCORSO_STUDIO, 'bozze', { vista: 'arrivi', da });
 export const linkGrammatica = (id: string, da?: string): string =>
   con(PERCORSO_STUDIO, `archivio/grammatica/${encodeURIComponent(id)}`, { da });
 
@@ -211,7 +234,9 @@ export function ritornoValido(da: string | null | undefined): string | null {
     const u = new URL(da, 'https://x.invalid');
     if (u.origin !== 'https://x.invalid') return null;
     const p = u.pathname;
-    return p.startsWith(PERCORSO_STUDIO) || p.startsWith(PERCORSO_INTERACTIVE) ? `${p}${u.search}${u.hash}` : null;
+    return p.startsWith(PERCORSO_STUDIO) || p.startsWith(PERCORSO_INTERACTIVE)
+      ? `${p}${u.search}${u.hash}`
+      : null;
   } catch {
     return null;
   }

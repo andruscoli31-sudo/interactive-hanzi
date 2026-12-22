@@ -7,11 +7,22 @@ import { crea, db, ponte, rileggiDalDb } from '../dati/stato';
 import { sessione, supabase } from './accesso';
 
 export interface StatoSincro {
-  fase: 'spenta' | 'in corso' | 'fatta' | 'server' | 'altro-utente' | 'eliminazioni' | 'errore' | 'offline';
+  fase:
+    | 'spenta'
+    | 'in corso'
+    | 'fatta'
+    | 'server'
+    | 'altro-utente'
+    | 'eliminazioni'
+    | 'errore'
+    | 'offline';
   ultima: string | null;
   dettaglio?: string;
 }
-export const sincro = crea<StatoSincro>({ fase: 'spenta', ultima: localStorage.getItem('ih2.ultimaSincro') });
+export const sincro = crea<StatoSincro>({
+  fase: 'spenta',
+  ultima: localStorage.getItem('ih2.ultimaSincro'),
+});
 
 const TAVOLE_PONTE = {
   arrivi: { data: 'creatoIl' },
@@ -21,8 +32,16 @@ const TAVOLE_PONTE = {
 let motori: MotoreSincro[] | null = null;
 export const iMotori = (): MotoreSincro[] =>
   (motori ??= [
-    new MotoreSincro(portaDexie('ponte', ponte.db, TAVOLE_PONTE, () => ponte.avvisa()), remotoSupabase(supabase), idDispositivo()),
-    new MotoreSincro(portaDexie('interactive', db, SINCRONIZZATE, () => void rileggiDalDb()), remotoSupabase(supabase), idDispositivo()),
+    new MotoreSincro(
+      portaDexie('ponte', ponte.db, TAVOLE_PONTE, () => ponte.avvisa()),
+      remotoSupabase(supabase),
+      idDispositivo(),
+    ),
+    new MotoreSincro(
+      portaDexie('interactive', db, SINCRONIZZATE, () => void rileggiDalDb()),
+      remotoSupabase(supabase),
+      idDispositivo(),
+    ),
   ]);
 
 let riprova = false;
@@ -46,10 +65,13 @@ export async function sincronizza(eliminaTutto = false): Promise<void> {
     sincro.set({ fase: 'fatta', ultima });
   } catch (e) {
     const fase =
-      e instanceof ServerDaPreparare ? 'server'
-      : e instanceof SincroFerma && e.motivo === 'altro-utente' ? 'altro-utente'
-      : e instanceof SincroFerma && e.motivo === 'troppe-eliminazioni' ? 'eliminazioni'
-      : 'errore';
+      e instanceof ServerDaPreparare
+        ? 'server'
+        : e instanceof SincroFerma && e.motivo === 'altro-utente'
+          ? 'altro-utente'
+          : e instanceof SincroFerma && e.motivo === 'troppe-eliminazioni'
+            ? 'eliminazioni'
+            : 'errore';
     sincro.set({ ...sincro.get(), fase, dettaglio: (e as Error).message });
   }
   if (riprova) {
@@ -63,9 +85,17 @@ export async function cambiaAccount(): Promise<void> {
 }
 export function avviaSincro(): void {
   let t: ReturnType<typeof setTimeout> | undefined;
+  let fatta = 0;
+  // Mentre si guarda un video la posizione cambia di continuo: al massimo un giro ogni 20 secondi.
   const presto = (ms = 4000) => {
     clearTimeout(t);
-    t = setTimeout(() => void sincronizza(), ms);
+    t = setTimeout(
+      () => {
+        fatta = Date.now();
+        void sincronizza();
+      },
+      Math.max(ms, fatta + 20000 - Date.now()),
+    );
   };
   sessione.ascolta(() => presto(500));
   ponte.ascolta(() => presto());

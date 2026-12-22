@@ -40,7 +40,8 @@ export function toMarks(numeric: string): string {
 
 export const toMarksList = (numeric: string): string[] =>
   numeric.trim().split(/\s+/).filter(Boolean).map(toMarks);
-export const pinyinKey = (syllables: readonly string[]): string => syllables.map(toNumeric).join('');
+export const pinyinKey = (syllables: readonly string[]): string =>
+  syllables.map(toNumeric).join('');
 /** Tono (1-5) di una sillaba con i segni. */
 export const toneOf = (syllable: string): number => Number(toNumeric(syllable).slice(-1));
 /** Lettere senza toni né spazi, per la ricerca. */

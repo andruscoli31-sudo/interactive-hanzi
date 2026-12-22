@@ -11,7 +11,11 @@ import { Foglio, Interruttore } from './base';
 
 export function FoglioRaccolte({ c, chiudi }: { c: Contenuto; chiudi: () => void }) {
   const raccolte = useVivo(() => db.raccolte.orderBy('ordine').toArray(), [], []);
-  const dentro = useVivo(() => db.vociRaccolte.where('contenuto').equals(c.id).toArray(), [c.id], []);
+  const dentro = useVivo(
+    () => db.vociRaccolte.where('contenuto').equals(c.id).toArray(),
+    [c.id],
+    [],
+  );
   const salvato = useVivo(() => db.salvati.get(c.id), [c.id], undefined);
   const [nome, setNome] = useState('');
   const nomi = new Map(raccolte.map((r) => [r.id, r]));
@@ -23,7 +27,9 @@ export function FoglioRaccolte({ c, chiudi }: { c: Contenuto; chiudi: () => void
   return (
     <Foglio titolo="Salva" chiudi={chiudi}>
       <div className="pila">
-        <p className="titolo-zh taglia2" lang="zh">{nudo(c.titolo)}</p>
+        <p className="titolo-zh taglia2" lang="zh">
+          {nudo(c.titolo)}
+        </p>
         <button
           className={`btn largo ${salvato ? 'vuoto' : 'pieno'}`}
           onClick={() => {
@@ -54,7 +60,13 @@ export function FoglioRaccolte({ c, chiudi }: { c: Contenuto; chiudi: () => void
             }, errore);
           }}
         >
-          <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nuova raccolta" aria-label="Nome della nuova raccolta" />
+          <input
+            type="text"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            placeholder="Nuova raccolta"
+            aria-label="Nome della nuova raccolta"
+          />
           <button className="tondo" aria-label="Crea la raccolta e salva" disabled={!nome.trim()}>
             <FolderPlus aria-hidden />
           </button>

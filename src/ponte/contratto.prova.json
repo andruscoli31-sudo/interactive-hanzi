@@ -1,0 +1,131 @@
+{
+  "_commento": "Esempio del contratto del ponte, versione 1. File IDENTICO in hanzi-studio e interactive-hanzi: i test dei due repository leggono questo.",
+  "versione": 1,
+  "arrivi": [
+    {
+      "id": "a1",
+      "v": 1,
+      "tipo": "parola",
+      "zh": "火锅",
+      "pinyin": "huǒ guō",
+      "glossaEn": "hotpot",
+      "significatoIt": "",
+      "frase": "今天我们一起做火锅。",
+      "frasePinyin": "jīntiān wǒmen yīqǐ zuò huǒguō",
+      "fraseIt": "Oggi facciamo insieme l'hot pot.",
+      "fonte": {
+        "contenutoId": "v-abcdefghijk",
+        "titolo": "在家做火锅",
+        "editore": "Cucina di prova",
+        "url": "https://www.youtube.com/watch?v=abcdefghijk",
+        "tipo": "video",
+        "ms": 6000,
+        "riga": 1
+      },
+      "creatoIl": "2026-12-20T10:00:00.000Z",
+      "dispositivo": "telefono"
+    },
+    {
+      "id": "a2",
+      "v": 1,
+      "tipo": "parola",
+      "zh": "火锅",
+      "pinyin": "huǒguō",
+      "glossaEn": "hotpot",
+      "significatoIt": "",
+      "frase": "冬天吃火锅最舒服。",
+      "frasePinyin": "dōngtiān chī huǒguō zuì shūfu",
+      "fraseIt": "",
+      "fonte": {
+        "contenutoId": "n-xyz",
+        "titolo": "冬天的味道",
+        "editore": "Giornale di prova",
+        "url": "https://example.com/inverno",
+        "tipo": "notizie",
+        "ms": null,
+        "riga": 0
+      },
+      "creatoIl": "2026-12-21T09:30:00.000Z",
+      "dispositivo": "tablet"
+    },
+    {
+      "id": "a3",
+      "v": 1,
+      "tipo": "frase",
+      "zh": "我刚搬到上海的时候，常常睡不着。",
+      "pinyin": "wǒ gāng bān dào Shànghǎi de shíhou chángcháng shuìbuzháo",
+      "glossaEn": "",
+      "significatoIt": "Appena trasferito a Shanghai, spesso non riuscivo a dormire.",
+      "frase": "我刚搬到上海的时候，常常睡不着。",
+      "frasePinyin": "",
+      "fraseIt": "Appena trasferito a Shanghai, spesso non riuscivo a dormire.",
+      "fonte": {
+        "contenutoId": "l-citta",
+        "titolo": "睡不着的城市",
+        "editore": "Interactive Hanzi",
+        "url": null,
+        "tipo": "lettura",
+        "ms": null,
+        "riga": 0
+      },
+      "creatoIl": "2026-12-21T20:15:00.000Z",
+      "dispositivo": "telefono"
+    }
+  ],
+  "ricevute": [
+    {
+      "id": "r1",
+      "v": 1,
+      "arrivoId": "a1",
+      "esito": "accettato",
+      "lemmaId": "lemma-1",
+      "il": "2026-12-20T11:00:00.000Z",
+      "dispositivo": "tablet"
+    },
+    {
+      "id": "r2",
+      "v": 1,
+      "arrivoId": "a3",
+      "esito": "scartato",
+      "lemmaId": null,
+      "il": "2026-12-21T21:00:00.000Z",
+      "dispositivo": "telefono"
+    },
+    {
+      "id": "r3",
+      "v": 1,
+      "arrivoId": "a3",
+      "esito": "ripristinato",
+      "lemmaId": null,
+      "il": "2026-12-21T21:01:00.000Z",
+      "dispositivo": "telefono"
+    }
+  ],
+  "stati": [
+    {
+      "zh": "火锅",
+      "lemmaId": "lemma-1",
+      "stato": "studio",
+      "pinyin": "huǒguō",
+      "significato": "hot pot",
+      "hsk": 7,
+      "scadenza": "2026-12-22T08:00:00.000Z",
+      "debole": true
+    }
+  ],
+  "attesi": {
+    "daDecidere": ["a3", "a2"],
+    "gruppi": [["a3"], ["a2"]],
+    "invio": { "a1": "accettata", "a2": "in arrivo", "a3": "in arrivo" },
+    "linkParola": "/interactive-hanzi/parola/%E7%81%AB%E9%94%85?da=%2Fhanzi-studio%2Farchivio%2Flemma%2Flemma-1",
+    "linkContenuto": "/interactive-hanzi/leggi/v-abcdefghijk?ms=6000&riga=1",
+    "linkLemma": "/hanzi-studio/archivio/lemma/lemma-1",
+    "linkInArrivo": "/hanzi-studio/bozze?vista=arrivi"
+  },
+  "nonValidi": [
+    { "id": "x", "v": 2, "tipo": "parola", "zh": "火锅", "creatoIl": "2026-12-20T10:00:00.000Z" },
+    { "id": "x", "v": 1, "tipo": "parola", "zh": "hotpot", "creatoIl": "2026-12-20T10:00:00.000Z" },
+    { "id": "x", "v": 1, "tipo": "parola", "zh": "火锅", "creatoIl": "ieri" },
+    null
+  ]
+}

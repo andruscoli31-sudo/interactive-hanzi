@@ -11,7 +11,17 @@ import * as P from '../audio/player';
 import { Foglio, Scelte, Zh } from './base';
 import { useVivo } from '../app/agganci';
 
-export function Esercizi({ c, righe, da, chiudi }: { c: Contenuto; righe: readonly Riga[]; da: number; chiudi: () => void }) {
+export function Esercizi({
+  c,
+  righe,
+  da,
+  chiudi,
+}: {
+  c: Contenuto;
+  righe: readonly Riga[];
+  da: number;
+  chiudi: () => void;
+}) {
   const [modo, setModo] = useState<'dettato' | 'voce'>('dettato');
   const [k, setK] = useState(da);
   const r = righe[k];
@@ -24,20 +34,44 @@ export function Esercizi({ c, righe, da, chiudi }: { c: Contenuto; righe: readon
   return (
     <Foglio titolo="Esercitati" chiudi={chiudi} centrato>
       <div className="pila">
-        <Scelte nome="Esercizio" valori={[['dettato', 'Dettato'], ['voce', 'Ripeti ad alta voce']]} valore={modo} cambia={setModo} />
+        <Scelte
+          nome="Esercizio"
+          valori={[
+            ['dettato', 'Dettato'],
+            ['voce', 'Ripeti ad alta voce'],
+          ]}
+          valore={modo}
+          cambia={setModo}
+        />
         <div className="riga">
-          <button className="tondo" onClick={() => muovi(-1)} disabled={k === 0} aria-label="Frase precedente">
+          <button
+            className="tondo"
+            onClick={() => muovi(-1)}
+            disabled={k === 0}
+            aria-label="Frase precedente"
+          >
             <ChevronLeft aria-hidden />
           </button>
           <span className="grigio piccolo" style={{ flex: 1, textAlign: 'center' }}>
             Frase {k + 1} di {righe.length}, {reale ? 'audio originale' : 'voce sintetica'}
           </span>
-          <button className="tondo" onClick={() => muovi(1)} disabled={k === righe.length - 1} aria-label="Frase successiva">
+          <button
+            className="tondo"
+            onClick={() => muovi(1)}
+            disabled={k === righe.length - 1}
+            aria-label="Frase successiva"
+          >
             <ChevronRight aria-hidden />
           </button>
         </div>
-        {modo === 'dettato' ? <Dettato key={k} r={r} k={k} avanti={() => muovi(1)} /> : <Ripeti key={k} c={c} r={r} k={k} />}
-        <p className="grigio piccolo">Questi esercizi allenano l’orecchio e la voce: non cambiano i ripassi di Hanzi Studio.</p>
+        {modo === 'dettato' ? (
+          <Dettato key={k} r={r} k={k} avanti={() => muovi(1)} />
+        ) : (
+          <Ripeti key={k} c={c} r={r} k={k} />
+        )}
+        <p className="grigio piccolo">
+          Questi esercizi allenano l’orecchio e la voce: non cambiano i ripassi di Hanzi Studio.
+        </p>
       </div>
     </Foglio>
   );
@@ -62,22 +96,50 @@ function Dettato({ r, k, avanti }: { r: Riga; k: number; avanti: () => void }) {
       </button>
       <label className="campo">
         <span>Scrivi quello che senti</span>
-        <input type="text" lang="zh" value={t} onChange={(e) => setT(e.target.value)} autoComplete="off" readOnly={!!esito} style={{ fontSize: '1.4rem', fontFamily: 'var(--zh)' }} />
+        <input
+          type="text"
+          lang="zh"
+          value={t}
+          onChange={(e) => setT(e.target.value)}
+          autoComplete="off"
+          readOnly={!!esito}
+          style={{ fontSize: '1.4rem', fontFamily: 'var(--zh)' }}
+        />
       </label>
       {esito && (
         <div role="status" className="pila">
-          <p>{esito.percento === 100 ? 'Perfetto, ogni carattere al suo posto.' : `Giusto al ${esito.percento}%`}</p>
+          <p>
+            {esito.percento === 100
+              ? 'Perfetto, ogni carattere al suo posto.'
+              : `Giusto al ${esito.percento}%`}
+          </p>
           <p className="zh" lang="zh" style={{ fontSize: '1.6rem' }}>
             {esito.segni.map((s, j) =>
-              s.esito === 'giusto' ? <span key={j}>{s.c}</span> : s.esito === 'mancante' ? <u key={j} className="errore" title="mancava">{s.c}</u> : <s key={j} className="grigio" title="di troppo">{s.c}</s>,
+              s.esito === 'giusto' ? (
+                <span key={j}>{s.c}</span>
+              ) : s.esito === 'mancante' ? (
+                <u key={j} className="errore" title="mancava">
+                  {s.c}
+                </u>
+              ) : (
+                <s key={j} className="grigio" title="di troppo">
+                  {s.c}
+                </s>
+              ),
             )}
           </p>
-          {esito.percento < 100 && <p className="grigio piccolo">Sottolineati i caratteri che mancavano, barrati quelli di troppo.</p>}
+          {esito.percento < 100 && (
+            <p className="grigio piccolo">
+              Sottolineati i caratteri che mancavano, barrati quelli di troppo.
+            </p>
+          )}
           <Zh parole={r.t} tuttoPinyin />
           {r.it && <p className="grigio">{r.it}</p>}
         </div>
       )}
-      <button className="btn pieno largo" disabled={!esito && !t.trim()}>{esito ? 'Prossima frase' : 'Controlla'}</button>
+      <button className="btn pieno largo" disabled={!esito && !t.trim()}>
+        {esito ? 'Prossima frase' : 'Controlla'}
+      </button>
     </form>
   );
 }
@@ -97,17 +159,22 @@ function Ripeti({ c, r, k }: { c: Contenuto; r: Riga; k: number }) {
       m.onstop = () => {
         flusso.getTracks().forEach((t) => t.stop());
         setRegistra(false);
-        void db.registrazioni.put({ id, audio: new Blob(pezzi, { type: m.mimeType }), il: new Date().toISOString() }).then(async () => {
-          // Bastano le ultime 60: il resto si cancella per non occupare spazio.
-          const vecchie = await db.registrazioni.orderBy('il').reverse().offset(60).primaryKeys();
-          await db.registrazioni.bulkDelete(vecchie);
-        });
+        void db.registrazioni
+          .put({ id, audio: new Blob(pezzi, { type: m.mimeType }), il: new Date().toISOString() })
+          .then(async () => {
+            // Bastano le ultime 60: il resto si cancella per non occupare spazio.
+            const vecchie = await db.registrazioni.orderBy('il').reverse().offset(60).primaryKeys();
+            await db.registrazioni.bulkDelete(vecchie);
+          });
       };
       rec.current = m;
       m.start();
       setRegistra(true);
       const durata = r.a !== undefined && r.da !== undefined ? r.a - r.da : nudo(r.t).length * 350;
-      setTimeout(() => m.state === 'recording' && m.stop(), Math.max(2500, durata * impostazioni.get().pausa + 1500));
+      setTimeout(
+        () => m.state === 'recording' && m.stop(),
+        Math.max(2500, durata * impostazioni.get().pausa + 1500),
+      );
     } catch {
       avvisa('Per registrare serve il permesso del microfono.');
     }
@@ -126,11 +193,18 @@ function Ripeti({ c, r, k }: { c: Contenuto; r: Riga; k: number }) {
         <Zh parole={r.t} />
         {r.it && <p className="grigio">{r.it}</p>}
       </div>
-      <button className="btn giada largo" onClick={() => P.soloRiga(k, 1, () => void avvia())} disabled={registra}>
+      <button
+        className="btn giada largo"
+        onClick={() => P.soloRiga(k, 1, () => void avvia())}
+        disabled={registra}
+      >
         <Volume2 aria-hidden />
         Ascolta, poi ripeti
       </button>
-      <button className={`btn largo ${registra ? 'pieno' : 'vuoto'}`} onClick={() => (registra ? ferma() : void avvia())}>
+      <button
+        className={`btn largo ${registra ? 'pieno' : 'vuoto'}`}
+        onClick={() => (registra ? ferma() : void avvia())}
+      >
         {registra ? <Square aria-hidden /> : <Mic aria-hidden />}
         {registra ? 'Ferma la registrazione' : 'Registra la tua voce'}
       </button>

@@ -17,13 +17,30 @@ export async function cercaYoutube(q: string): Promise<Contenuto[]> {
   let voci: Trovato[];
   if (gia) voci = JSON.parse(gia) as Trovato[];
   else {
-    const r = await fetch(`${SUPABASE_URL}/functions/v1/youtube?${new URLSearchParams({ q })}`, { headers: { apikey: chiavePubblica } }).catch(() => null);
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/youtube?${new URLSearchParams({ q })}`, {
+      headers: { apikey: chiavePubblica },
+    }).catch(() => null);
     if (!r) throw new RicercaSpenta('Non raggiungo il servizio di ricerca.');
-    const b = (await r.json().catch(() => null)) as { ok?: boolean; error?: string; items?: Trovato[]; message?: string } | null;
-    if (r.status === 404 || b?.error === 'not_configured') throw new RicercaSpenta('La ricerca su YouTube non è ancora attiva.');
-    if (!b?.ok || !b.items) throw new Error(b?.message ?? 'YouTube non ha risposto: riprova tra poco.');
+    const b = (await r.json().catch(() => null)) as {
+      ok?: boolean;
+      error?: string;
+      items?: Trovato[];
+      message?: string;
+    } | null;
+    if (r.status === 404 || b?.error === 'not_configured')
+      throw new RicercaSpenta('La ricerca su YouTube non è ancora attiva.');
+    if (!b?.ok || !b.items)
+      throw new Error(b?.message ?? 'YouTube non ha risposto: riprova tra poco.');
     voci = b.items;
     sessionStorage.setItem(chiave, JSON.stringify(voci));
   }
-  return Promise.all(voci.map((v) => completa({ ...contenutoVideo(v.id, v.title, v.channel), durata: v.duration_sec ?? null, quando: v.published_at ?? new Date().toISOString() })));
+  return Promise.all(
+    voci.map((v) =>
+      completa({
+        ...contenutoVideo(v.id, v.title, v.channel),
+        durata: v.duration_sec ?? null,
+        quando: v.published_at ?? new Date().toISOString(),
+      }),
+    ),
+  );
 }

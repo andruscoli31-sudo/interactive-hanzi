@@ -34,7 +34,10 @@ const pulita = (s: string) =>
 
 /** Riconosce il formato da solo. */
 export function leggiTrascrizione(input: string): RigaGrezza[] {
-  const testo = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
+  const testo = input
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n')
+    .trim();
   if (!testo) return [];
   if (/-->/.test(testo)) return chiudi(daCue(testo));
   if (/^\s*\[\d+:\d+(?:[.:]\d+)?\]/m.test(testo)) return chiudi(daLrc(testo));
@@ -50,7 +53,10 @@ function daCue(testo: string): RigaGrezza[] {
     const i = righe.findIndex((r) => r.includes('-->'));
     if (i < 0) continue;
     const [da, a] = righe[i].split('-->').map(inMs);
-    const corpo = righe.slice(i + 1).map(pulita).filter(Boolean);
+    const corpo = righe
+      .slice(i + 1)
+      .map(pulita)
+      .filter(Boolean);
     if (da === null || !corpo.length) continue;
     // Sottotitoli doppi: la riga cinese è il testo, l'altra la traduzione.
     const zh = corpo.filter(hasZh);
@@ -85,7 +91,10 @@ function daLrc(testo: string): RigaGrezza[] {
 }
 /** «0:05» e testo, sulla stessa riga o sulla successiva, anche con «5 secondi» in mezzo. */
 function daYoutube(testo: string): RigaGrezza[] | null {
-  const righe = testo.split('\n').map((r) => r.trim()).filter(Boolean);
+  const righe = testo
+    .split('\n')
+    .map((r) => r.trim())
+    .filter(Boolean);
   const orari = righe.filter((r) => /^(?:\d+:)?\d{1,2}:\d{2}(?!\d)/.test(r)).length;
   if (orari < 2 || orari < righe.length * 0.25) return null;
   const out: RigaGrezza[] = [];
@@ -104,7 +113,10 @@ function daYoutube(testo: string): RigaGrezza[] | null {
 /** Toglie la durata detta a parole che YouTube aggiunge («1 minuto e 5 secondi», «5 seconds», «5秒钟»). */
 const parlato = (s: string): string =>
   pulita(s)
-    .replace(/^(?:\d+\s*(?:ore|ora|hours?|minuti|minuto|minutes?|secondi|secondo|seconds?|小时|分钟|秒钟)[\s,]*(?:e\s+|and\s+)?)+/i, '')
+    .replace(
+      /^(?:\d+\s*(?:ore|ora|hours?|minuti|minuto|minutes?|secondi|secondo|seconds?|小时|分钟|秒钟)[\s,]*(?:e\s+|and\s+)?)+/i,
+      '',
+    )
     .replace(/^\[[^\]]*\]$/, '')
     .trim();
 
@@ -121,7 +133,9 @@ function chiudi(r: RigaGrezza[]): RigaGrezza[] {
 export function frasi(testo: string): string[] {
   return testo
     .split('\n')
-    .flatMap((r) => r.match(/[^。！？!?；;…]+(?:[。！？!?；;…]+[”’」』）)]*)?|[。！？!?；;…]+/g) ?? [])
+    .flatMap(
+      (r) => r.match(/[^。！？!?；;…]+(?:[。！？!?；;…]+[”’」』）)]*)?|[。！？!?；;…]+/g) ?? [],
+    )
     .map((x) => x.replace(/\s+/g, ' ').trim())
     .filter(Boolean);
 }

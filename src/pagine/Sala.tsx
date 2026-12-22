@@ -1,48 +1,64 @@
 // Sala: la prima pagina, componibile. Ogni sezione ha una forma sua, come le parti di una rivista.
 import { Search } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { consiglia } from '../core/consigli';
 import type { Consiglio } from '../core/consigli';
 import { nomeLivello } from '../core/livello';
 import { nudo } from '../dati/azioni';
-import { catalogo, testoApp } from '../dati/catalogo';
+import { catalogo, testoApp, trova } from '../dati/catalogo';
 import { SEZIONI } from '../dati/impostazioni';
 import type { Sezione } from '../dati/impostazioni';
-import { comuni as depComuni, db, usa, usaComuni, usaImpostazioni } from '../dati/stato';
+import { comuni as depComuni, db, useDeposito, useComuni, useImpostazioni } from '../dati/stato';
 import type { Contenuto, Tipo } from '../dati/tipi';
-import { useContesto, usaStati, useVivo } from '../app/agganci';
-import { Dritta, Foto, Titolo } from '../componenti/base';
+import { useContesto, useStati, useVivo } from '../app/agganci';
+import { Dritta, Foto, Titolo, mancaYt } from '../componenti/base';
 import { Dorso, Portata, VaiA } from '../componenti/elenchi';
 import { Settimana } from './Diario';
 import { useVetrina } from '../app/vetrina';
 
-export function usaVisibili(): Contenuto[] {
-  const cat = usa(catalogo);
-  const i = usaImpostazioni();
+export function useVisibili(): Contenuto[] {
+  const cat = useDeposito(catalogo);
+  const i = useImpostazioni();
   return useMemo(
-    () => [...cat.mie, ...cat.voci, ...cat.letture].filter((c) => i.tipi.includes(c.tipo) && !i.fontiSpente.includes(c.fonteId) && (!i.soloLivello || !c.livello || Math.abs(c.livello - i.livello) <= 1)),
+    () =>
+      [...cat.mie, ...cat.voci, ...cat.letture].filter(
+        (c) =>
+          i.tipi.includes(c.tipo) &&
+          !i.fontiSpente.includes(c.fonteId) &&
+          (!i.soloLivello || !c.livello || Math.abs(c.livello - i.livello) <= 1),
+      ),
     [cat, i.tipi, i.fontiSpente, i.soloLivello, i.livello],
   );
 }
 
 export function Sala() {
-  const cat = usa(catalogo);
-  const i = usaImpostazioni();
+  const cat = useDeposito(catalogo);
+  const i = useImpostazioni();
   const x = useContesto();
-  const visibili = usaVisibili();
+  const visibili = useVisibili();
   const scelti = useMemo(() => {
     const di = (t: Tipo[]) => visibili.filter((c) => t.includes(c.tipo));
     const tutti = consiglia(di(['video', 'musica', 'podcast', 'blog', 'notizie']), x, 14);
-    const apertura = tutti.find((r) => r.c.img && r.c.video && (nudo(r.c.titolo).match(/[㐀-鿿]/g)?.length ?? 0) >= 4) ?? tutti[0];
+    const apertura =
+      tutti.find(
+        (r) => r.c.img && r.c.video && (nudo(r.c.titolo).match(/[㐀-鿿]/g)?.length ?? 0) >= 4,
+      ) ?? tutti[0];
     const resto = tutti.filter((r) => r !== apertura).slice(0, 6);
     const usati = new Set([apertura, ...resto].filter(Boolean).map((r) => r!.c.id));
-    const altri = (t: Tipo[], n: number) => consiglia(di(t).filter((c) => !usati.has(c.id)), x, n);
+    const altri = (t: Tipo[], n: number) =>
+      consiglia(
+        di(t).filter((c) => !usati.has(c.id)),
+        x,
+        n,
+      );
     return {
       apertura,
       resto,
       letture: consiglia(di(['lettura', 'chengyu', 'classico']), x, 8, 8),
-      notizie: di(['notizie']).filter((c, k, a) => !usati.has(c.id) && a.findIndex((y) => y.fonteId === c.fonteId) === k).slice(0, 7),
+      notizie: di(['notizie'])
+        .filter((c, k, a) => !usati.has(c.id) && a.findIndex((y) => y.fonteId === c.fonteId) === k)
+        .slice(0, 7),
       musica: altri(['musica'], 10),
       podcast: altri(['podcast'], 6),
       poesie: visibili.filter((c) => c.tipo === 'poesia'),
@@ -51,7 +67,7 @@ export function Sala() {
   useVetrina(scelti.apertura, scelti.resto);
 
   const forme: Record<Sezione, () => React.ReactNode> = {
-    apertura: () => scelti.apertura && <Apertura r={scelti.apertura} />,
+    apertura: () => scelti.apertura && <Apertura key={scelti.apertura.c.id} r={scelti.apertura} />,
     continua: () => <Continua />,
     parole: () => <Parole />,
     carta: () =>
@@ -73,7 +89,11 @@ export function Sala() {
           <Capo t={SEZIONI.letture} a="/letture" n="Tutte" />
           <div className="striscia dorsi">
             {scelti.letture.map((r) => (
-              <Dorso key={r.c.id} c={r.c} note={`${nomeLivello(r.c.livello)}, ${r.percento}% note`} />
+              <Dorso
+                key={r.c.id}
+                c={r.c}
+                note={`${nomeLivello(r.c.livello)}, ${r.percento}% note`}
+              />
             ))}
           </div>
         </>
@@ -134,17 +154,26 @@ export function Sala() {
   return (
     <div className="pagina sala">
       <header className="testata">
-        <span className="sigillo" lang="zh" aria-hidden>茶</span>
+        <span className="sigillo" lang="zh" aria-hidden>
+          茶
+        </span>
         <h1 style={{ fontSize: '1.45rem' }}>Interactive Hanzi</h1>
         <Link className="tondo" to="/cerca" aria-label="Cerca">
           <Search aria-hidden />
         </Link>
       </header>
-      <Dritta id="sala">Tieni premuto un contenuto per metterlo in una raccolta. In Io, Impostazioni scegli quali sezioni vedere qui e in che ordine.</Dritta>
+      <Dritta id="sala">
+        Tieni premuto un contenuto per metterlo in una raccolta. In Io, Impostazioni scegli quali
+        sezioni vedere qui e in che ordine.
+      </Dritta>
       {cat.errore && <p className="blocco grigio">{cat.errore}</p>}
       {i.home.map((s) => {
         const f = forme[s]();
-        return f ? <section key={s} aria-label={SEZIONI[s]}>{f}</section> : null;
+        return f ? (
+          <section key={s} aria-label={SEZIONI[s]}>
+            {f}
+          </section>
+        ) : null;
       })}
     </div>
   );
@@ -165,14 +194,25 @@ function Apertura({ r }: { r: Consiglio }) {
       if (t.length >= 5) break;
       continue;
     }
-    if ([...t + p.t].length > 11) break;
+    if ([...(t + p.t)].length > 11) break;
     t += p.t;
   }
-  const grande = { ...r.c, img: r.c.video ? `https://i.ytimg.com/vi/${r.c.video}/hq720.jpg` : r.c.img };
+  // Prima la copertina grande; se manca, quella piccola senza le fasce nere.
+  const [piccola, setPiccola] = useState(false);
+  const img =
+    r.c.video && !piccola ? `https://i.ytimg.com/vi/${r.c.video}/hq720.jpg` : (r.c.img ?? '');
   return (
     <div className="apertura">
       <VaiA c={r.c} className="porta">
-        <img src={grande.img ?? ''} alt="" fetchPriority="high" referrerPolicy="no-referrer" onError={(e) => r.c.img && e.currentTarget.src !== r.c.img && (e.currentTarget.src = r.c.img)} />
+        <img
+          className={piccola ? 'fasce' : undefined}
+          src={img}
+          alt=""
+          fetchPriority="high"
+          referrerPolicy="no-referrer"
+          onError={() => setPiccola(true)}
+          onLoad={(e) => mancaYt(e.currentTarget) && setPiccola(true)}
+        />
       </VaiA>
       {t && (
         <VaiA c={r.c} className="insegna">
@@ -182,7 +222,12 @@ function Apertura({ r }: { r: Consiglio }) {
       <div className="sotto-porta">
         <p className="perche">
           {r.motivi[0] ?? 'Scelto per te'}
-          <span className="grigio piccolo" style={{ display: 'block', fontFamily: 'var(--ui)', fontStyle: 'normal' }}>{r.c.editore}</span>
+          <span
+            className="grigio piccolo"
+            style={{ display: 'block', fontFamily: 'var(--ui)', fontStyle: 'normal' }}
+          >
+            {r.c.editore}
+          </span>
         </p>
         <VaiA c={r.c} className="btn pieno">
           <span>{r.c.video ? 'Guarda' : r.c.audio ? 'Ascolta' : 'Leggi'}</span>
@@ -194,9 +239,15 @@ function Apertura({ r }: { r: Consiglio }) {
 function Continua() {
   const lista = useVivo(
     async () => {
-      const p = await db.progressi.orderBy('aperto').reverse().filter((y) => !y.finito && (y.ms > 5000 || y.riga > 0)).limit(8).toArray();
-      const { trova } = await import('../dati/catalogo');
-      return (await Promise.all(p.map(async (y) => ({ p: y, c: await trova(y.id) })))).filter((y): y is { p: (typeof p)[0]; c: Contenuto } => !!y.c);
+      const p = await db.progressi
+        .orderBy('aperto')
+        .reverse()
+        .filter((y) => !y.finito && (y.ms > 5000 || y.riga > 0))
+        .limit(8)
+        .toArray();
+      return (await Promise.all(p.map(async (y) => ({ p: y, c: await trova(y.id) })))).filter(
+        (y): y is { p: (typeof p)[0]; c: Contenuto } => !!y.c,
+      );
     },
     [],
     [],
@@ -211,7 +262,11 @@ function Continua() {
         {lista.map(({ p, c }) => (
           <VaiA key={c.id} c={c} className="ripresa">
             <Foto c={c} />
-            {c.durata ? <span className="avanza" aria-hidden><i style={{ width: `${Math.min(100, p.ms / 10 / c.durata)}%` }} /></span> : null}
+            {c.durata ? (
+              <span className="avanza" aria-hidden>
+                <i style={{ width: `${Math.min(100, p.ms / 10 / c.durata)}%` }} />
+              </span>
+            ) : null}
             <Titolo c={c} righe={1} />
           </VaiA>
         ))}
@@ -221,13 +276,21 @@ function Continua() {
 }
 /** Le parole da ripassare oggi in Studio: da qui si vanno a cercare nel cinese vero. */
 function Parole() {
-  const stati = usaStati();
-  const { minuti } = usaComuni();
+  const stati = useStati();
+  const { minuti } = useComuni();
   const parole = useMemo(() => {
     const ora = new Date().toISOString();
     return [...stati.values()]
-      .filter((s) => s.stato !== 'bozza' && [...s.zh].length <= 5 && (s.debole || (s.scadenza && s.scadenza <= ora)))
-      .sort((a, b) => Number(b.debole) - Number(a.debole) || (a.scadenza ?? '').localeCompare(b.scadenza ?? ''))
+      .filter(
+        (s) =>
+          s.stato !== 'bozza' &&
+          [...s.zh].length <= 5 &&
+          (s.debole || (s.scadenza && s.scadenza <= ora)),
+      )
+      .sort(
+        (a, b) =>
+          Number(b.debole) - Number(a.debole) || (a.scadenza ?? '').localeCompare(b.scadenza ?? ''),
+      )
       .slice(0, 14);
   }, [stati]);
   if (!parole.length) return null;
@@ -239,7 +302,12 @@ function Parole() {
       </div>
       <div className="striscia cartellini" data-minuti={minuti}>
         {parole.map((s) => (
-          <Link key={s.lemmaId} to={`/parola/${encodeURIComponent(s.zh)}`} className={`cartellino${s.debole ? ' debole' : ''}`} aria-label={`${s.zh}, ${s.pinyin}, ${s.significato}${s.debole ? ', difficile per te' : ''}`}>
+          <Link
+            key={s.lemmaId}
+            to={`/parola/${encodeURIComponent(s.zh)}`}
+            className={`cartellino${s.debole ? ' debole' : ''}`}
+            aria-label={`${s.zh}, ${s.pinyin}, ${s.significato}${s.debole ? ', difficile per te' : ''}`}
+          >
             <span lang="zh">{s.zh}</span>
             {depComuni.get().pinyin && <span className="py">{s.pinyin}</span>}
           </Link>
@@ -249,16 +317,23 @@ function Parole() {
   );
 }
 function Poesia({ tutte }: { tutte: Contenuto[] }) {
-  const c = tutte[Math.floor(Date.now() / 86400000) % tutte.length];
+  const [giorno] = useState(() => Math.floor(Date.now() / 86400000));
+  const c = tutte[giorno % tutte.length];
   const t = testoApp(c.id);
   return (
     <VaiA c={c} className="rotolo">
       <span className="versi" lang="zh">
         {t?.righe.map((r, k) => (
-          <span key={k} style={{ display: 'block' }}>{nudo(r.t).replace(/[，。？！]/g, '')}</span>
+          <span key={k} style={{ display: 'block' }}>
+            {nudo(r.t).replace(/[，。？！]/g, '')}
+          </span>
         ))}
       </span>
-      <span className="firma" lang="zh">{nudo(c.titolo)}　{c.editore.split(' ')[0]}</span>
+      <span className="firma" lang="zh">
+        {nudo(c.titolo)}
+        {'\u3000'}
+        {c.editore.split(' ')[0]}
+      </span>
     </VaiA>
   );
 }

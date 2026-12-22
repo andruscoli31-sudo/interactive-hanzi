@@ -94,7 +94,12 @@ export class MotoreSincro {
   private readonly remoto: Remoto;
   private readonly dispositivo: string;
   private readonly ora: () => Date;
-  constructor(porta: Porta, remoto: Remoto, dispositivo: string, opz: { nome?: string; ora?: () => Date } = {}) {
+  constructor(
+    porta: Porta,
+    remoto: Remoto,
+    dispositivo: string,
+    opz: { nome?: string; ora?: () => Date } = {},
+  ) {
     this.porta = porta;
     this.remoto = remoto;
     this.dispositivo = dispositivo;
@@ -175,9 +180,24 @@ export class MotoreSincro {
       const n = note.get(k);
       if (n && n.h === impronta(r.dati)) continue;
       // Riga mai vista: vale la sua data (o la più vecchia possibile); riga cambiata: vale adesso.
-      const suo = r.aggiornato && !Number.isNaN(Date.parse(r.aggiornato)) ? new Date(r.aggiornato).toISOString() : null;
-      const aggiornato = n ? (suo && suo > n.aggiornato ? suo : ora) : (suo ?? '1970-01-01T00:00:00.000Z');
-      out.push({ app: this.porta.app, tabella: r.tabella, id: r.id, aggiornato, eliminato: false, dispositivo: this.dispositivo, dati: r.dati });
+      const suo =
+        r.aggiornato && !Number.isNaN(Date.parse(r.aggiornato))
+          ? new Date(r.aggiornato).toISOString()
+          : null;
+      const aggiornato = n
+        ? suo && suo > n.aggiornato
+          ? suo
+          : ora
+        : (suo ?? '1970-01-01T00:00:00.000Z');
+      out.push({
+        app: this.porta.app,
+        tabella: r.tabella,
+        id: r.id,
+        aggiornato,
+        eliminato: false,
+        dispositivo: this.dispositivo,
+        dati: r.dati,
+      });
     }
     const vive = [...note.values()].filter((n) => n.h !== '');
     const sparite = vive.filter((n) => !viste.has(n.k));
@@ -187,7 +207,15 @@ export class MotoreSincro {
     }
     for (const s of sparite) {
       const [tabella, id] = s.k.split('\u0000');
-      out.push({ app: this.porta.app, tabella, id, aggiornato: ora, eliminato: true, dispositivo: this.dispositivo, dati: null });
+      out.push({
+        app: this.porta.app,
+        tabella,
+        id,
+        aggiornato: ora,
+        eliminato: true,
+        dispositivo: this.dispositivo,
+        dati: null,
+      });
     }
     return out;
   }
@@ -220,7 +248,12 @@ export function portaDexie(
       const out: RigaLocale[] = [];
       for (const [t, o] of Object.entries(tabelle)) {
         for (const r of (await db.table(t).toArray()) as Record<string, unknown>[]) {
-          out.push({ tabella: t, id: String(r[o.chiave ?? 'id']), dati: r, aggiornato: r[o.data ?? 'aggiornato'] as string | undefined });
+          out.push({
+            tabella: t,
+            id: String(r[o.chiave ?? 'id']),
+            dati: r,
+            aggiornato: r[o.data ?? 'aggiornato'] as string | undefined,
+          });
         }
       }
       return out;
@@ -229,12 +262,16 @@ export function portaDexie(
       const note = righe.filter((r) => r.tabella in tabelle);
       const nomi = [...new Set(note.map((r) => r.tabella))];
       if (!nomi.length) return;
-      await db.transaction('rw', nomi.map((n) => db.table(n)), async () => {
-        for (const r of note) {
-          if (r.eliminato) await db.table(r.tabella).delete(r.id);
-          else await db.table(r.tabella).put(r.dati);
-        }
-      });
+      await db.transaction(
+        'rw',
+        nomi.map((n) => db.table(n)),
+        async () => {
+          for (const r of note) {
+            if (r.eliminato) await db.table(r.tabella).delete(r.id);
+            else await db.table(r.tabella).put(r.dati);
+          }
+        },
+      );
       dopo?.();
     },
   };

@@ -1,7 +1,16 @@
 // Archivio locale di Interactive Hanzi (IndexedDB con Dexie). Le tabelle sincronizzate hanno `id` e `aggiornato`.
 import Dexie from 'dexie';
 import type { Table } from 'dexie';
-import type { Contenuto, Fonte, Nota, Progresso, Raccolta, Salvato, Testo, VoceRaccolta } from './tipi';
+import type {
+  Contenuto,
+  Fonte,
+  Nota,
+  Progresso,
+  Raccolta,
+  Salvato,
+  Testo,
+  VoceRaccolta,
+} from './tipi';
 
 export class InteractiveDb extends Dexie {
   salvati!: Table<Salvato, string>;

@@ -18,11 +18,26 @@ interface Brano {
   syncedLyrics: string | null;
   plainLyrics: string | null;
 }
-export function AggiungiTesto({ c, testo, chiudi }: { c: Contenuto; testo: Testo | null; chiudi: () => void }) {
+export function AggiungiTesto({
+  c,
+  testo,
+  chiudi,
+}: {
+  c: Contenuto;
+  testo: Testo | null;
+  chiudi: () => void;
+}) {
   const [t, setT] = useState('');
   const [facile, setFacile] = useState(true);
   const [lavoro, setLavoro] = useState(false);
-  const [cerca, setCerca] = useState(() => (/[《「『"]([^》」』"]+)/.exec(nudo(c.titolo))?.[1] ?? nudo(c.titolo).replace(/[【[(（].*?[】\])）]/g, '')).slice(0, 40).trim());
+  const [cerca, setCerca] = useState(() =>
+    (
+      /[《「『"]([^》」』"]+)/.exec(nudo(c.titolo))?.[1] ??
+      nudo(c.titolo).replace(/[【[(（].*?[】\])）]/g, '')
+    )
+      .slice(0, 40)
+      .trim(),
+  );
   const [brani, setBrani] = useState<Brano[] | null>(null);
   const usaTesto = async (grezzo: string, origine: Testo['origine']) => {
     setLavoro(true);
@@ -48,8 +63,18 @@ export function AggiungiTesto({ c, testo, chiudi }: { c: Contenuto; testo: Testo
               e.preventDefault();
               setLavoro(true);
               fetch(`https://lrclib.net/api/search?${new URLSearchParams({ q: cerca })}`)
-                .then((r) => (r.ok ? (r.json() as Promise<Brano[]>) : Promise.reject(new Error('Il servizio dei testi non risponde.'))))
-                .then((b) => setBrani(b.filter((x) => /[㐀-鿿]/.test(x.syncedLyrics ?? x.plainLyrics ?? '')).slice(0, 8)))
+                .then((r) =>
+                  r.ok
+                    ? (r.json() as Promise<Brano[]>)
+                    : Promise.reject(new Error('Il servizio dei testi non risponde.')),
+                )
+                .then((b) =>
+                  setBrani(
+                    b
+                      .filter((x) => /[㐀-鿿]/.test(x.syncedLyrics ?? x.plainLyrics ?? ''))
+                      .slice(0, 8),
+                  ),
+                )
                 .catch(errore)
                 .finally(() => setLavoro(false));
             }}
@@ -62,16 +87,27 @@ export function AggiungiTesto({ c, testo, chiudi }: { c: Contenuto; testo: Testo
               <Search aria-hidden />
               Cerca su LRCLIB
             </button>
-            {brani?.length === 0 && <p>Nessun testo trovato. Prova con titolo e cantante in cinese, oppure incollalo qui sotto.</p>}
+            {brani?.length === 0 && (
+              <p>
+                Nessun testo trovato. Prova con titolo e cantante in cinese, oppure incollalo qui
+                sotto.
+              </p>
+            )}
             {!!brani?.length && (
               <ul className="elenco">
                 {brani.map((b) => (
                   <li key={b.id}>
-                    <button type="button" className="voce" disabled={lavoro} onClick={() => void usaTesto(b.syncedLyrics ?? b.plainLyrics ?? '', 'lrclib')}>
+                    <button
+                      type="button"
+                      className="voce"
+                      disabled={lavoro}
+                      onClick={() => void usaTesto(b.syncedLyrics ?? b.plainLyrics ?? '', 'lrclib')}
+                    >
                       <span className="cresce">
                         <b lang="zh">{b.trackName}</b>
                         <span className="grigio piccolo" style={{ display: 'block' }}>
-                          {b.artistName}, {orario(b.duration * 1000)}, {b.syncedLyrics ? 'con i tempi' : 'senza tempi'}
+                          {b.artistName}, {orario(b.duration * 1000)},{' '}
+                          {b.syncedLyrics ? 'con i tempi' : 'senza tempi'}
                         </span>
                       </span>
                     </button>
@@ -82,9 +118,15 @@ export function AggiungiTesto({ c, testo, chiudi }: { c: Contenuto; testo: Testo
           </form>
         )}
         {c.video && c.tipo !== 'musica' && (
-          <ol className="pila" style={{ gap: '0.4rem', listStyle: 'decimal', paddingLeft: '1.3rem' }}>
+          <ol
+            className="pila"
+            style={{ gap: '0.4rem', listStyle: 'decimal', paddingLeft: '1.3rem' }}
+          >
             <li>
-              <a href={c.url ?? '#'} target="_blank" rel="noreferrer">Apri il video su YouTube</a> dal computer o dal browser.
+              <a href={c.url ?? '#'} target="_blank" rel="noreferrer">
+                Apri il video su YouTube
+              </a>{' '}
+              dal computer o dal browser.
             </li>
             <li>Sotto il titolo tocca «…altro», poi «Mostra trascrizione».</li>
             <li>Scegli il cinese, seleziona tutto il testo con i tempi e copialo.</li>
@@ -93,10 +135,23 @@ export function AggiungiTesto({ c, testo, chiudi }: { c: Contenuto; testo: Testo
         )}
         <label className="campo">
           <span>Testo in cinese</span>
-          <textarea value={t} onChange={(e) => setT(e.target.value)} placeholder={'0:03\n大家好！\n0:06\n今天我们去…'} lang="zh" />
+          <textarea
+            value={t}
+            onChange={(e) => setT(e.target.value)}
+            placeholder={'0:03\n大家好！\n0:06\n今天我们去…'}
+            lang="zh"
+          />
         </label>
-        <Interruttore nome="Converti in caratteri semplificati" acceso={facile} cambia={setFacile} />
-        <button className="btn pieno" disabled={lavoro || !t.trim()} onClick={() => void usaTesto(t, 'incollato')}>
+        <Interruttore
+          nome="Converti in caratteri semplificati"
+          acceso={facile}
+          cambia={setFacile}
+        />
+        <button
+          className="btn pieno"
+          disabled={lavoro || !t.trim()}
+          onClick={() => void usaTesto(t, 'incollato')}
+        >
           {lavoro ? 'Preparo le parole…' : 'Usa questo testo'}
         </button>
         <label className="btn vuoto">
@@ -113,11 +168,25 @@ export function AggiungiTesto({ c, testo, chiudi }: { c: Contenuto; testo: Testo
           />
         </label>
         {testo && testo.origine !== 'app' && (
-          <button className="btn testo" onClick={() => void db.testi.delete(c.id).then(() => (avvisa('Testo tolto', { nome: 'Annulla', fai: () => void db.testi.put(testo) }), chiudi()))}>
+          <button
+            className="btn testo"
+            onClick={() =>
+              void db.testi
+                .delete(c.id)
+                .then(
+                  () => (
+                    avvisa('Testo tolto', { nome: 'Annulla', fai: () => void db.testi.put(testo) }),
+                    chiudi()
+                  ),
+                )
+            }
+          >
             Togli il testo attuale
           </button>
         )}
-        <p className="grigio piccolo">Il testo resta nel tuo archivio personale: non viene pubblicato.</p>
+        <p className="grigio piccolo">
+          Il testo resta nel tuo archivio personale: non viene pubblicato.
+        </p>
       </div>
     </Foglio>
   );

@@ -1,6 +1,6 @@
 // Lavoro pesante fuori dallo schermo: jieba, CC-CEDICT, pinyin e ricerca nel dizionario.
 import init, { cut } from 'jieba-wasm/web';
-import wasm from 'jieba-wasm/pkg/web/jieba_rs_wasm_bg.wasm?url';
+import wasm from '../../node_modules/jieba-wasm/pkg/web/jieba_rs_wasm_bg.wasm?url';
 import { creaAnnota, taglioIntl } from '../core/annota.ts';
 import type { Annota } from '../core/annota.ts';
 import { parseDizionario } from '../core/dizionario.ts';
@@ -54,6 +54,7 @@ self.onmessage = async (e: MessageEvent<{ n: number; d: Domanda }>) => {
 };
 function vociDi(z: Dizionario, parola: string) {
   const intera = z.get(parola);
-  const caratteri = [...parola].length > 1 ? [...new Set(parola)].map((c) => ({ c, voci: z.get(c) })) : [];
+  const caratteri =
+    [...parola].length > 1 ? [...new Set(parola)].map((c) => ({ c, voci: z.get(c) })) : [];
   return { intera, caratteri };
 }

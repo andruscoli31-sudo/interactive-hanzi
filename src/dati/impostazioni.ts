@@ -78,7 +78,18 @@ export const PREDEFINITE: Impostazioni = {
   interlinea: 1.5,
   densita: 'ariosa',
   animazioni: true,
-  home: ['apertura', 'continua', 'parole', 'carta', 'letture', 'notizie', 'poesia', 'musica', 'podcast', 'diario'],
+  home: [
+    'apertura',
+    'continua',
+    'parole',
+    'carta',
+    'letture',
+    'notizie',
+    'poesia',
+    'musica',
+    'podcast',
+    'diario',
+  ],
   barra: ['sala', 'scopri', 'letture', 'raccolte', 'io'],
   pinyin: 'sempre',
   traduzione: 'tocco',
@@ -95,7 +106,17 @@ export const PREDEFINITE: Impostazioni = {
   volMedia: 100,
   voce: '',
   velVoce: 0.85,
-  tipi: ['video', 'musica', 'podcast', 'notizie', 'blog', 'lettura', 'poesia', 'chengyu', 'classico'],
+  tipi: [
+    'video',
+    'musica',
+    'podcast',
+    'notizie',
+    'blog',
+    'lettura',
+    'poesia',
+    'chengyu',
+    'classico',
+  ],
   fontiSpente: [],
   soloLivello: false,
   tutorial: 'da-fare',
@@ -175,9 +196,32 @@ export interface Profilo {
   valori: Partial<Impostazioni>;
 }
 export const PROFILI_PRONTI: Profilo[] = [
-  { nome: 'Studio con calma', valori: { pinyin: 'sempre', traduzione: 'tocco', velocita: 0.75, ripeti: 3, stati: true, corpo: 28, densita: 'ariosa' } },
-  { nome: 'Solo cinese', valori: { pinyin: 'tocco', traduzione: 'nascosta', velocita: 1, stati: false, corpo: 26 } },
-  { nome: 'In viaggio', valori: { densita: 'raccolta', corpo: 23, home: ['continua', 'podcast', 'carta', 'musica', 'notizie'], velocita: 1, suoni: false } },
+  {
+    nome: 'Studio con calma',
+    valori: {
+      pinyin: 'sempre',
+      traduzione: 'tocco',
+      velocita: 0.75,
+      ripeti: 3,
+      stati: true,
+      corpo: 28,
+      densita: 'ariosa',
+    },
+  },
+  {
+    nome: 'Solo cinese',
+    valori: { pinyin: 'tocco', traduzione: 'nascosta', velocita: 1, stati: false, corpo: 26 },
+  },
+  {
+    nome: 'In viaggio',
+    valori: {
+      densita: 'raccolta',
+      corpo: 23,
+      home: ['continua', 'podcast', 'carta', 'musica', 'notizie'],
+      velocita: 1,
+      suoni: false,
+    },
+  },
 ];
 export const profiloDa = (nome: string, i: Impostazioni): Profilo => {
   const valori: Partial<Impostazioni> = structuredClone(i);

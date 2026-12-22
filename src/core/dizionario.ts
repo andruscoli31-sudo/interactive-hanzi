@@ -15,6 +15,8 @@ export interface Dizionario {
   search(q: string, limit?: number): Voce[];
 }
 
+/** «surname Huo» non è il significato che si cerca: va in fondo. */
+const COGNOME = /^(surname |old variant|variant of)/;
 export function parseDizionario(tsv: string): Dizionario {
   // Righe grezze: si analizzano solo le voci chieste, così il caricamento resta veloce sul telefono.
   const raw = new Map<string, string | string[]>();
@@ -34,7 +36,12 @@ export function parseDizionario(tsv: string): Dizionario {
   const parse = (line: string): Voce => {
     const [word, pin, ...defs] = line.split('\t');
     const syllables = pin.split(' ');
-    return { word, syllables, key: syllables.join('').toLowerCase(), defs: defs.map(leggibile) };
+    return {
+      word,
+      syllables,
+      key: syllables.join('').toLowerCase(),
+      defs: defs.map(leggibile).sort((a, b) => Number(COGNOME.test(a)) - Number(COGNOME.test(b))),
+    };
   };
   const get = (w: string): Voce[] => {
     const r = raw.get(w);
@@ -61,9 +68,13 @@ export function parseDizionario(tsv: string): Dizionario {
             else if (w.includes(query)) s = 40 - w.length;
           } else {
             const parts = line.split('\t');
-            const py = parts[1].replace(/[\s\d]/g, '').replace(/u:/g, 'u').toLowerCase();
+            const py = parts[1]
+              .replace(/[\s\d]/g, '')
+              .replace(/u:/g, 'u')
+              .toLowerCase();
             if (p && py === p) s = 90 - w.length;
-            else if (` ${parts.slice(2).join(' / ').toLowerCase()} `.includes(`${low} `)) s = 50 - w.length;
+            else if (` ${parts.slice(2).join(' / ').toLowerCase()} `.includes(`${low} `))
+              s = 50 - w.length;
             else if (p.length > 2 && py.startsWith(p)) s = 30 - w.length;
           }
           if (s > 0) out.push({ v: line, s });

@@ -22,10 +22,16 @@ export interface Consiglio {
 const CEFR: Record<string, number> = { A1: 1.5, A2: 3, B1: 4, B2: 5.5, C1: 7 };
 /** Livello HSK centrale di una fonte descritta come «A1–B2». */
 export function livelloFonte(f: string | undefined): number {
-  const p = (f ?? '').split(/[–-]/).map((x) => CEFR[x.trim()]).filter(Boolean);
+  const p = (f ?? '')
+    .split(/[–-]/)
+    .map((x) => CEFR[x.trim()])
+    .filter(Boolean);
   return p.length ? p.reduce((a, b) => a + b, 0) / p.length : 5;
 }
-export const statoDi = (stati: ReadonlyMap<string, StatoLemma>) => (w: string): StatoParola => stati.get(w)?.stato ?? 'nuova';
+export const statoDi =
+  (stati: ReadonlyMap<string, StatoLemma>) =>
+  (w: string): StatoParola =>
+    stati.get(w)?.stato ?? 'nuova';
 const GIORNO = 86400000;
 
 export function valuta(c: Contenuto, x: Contesto): Consiglio {
@@ -42,15 +48,17 @@ export function valuta(c: Contenuto, x: Contesto): Consiglio {
   const studio = uniche.filter((w) => x.stati.get(w)?.stato === 'studio' && w.length > 1);
   if (deboli.length) {
     punti += 5 * Math.min(2, deboli.length);
-    motivi.push(`Ritrovi parole difficili per te: ${deboli.slice(0, 3).join('、')}`);
+    motivi.push(
+      `Con ${deboli.slice(0, 3).join('、')}, difficil${deboli.length > 1 ? 'i' : 'e'} per te`,
+    );
   }
   if (oggi.length) {
     punti += 3 * Math.min(2, oggi.length);
-    if (!deboli.length) motivi.push(`Contiene parole da ripassare oggi: ${oggi.slice(0, 3).join('、')}`);
+    if (!deboli.length) motivi.push(`Con ${oggi.slice(0, 3).join('、')}, da ripassare oggi`);
   }
   if (studio.length && !motivi.length) {
     punti += 2;
-    motivi.push(`Contiene parole che studi: ${studio.slice(0, 3).join('、')}`);
+    motivi.push(`Con ${studio.slice(0, 3).join('、')}, che stai studiando`);
   }
   if (x.interessi.includes(c.tema)) {
     punti += 4;
@@ -72,10 +80,21 @@ export function valuta(c: Contenuto, x: Contesto): Consiglio {
   if (c.soloFuori) punti -= 2;
   const p = x.progressi.get(c.id);
   if (p) punti -= p.finito ? 12 : 5;
-  return { c, punti, motivi: motivi.slice(0, 2), percento: cop.percento, parole: [...new Set([...deboli, ...oggi, ...studio])].slice(0, 5) };
+  return {
+    c,
+    punti,
+    motivi: motivi.slice(0, 2),
+    percento: cop.percento,
+    parole: [...new Set([...deboli, ...oggi, ...studio])].slice(0, 5),
+  };
 }
 /** I migliori, senza più di `perFonte` voci della stessa fonte e con una piccola variazione che cambia ogni giorno. */
-export function consiglia(tutti: readonly Contenuto[], x: Contesto, n: number, perFonte = 1): Consiglio[] {
+export function consiglia(
+  tutti: readonly Contenuto[],
+  x: Contesto,
+  n: number,
+  perFonte = 1,
+): Consiglio[] {
   const giorno = Math.floor(x.adesso / GIORNO);
   const caso = (s: string) => {
     let h = giorno;

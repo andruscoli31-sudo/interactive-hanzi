@@ -22,7 +22,9 @@ export function remotoSupabase(client: () => Promise<SupabaseClient>): Remoto {
       return data.session?.user.id ?? null;
     },
     async scarica(app, dopo, limite) {
-      const { data, error } = await (await client())
+      const { data, error } = await (
+        await client()
+      )
         .from('hanzi_righe')
         .select('app, tabella, id:riga_id, aggiornato, eliminato, dispositivo, dati, seq')
         .eq('app', app)

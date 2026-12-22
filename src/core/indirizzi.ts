@@ -9,7 +9,9 @@ export function primoLink(testo: string): string | null {
 }
 export function riconosci(input: string): Indirizzo | null {
   const s = input.trim();
-  const link = primoLink(s) ?? (/^(?:www\.|m\.)?(?:youtube\.com|youtu\.be|bilibili\.com)\//.test(s) ? `https://${s}` : null);
+  const link =
+    primoLink(s) ??
+    (/^(?:www\.|m\.)?(?:youtube\.com|youtu\.be|bilibili\.com)\//.test(s) ? `https://${s}` : null);
   if (!link) return null;
   let u: URL;
   try {
@@ -22,8 +24,18 @@ export function riconosci(input: string): Indirizzo | null {
   let id: string | null = null;
   if (h === 'youtu.be') id = p[0] ?? null;
   else if (h === 'youtube.com' || h === 'youtube-nocookie.com')
-    id = p[0] === 'watch' ? u.searchParams.get('v') : ['shorts', 'embed', 'live'].includes(p[0]) ? (p[1] ?? null) : null;
-  if (id && /^[\w-]{11}$/.test(id)) return { tipo: 'youtube', id, ms: tempo(u.searchParams.get('t') ?? u.searchParams.get('start')) };
+    id =
+      p[0] === 'watch'
+        ? u.searchParams.get('v')
+        : ['shorts', 'embed', 'live'].includes(p[0])
+          ? (p[1] ?? null)
+          : null;
+  if (id && /^[\w-]{11}$/.test(id))
+    return {
+      tipo: 'youtube',
+      id,
+      ms: tempo(u.searchParams.get('t') ?? u.searchParams.get('start')),
+    };
   if (h === 'bilibili.com') {
     const bv = p.find((x) => /^BV[0-9A-Za-z]{10}$/.test(x));
     if (bv) return { tipo: 'bilibili', id: bv };

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { StatoLemma } from '../ponte/contratto';
 import type { Contesto } from '../core/consigli';
 import type { IndiceHsk } from '../core/livello';
-import { crea, db, ponte, usa, usaImpostazioni } from '../dati/stato';
+import { crea, db, ponte, useDeposito, useImpostazioni } from '../dati/stato';
 import { indiceHsk } from './lessico';
 
 /** Valore che si aggiorna da solo quando cambiano i dati letti. */
@@ -31,20 +31,30 @@ export async function caricaStati(): Promise<void> {
 export function avviaStati(): void {
   void caricaStati();
   ponte.ascolta(() => void caricaStati());
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void caricaStati());
+  document.addEventListener(
+    'visibilitychange',
+    () => document.visibilityState === 'visible' && void caricaStati(),
+  );
   void indiceHsk().then((h) => hsk.set(h));
 }
-export const usaStati = () => usa(stati);
-export const usaHsk = () => usa(hsk);
+export const useStati = () => useDeposito(stati);
+export const useHsk = () => useDeposito(hsk);
 
 export function useContesto(): Contesto {
-  const i = usaImpostazioni();
-  const s = usaStati();
-  const h = usaHsk();
+  const i = useImpostazioni();
+  const s = useStati();
+  const h = useHsk();
   const progressi = useVivo(() => db.progressi.toArray(), [], []);
   const [adesso] = useState(() => Date.now());
   return useMemo(
-    () => ({ livello: i.livello, interessi: i.interessi, stati: s, hsk: h, progressi: new Map(progressi.map((p) => [p.id, p])), adesso }),
+    () => ({
+      livello: i.livello,
+      interessi: i.interessi,
+      stati: s,
+      hsk: h,
+      progressi: new Map(progressi.map((p) => [p.id, p])),
+      adesso,
+    }),
     [i.livello, i.interessi, s, h, progressi, adesso],
   );
 }

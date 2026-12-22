@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { orario } from '../core/sottotitoli';
 import { nudo } from '../dati/azioni';
 import { catalogo, testoApp } from '../dati/catalogo';
-import { db, ponte, usa } from '../dati/stato';
+import { db, ponte, useDeposito } from '../dati/stato';
 import type { Contenuto, Riga } from '../dati/tipi';
 import { ritornoValido } from '../ponte/contratto';
 import { useVivo } from '../app/agganci';
@@ -17,7 +17,7 @@ export function ParolaPagina() {
   const [q] = useSearchParams();
   const vai = useNavigate();
   const l = useLocation();
-  const cat = usa(catalogo);
+  const cat = useDeposito(catalogo);
   const da = ritornoValido(q.get('da'));
   const [n, setN] = useState(8);
   const incontri = useVivo(() => ponte.incontri(zh), [zh], []);
@@ -27,7 +27,7 @@ export function ParolaPagina() {
   const frasi = useMemo(() => {
     const out: { c: Contenuto; r: Riga; k: number }[] = [];
     const cerca = (c: Contenuto, righe: readonly Riga[]) => {
-      const k = righe.findIndex((r) => r.t.some((p) => p.t === zh)) ;
+      const k = righe.findIndex((r) => r.t.some((p) => p.t === zh));
       const j = k >= 0 ? k : righe.findIndex((r) => nudo(r.t).includes(zh));
       if (j >= 0) out.push({ c, r: righe[j], k: j });
     };
@@ -39,16 +39,27 @@ export function ParolaPagina() {
     return out;
   }, [zh, miei, salvati, cat.letture]);
   const titoli = useMemo(() => {
-    const parola = [...zh].length === 1 ? (c: Contenuto) => [...c.titolo, ...c.estratto].some((p) => p.t === zh || p.t.includes(zh)) : (c: Contenuto) => nudo(c.titolo).includes(zh) || nudo(c.estratto).includes(zh);
+    const parola =
+      [...zh].length === 1
+        ? (c: Contenuto) => [...c.titolo, ...c.estratto].some((p) => p.t === zh || p.t.includes(zh))
+        : (c: Contenuto) => nudo(c.titolo).includes(zh) || nudo(c.estratto).includes(zh);
     return [...cat.mie, ...cat.voci].filter(parola);
   }, [zh, cat]);
   return (
     <div className="pagina">
       <header className="testata" style={{ paddingLeft: '0.5rem' }}>
-        <button className="tondo" onClick={() => (da ? location.assign(da) : (l.state as { da?: string } | null)?.da ? vai(-1) : vai('/'))} aria-label={da?.startsWith('/hanzi-studio/') ? 'Torna a Hanzi Studio' : 'Indietro'}>
+        <button
+          className="tondo"
+          onClick={() =>
+            da ? location.assign(da) : (l.state as { da?: string } | null)?.da ? vai(-1) : vai('/')
+          }
+          aria-label={da?.startsWith('/hanzi-studio/') ? 'Torna a Hanzi Studio' : 'Indietro'}
+        >
           <ArrowLeft aria-hidden />
         </button>
-        <h1 style={{ fontSize: '1.45rem' }}>{da?.startsWith('/hanzi-studio/') ? 'Torna a Studio' : 'Nel mondo reale'}</h1>
+        <h1 style={{ fontSize: '1.45rem' }}>
+          {da?.startsWith('/hanzi-studio/') ? 'Torna a Studio' : 'Nel mondo reale'}
+        </h1>
       </header>
       <div className="blocco">
         <CorpoParola key={zh} parola={{ t: zh, p: [] }} intera ritorno={qui(l)} />
@@ -61,13 +72,27 @@ export function ParolaPagina() {
               <li key={a.id}>
                 <Link
                   className="voce"
-                  to={a.fonte.contenutoId ? `/leggi/${encodeURIComponent(a.fonte.contenutoId)}?${new URLSearchParams({ ...(a.fonte.ms !== null ? { ms: String(a.fonte.ms) } : {}), ...(a.fonte.riga !== null ? { riga: String(a.fonte.riga) } : {}) })}` : '/raccolte?vedi=inviate'}
+                  to={
+                    a.fonte.contenutoId
+                      ? `/leggi/${encodeURIComponent(a.fonte.contenutoId)}?${new URLSearchParams({ ...(a.fonte.ms !== null ? { ms: String(a.fonte.ms) } : {}), ...(a.fonte.riga !== null ? { riga: String(a.fonte.riga) } : {}) })}`
+                      : '/raccolte?vedi=inviate'
+                  }
                   state={{ da: l.pathname }}
                 >
                   <span className="cresce">
-                    {a.frase && <span className="titolo-zh" lang="zh" style={{ fontSize: '1.2rem' }}>{a.frase}</span>}
+                    {a.frase && (
+                      <span className="titolo-zh" lang="zh" style={{ fontSize: '1.2rem' }}>
+                        {a.frase}
+                      </span>
+                    )}
                     <span className="grigio piccolo" style={{ display: 'block' }}>
-                      {[a.fonte.titolo, a.fonte.editore, a.fonte.ms !== null ? `al minuto ${orario(a.fonte.ms)}` : ''].filter(Boolean).join(', ')}
+                      {[
+                        a.fonte.titolo,
+                        a.fonte.editore,
+                        a.fonte.ms !== null ? `al minuto ${orario(a.fonte.ms)}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
                     </span>
                   </span>
                 </Link>
@@ -84,7 +109,9 @@ export function ParolaPagina() {
               <li key={c.id}>
                 <VaiA c={c} className="voce" punto={{ riga: k, ms: r.da }}>
                   <span className="cresce">
-                    <span className="titolo-zh" lang="zh" style={{ fontSize: '1.2rem' }}>{nudo(r.t)}</span>
+                    <span className="titolo-zh" lang="zh" style={{ fontSize: '1.2rem' }}>
+                      {nudo(r.t)}
+                    </span>
                     {r.it && <span style={{ display: 'block' }}>{r.it}</span>}
                     <span className="grigio piccolo">{nudo(c.titolo)}</span>
                   </span>
@@ -107,15 +134,33 @@ export function ParolaPagina() {
             ))}
           </ul>
         ) : (
-          <p className="blocco grigio" style={{ marginBottom: '1rem' }}>In questo momento nessun titolo del catalogo la contiene.</p>
+          <p className="blocco grigio" style={{ marginBottom: '1rem' }}>
+            In questo momento nessun titolo del catalogo la contiene.
+          </p>
         )}
         <div className="blocco riga avvolgi">
-          {n < titoli.length && <button className="btn vuoto" onClick={() => setN(n + 10)}>Mostra altri</button>}
-          <a className="btn vuoto" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(zh)}`} target="_blank" rel="noreferrer">
+          {n < titoli.length && (
+            <button className="btn vuoto" onClick={() => setN(n + 10)}>
+              Mostra altri
+            </button>
+          )}
+          <a
+            className="btn vuoto"
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(zh)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
             <Search aria-hidden />
             Cerca su YouTube
           </a>
-          <a className="btn vuoto" href={`https://zh.wikipedia.org/zh-cn/${encodeURIComponent(zh)}`} target="_blank" rel="noreferrer">Wikipedia</a>
+          <a
+            className="btn vuoto"
+            href={`https://zh.wikipedia.org/zh-cn/${encodeURIComponent(zh)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Wikipedia
+          </a>
         </div>
       </section>
     </div>

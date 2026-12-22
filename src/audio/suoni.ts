@@ -1,7 +1,8 @@
 // Suoni d'interfaccia sintetizzati (Web Audio): porcellana, corda pizzicata, campana. Originali, nessun file, funzionano offline.
 import { impostazioni } from '../dati/stato';
 
-export type Suono = 'tocco' | 'apri' | 'indietro' | 'salva' | 'invia' | 'traguardo' | 'giusto' | 'sbagliato';
+export type Suono =
+  'tocco' | 'apri' | 'indietro' | 'salva' | 'invia' | 'traguardo' | 'giusto' | 'sbagliato';
 interface Nota {
   f: number;
   t: number;
@@ -40,9 +41,23 @@ const RICETTE: Record<Suono, Nota[]> = {
   sbagliato: [{ f: 146.8, t: 0, d: 0.5, g: 0.1, v: 'corda' }],
 };
 const PARZIALI = {
-  tazza: [[1, 1], [2.76, 0.35], [5.4, 0.12]],
-  corda: [[1, 1], [2, 0.45], [3, 0.22], [4, 0.1]],
-  campana: [[1, 1], [2.01, 0.5], [2.98, 0.25], [4.2, 0.12]],
+  tazza: [
+    [1, 1],
+    [2.76, 0.35],
+    [5.4, 0.12],
+  ],
+  corda: [
+    [1, 1],
+    [2, 0.45],
+    [3, 0.22],
+    [4, 0.1],
+  ],
+  campana: [
+    [1, 1],
+    [2.01, 0.5],
+    [2.98, 0.25],
+    [4.2, 0.12],
+  ],
 } as const;
 
 let ctx: AudioContext | null = null;

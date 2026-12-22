@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Pagina unica di Interactive Hanzi: il tema si applica prima del disegno per evitare lampi. -->
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Interactive Hanzi</title>
+    <meta
+      name="description"
+      content="Video, musica, notizie e storie in cinese, con ogni parola a portata di dito. Collegata a Hanzi Studio."
+    />
+    <meta name="theme-color" content="#E7EDE4" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Interactive" />
+    <link rel="icon" href="%BASE_URL%icone/icona.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icone/icona-mela-180.png" />
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    <script>
+      try {
+        const c = JSON.parse(localStorage.getItem('hanzi.comuni') || '{}');
+        const i = JSON.parse(localStorage.getItem('ih2.impostazioni') || '{}');
+        const r = document.documentElement;
+        r.dataset.tema =
+          c.tema === 'dark' ||
+          (c.tema !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+            ? 'scuro'
+            : 'chiaro';
+        r.dataset.colore = i.colore || 'giada';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>Interactive Hanzi ha bisogno di JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

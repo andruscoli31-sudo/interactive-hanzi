@@ -6,13 +6,19 @@ interface TtsNativo {
   stop(): Promise<void>;
 }
 const nativo = (): TtsNativo | null =>
-  (globalThis as unknown as { Capacitor?: { Plugins?: { TextToSpeech?: TtsNativo } } }).Capacitor?.Plugins?.TextToSpeech ?? null;
+  (globalThis as unknown as { Capacitor?: { Plugins?: { TextToSpeech?: TtsNativo } } }).Capacitor
+    ?.Plugins?.TextToSpeech ?? null;
 
 export const puoParlare = (): boolean =>
-  !!nativo() || (typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window);
+  !!nativo() ||
+  (typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    'SpeechSynthesisUtterance' in window);
 export const vociCinesi = (): SpeechSynthesisVoice[] =>
   typeof window !== 'undefined' && 'speechSynthesis' in window
-    ? window.speechSynthesis.getVoices().filter((v) => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang))
+    ? window.speechSynthesis
+        .getVoices()
+        .filter((v) => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang))
     : [];
 
 let giro = 0;

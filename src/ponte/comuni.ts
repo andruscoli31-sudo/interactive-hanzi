@@ -31,7 +31,10 @@ export function pulisciComuni(x: unknown): Comuni {
     testo: n(r.testo, 80, 150, p.testo),
     minuti: n(r.minuti, 0, 240, p.minuti),
     insieme: typeof r.insieme === 'boolean' ? r.insieme : p.insieme,
-    aggiornato: typeof r.aggiornato === 'string' && !Number.isNaN(Date.parse(r.aggiornato)) ? r.aggiornato : p.aggiornato,
+    aggiornato:
+      typeof r.aggiornato === 'string' && !Number.isNaN(Date.parse(r.aggiornato))
+        ? r.aggiornato
+        : p.aggiornato,
   };
 }
 /** null = nessuna delle due app le ha ancora scritte. */

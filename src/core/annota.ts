@@ -27,7 +27,7 @@ export function creaAnnota(cut: Taglio = taglioIntl, dict: Dizionario | null = n
       const c = [...tok];
       if (c.length < 2 || dict.has(tok) || !c.every((x) => ZH.test(x))) return [tok];
       const out: string[] = [];
-      for (let i = 0; i < c.length; ) {
+      for (let i = 0; i < c.length;) {
         let n = Math.min(dict.maxLen, c.length - i);
         while (n > 1 && !dict.has(c.slice(i, i + n).join(''))) n--;
         out.push(c.slice(i, i + n).join(''));

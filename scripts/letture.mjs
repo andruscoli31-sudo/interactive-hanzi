@@ -6,11 +6,21 @@ import { parseDizionario } from '../src/core/dizionario.ts';
 import { livelloTesto } from '../src/core/livello.ts';
 
 const jieba = createRequire(import.meta.url)('jieba-wasm');
-const annota = creaAnnota((t) => jieba.cut(t, true), parseDizionario(readFileSync('public/dict/cedict.tsv', 'utf8')));
-const hsk = new Map(Object.entries(JSON.parse(readFileSync('public/dict/hsk.json', 'utf8'))).flatMap(([l, w]) => w.map((x) => [x, Number(l)])));
+const annota = creaAnnota(
+  (t) => jieba.cut(t, true),
+  parseDizionario(readFileSync('public/dict/cedict.tsv', 'utf8')),
+);
+const hsk = new Map(
+  Object.entries(JSON.parse(readFileSync('public/dict/hsk.json', 'utf8'))).flatMap(([l, w]) =>
+    w.map((x) => [x, Number(l)]),
+  ),
+);
 const compatta = (p) => p.map((x) => (x.p.length ? `${x.t}|${x.p.join(' ')}` : x.t));
 const FILE = { graduate: 'lettura', poesie: 'poesia', chengyu: 'chengyu', classici: 'classico' };
-const AUTORE = { lettura: 'Interactive Hanzi (testo scritto con AI)', chengyu: 'Storia tradizionale (testo scritto con AI)' };
+const AUTORE = {
+  lettura: 'Interactive Hanzi (testo scritto con AI)',
+  chengyu: 'Storia tradizionale (testo scritto con AI)',
+};
 const out = [];
 for (const [file, tipo] of Object.entries(FILE)) {
   let c = null;
@@ -18,7 +28,16 @@ for (const [file, tipo] of Object.entries(FILE)) {
     if (!riga.trim() || riga.startsWith('#')) continue;
     if (riga.startsWith('@')) {
       const [id, livello, tema, t, it, autore] = riga.slice(1).split('|');
-      c = { id: `l-${id}`, k: tipo, m: tema, d: Number(livello), t: compatta(annota(t)), it, a: autore ?? AUTORE[tipo], r: [] };
+      c = {
+        id: `l-${id}`,
+        k: tipo,
+        m: tema,
+        d: Number(livello),
+        t: compatta(annota(t)),
+        it,
+        a: autore ?? AUTORE[tipo],
+        r: [],
+      };
       out.push(c);
       continue;
     }
@@ -28,7 +47,12 @@ for (const [file, tipo] of Object.entries(FILE)) {
   }
 }
 for (const c of out) {
-  const parole = c.r.flatMap((r) => r.t.map((x) => { const [t, p] = x.split('|'); return { t, p: p ? p.split(' ') : [] }; }));
+  const parole = c.r.flatMap((r) =>
+    r.t.map((x) => {
+      const [t, p] = x.split('|');
+      return { t, p: p ? p.split(' ') : [] };
+    }),
+  );
   c.l = livelloTesto(parole, hsk);
 }
 mkdirSync('public/data', { recursive: true });
