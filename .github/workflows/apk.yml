@@ -13,7 +13,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       LC_ALL: C.UTF-8
       CHIAVE_APK_BASE64: ${{ secrets.CHIAVE_APK_BASE64 }}
@@ -52,6 +52,24 @@ jobs:
         env:
           STUDIO_DIST: ${{ github.workspace }}/studio/dist
       - run: cp interactive/apk/android/app/build/outputs/apk/release/app-release.apk hanzi.apk
+      - name: Compila la versione di prova
+        working-directory: interactive/apk/android
+        run: ./gradlew assembleDebug --no-daemon -q
+      - name: Accelerazione dell'emulatore
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Prova su Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          script: node interactive/apk/prova.mjs interactive/apk/android/app/build/outputs/apk/debug/app-debug.apk foto-apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: foto-apk, path: foto-apk, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v4
         with: { name: hanzi-apk, path: hanzi.apk }
       # Solo con la chiave stabile: un'APK firmata a caso non si aggiornerebbe più e bisognerebbe disinstallarla, perdendo i dati.
